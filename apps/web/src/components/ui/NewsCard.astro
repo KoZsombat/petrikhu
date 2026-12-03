@@ -24,12 +24,12 @@ const { item, detailsLabel = "Részletek →" } = Astro.props;
   </div>
   <div class="flex flex-1 flex-col gap-2 p-5">
     <h3 class="font-display text-lg font-semibold text-petrikink">{item.title}</h3>
-    <p class="line-clamp-3 flex-1 font-body text-[15px] leading-relaxed text-petriksoft">
+    <p class="line-clamp-4 font-body text-[15px] leading-relaxed text-petriksoft">
       {item.excerpt}
     </p>
     <a
       href={item.href}
-      class="mt-4 text-xs font-semibold uppercase tracking-wider text-petrikaccentdark"
+      class="mt-auto pt-4 text-xs font-semibold uppercase tracking-wider text-petrikaccentdark"
     >
       {detailsLabel}
     </a>

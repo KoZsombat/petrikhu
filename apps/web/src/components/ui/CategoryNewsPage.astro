@@ -1,0 +1,80 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "./PageHero.astro";
+import NewsRows, { type NewsFilter } from "./NewsRows.astro";
+import { getPostCategories, getPosts } from "../../lib/api";
+import { PER_PAGE, toNewsRow } from "../../lib/news";
+import { categoryHref } from "../../lib/site";
+
+interface Props {
+  /** Page heading and the post category it lists. */
+  title: string;
+  description: string;
+  /** Route of this page; pagination and canonical URLs stay on it. */
+  path: string;
+}
+
+const { title, description, path } = Astro.props;
+
+const page = Math.max(
+  1,
+  Math.floor(Number(Astro.url.searchParams.get("oldal"))) || 1,
+);
+
+const [{ posts, total }, categories] = await Promise.all([
+  getPosts({
+    limit: PER_PAGE,
+    offset: (page - 1) * PER_PAGE,
+    category: title,
+  }),
+  getPostCategories().catch(() => []),
+]);
+
+const rows = posts.map((post) => toNewsRow(post));
+
+/* The active chip always renders, even before the category table lists it. */
+const titles = categories.map((entry) => entry.title);
+if (!titles.includes(title)) titles.push(title);
+
+const filters: NewsFilter[] = [
+  { label: "Összes", href: "/hirek", active: false },
+  ...titles.map((entry) => ({
+    label: entry,
+    href: categoryHref(entry),
+    active: entry === title,
+  })),
+];
+
+const hrefFor = (nextPage: number) =>
+  nextPage > 1 ? `${path}?oldal=${nextPage}` : path;
+
+const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+const currentPage = Math.min(page, totalPages);
+const canonicalPath = page > 1 ? `${path}?oldal=${page}` : path;
+---
+
+<Layout
+  locale="hu"
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  image={rows[0]?.image?.src}
+  imageAlt={rows[0]?.image?.alt}
+  prevPath={page > 1 ? hrefFor(page - 1) : undefined}
+  nextPath={page < totalPages ? hrefFor(page + 1) : undefined}
+>
+  <PageHero
+    breadcrumb={[
+      { label: "Kezdőlap", href: "/" },
+      { label: "Hírek", href: "/hirek" },
+      { label: title },
+    ]}
+    title={title}
+    intro={description}
+  />
+  <NewsRows
+    rows={rows}
+    filters={filters}
+    pagination={{ current: currentPage, total: totalPages, hrefFor }}
+  />
+</Layout>

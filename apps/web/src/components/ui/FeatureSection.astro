@@ -13,17 +13,16 @@ interface Props {
 }
 
 const { eyebrow, title, html, image, imageSide = "left", ctaLabel, ctaHref } = Astro.props;
-const usableImage = image && !image.src.startsWith("/media/") ? image : undefined;
 ---
 
 <section data-component="feature" data-variant={imageSide} class=" ">
   <Container class="grid items-center gap-8 md:grid-cols-2 md:gap-14">
     {
-      usableImage && (
+      image && (
         <div class:list={["relative overflow-hidden rounded-xl", imageSide === "right" && "md:order-2"]}>
           <img
-            src={usableImage.src}
-            alt={usableImage.alt}
+            src={image.src}
+            alt={image.alt}
             loading="lazy"
             class="aspect-[4/3] w-full object-cover"
           />
@@ -31,7 +30,7 @@ const usableImage = image && !image.src.startsWith("/media/") ? image : undefine
         </div>
       )
     }
-    <div class:list={[!usableImage && "md:col-span-2"]}>
+    <div class:list={[!image && "md:col-span-2"]}>
       {eyebrow && <p class="petrik-eyebrow mb-3">{eyebrow}</p>}
       <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance">{title}</h2>
       {html && <Prose html={html} class="mt-4" />}

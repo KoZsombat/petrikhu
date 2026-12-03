@@ -111,8 +111,9 @@ Read `CREATE.md` for the full component catalog and styling recipes. The short v
 - Motion: 150–300 ms, transform/opacity only, and `prefers-reduced-motion` must disable it.
 - Static HTML goes through `RichTextSection` (section + container + prose) at page level; `Prose` only inside a
   block that already provides the container. Plain-text DB post bodies go through `PostContent`.
-- Images/assets live in `apps/web/public` (`img/`, `fonts/`, `media/`). Legacy `/media/...` images that never
-  shipped are omitted by components that accept structured images.
+- Images/assets live in `apps/web/public` (`img/`, `fonts/`, PDFs under `media/`). Static-page photos and
+  thumbnails are legacy uploads too: `apps/api/src/db/static-media.ts` lists their old paths, `seedMedia`
+  imports them into `media`, and the pages reference the root-relative `/api/media/{id}` URL.
 
 ### Translation model
 
@@ -174,14 +175,22 @@ Read `CREATE.md` for the full component catalog and styling recipes. The short v
 - Workflow e-mail goes through `lib/notify.ts` (Resend). Without `RESEND_API_KEY` + `MAIL_FROM` messages are logged
   and skipped. Submit notifies every `reviewer`/`editor` (fallback: admins); reject/approve notify the author.
 - `media` stores uploaded image bytes and seeded legacy documents in Postgres; `/api/media/{id}` serves them,
-  `/api/admin/media` lists only image MIME types and uploads/deletes. Stored URLs use `BETTER_AUTH_URL` — keep it
-  pointing at the public API origin.
-- `src/db/seed-media.ts` imports every `/wp-content/uploads/...` asset referenced by posts/documents/teachers from
-  `LEGACY_MEDIA_BASE_URL` (default `https://petrik.hu`), stores it with a deterministic `legacy-<sha1>` id, and
-  rewrites the references. It runs after content seeding, is idempotent, and only downloads missing ids.
+  `/api/admin/media` lists only image MIME types and uploads/deletes. Stored media references are root-relative (`/api/media/{id}`), so they work on any host;
+  the site and the admin each proxy `/api` on their own origin. `PUBLIC_SITE_URL` is only needed for
+  canonicals.
+- `src/db/seed-media.ts` imports every `/wp-content/uploads/...` asset referenced by posts/documents/teachers,
+  plus the static-page list in `src/db/static-media.ts`, from `LEGACY_MEDIA_BASE_URL` (default `https://petrik.hu`),
+  stores it with a deterministic `legacy-<sha1>` id, and rewrites the references. It runs after content seeding,
+  is idempotent, and only downloads missing ids.
 - The public list is an envelope (`{posts,total}`) and the admin list is a raw array. Public reads filter
   `status = 'published'`; `publishedAt` falls back to `createdAt` only for legacy rows.
-- Post category is a plain string used by `?kategoria=` filtering. `q` searches title and content (`ilike`).
+- `src/db/seed-post-images.ts` fills a null post cover from the first `/api/media/...` image in the body, so
+  legacy posts without a WordPress featured image still get a thumbnail in every news list.
+- Post category is a plain string used by `?kategoria=` filtering: `posts.category` is the primary label,
+  `posts.extraCategories` holds secondary legacy terms backfilled by `seed-legacy-categories.ts`, and both match.
+  The menu topics in `CATEGORY_PAGES` own real routes (`/esti-munkarend`, `/agazati-alapvizsga`,
+  `/mellek-szakkepesites`, `/versenyeredmeny`); filter chips link to them and `/hirek?kategoria=` 301-redirects.
+  `q` searches title and content (`ilike`).
 - Teachers are seeded once when the table is empty (`src/db/seed.ts`); the API container runs migrations + seed then
   starts.
 - better-auth tables live in `src/db/auth-schema.ts` and match better-auth 1.7's default Drizzle schema.
@@ -254,7 +263,8 @@ Read `CREATE.md` for the full component catalog and styling recipes. The short v
   fallback; API is `oven/bun` and runs migrate → optional seed → start. The seed folder is ignored by git, so CI
   images start empty unless seed data is mounted at `SEED_DIR`.
 - `apps/web/src/middleware.ts` proxies `/api/*` to `API_INTERNAL_URL`; the admin nginx proxies `/api/` to
-  `http://api:3001` as well. `api` has no public hostname: media URLs use the site origin, and the admin app's
+  `http://api:3001` as well. `api` has no public hostname: media references stay root-relative and each proxy serves
+them on its own origin, so the admin app's
   session cookie is first-party on `ADMIN_ORIGIN`. Never start the web container with `node dist/server/entry.mjs`
   — the proxy only exists in `server.mjs`.
 - `compose.prod.yaml` is the Launchpad stack (see `deploy.md`): no published ports, `web` and `admin` published

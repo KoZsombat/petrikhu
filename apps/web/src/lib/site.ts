@@ -7,6 +7,20 @@ import type { Locale } from "./i18n";
 export type MenuLeaf = { label: string; href: string };
 export type MenuItem = MenuLeaf | { label: string; children: MenuLeaf[] };
 
+/**
+ * Category targets that own a real route. A filter chip or menu entry uses the dedicated page,
+ * not the `/hirek?kategoria=` query; the news page redirects legacy query URLs here.
+ */
+export const CATEGORY_PAGES: Record<string, string> = {
+  "Esti munkarend": "/esti-munkarend",
+  "Ágazati alapvizsga": "/agazati-alapvizsga",
+  "Mellék-szakképesítés": "/mellek-szakkepesites",
+  "Versenyeredmény": "/versenyeredmeny",
+};
+
+export const categoryHref = (title: string) =>
+  CATEGORY_PAGES[title] ?? `/hirek?kategoria=${encodeURIComponent(title)}`;
+
 export const MENUS: Record<Locale, MenuItem[]> = {
   hu: [
     {
@@ -38,7 +52,7 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Esti munkarend",
-          "href": "/hirek?kategoria=Esti munkarend"
+          "href": "/esti-munkarend"
         },
         {
           "label": "Közösségi szolgálat",
@@ -59,11 +73,11 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Ágazati alapvizsga",
-          "href": "/hirek?kategoria=Ágazati alapvizsga"
+          "href": "/agazati-alapvizsga"
         },
         {
           "label": "Mellék-szakképesítés",
-          "href": "/hirek?kategoria=Mellék-szakképesítés"
+          "href": "/mellek-szakkepesites"
         },
         {
           "label": "Szakmai vizsga",
@@ -108,7 +122,7 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Versenyeredmény",
-          "href": "/hirek?kategoria=Versenyeredmény"
+          "href": "/versenyeredmeny"
         }
       ]
     },
@@ -156,7 +170,7 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Evening classes",
-          "href": "/hirek?kategoria=Esti munkarend"
+          "href": "/esti-munkarend"
         },
         {
           "label": "Community service",
@@ -177,11 +191,11 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Sectoral basic exam",
-          "href": "/hirek?kategoria=Ágazati alapvizsga"
+          "href": "/agazati-alapvizsga"
         },
         {
           "label": "Additional qualification",
-          "href": "/hirek?kategoria=Mellék-szakképesítés"
+          "href": "/mellek-szakkepesites"
         },
         {
           "label": "Vocational exam",
@@ -226,7 +240,7 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Competition results",
-          "href": "/hirek?kategoria=Versenyeredmény"
+          "href": "/versenyeredmeny"
         }
       ]
     },
@@ -268,7 +282,7 @@ export const footerColumns: { title: string; links: { key: string; href: string 
       { key: "nav.eighthGraders", href: "/nyolcadikos" },
       { key: "nav.publicEducation", href: "/kozoktatas" },
       { key: "nav.vocational", href: "/technikusi-kepzesek" },
-      { key: "nav.evening", href: "/hirek?kategoria=Esti munkarend" },
+      { key: "nav.evening", href: "/esti-munkarend" },
       { key: "nav.communityService", href: "/kozossegi-szolgalat" },
       { key: "nav.summerInternships", href: "/nyari-gyakorlatok" },
     ],
@@ -277,8 +291,8 @@ export const footerColumns: { title: string; links: { key: string; href: string 
     title: "nav.exams",
     links: [
       { key: "nav.maturaExam", href: "/erettsegi-vizsga" },
-      { key: "nav.sectoralExam", href: "/hirek?kategoria=Ágazati alapvizsga" },
-      { key: "nav.additionalQualification", href: "/hirek?kategoria=Mellék-szakképesítés" },
+      { key: "nav.sectoralExam", href: "/agazati-alapvizsga" },
+      { key: "nav.additionalQualification", href: "/mellek-szakkepesites" },
       { key: "nav.vocationalExam", href: "/szakmai-vizsga" },
       { key: "nav.languageCert", href: "/languagecert-vizsgak" },
     ],
@@ -293,7 +307,7 @@ export const footerColumns: { title: string; links: { key: string; href: string 
       { key: "nav.dormitory", href: "/kollegiumi-lehetosegek" },
       { key: "nav.ecoSchool", href: "/orokos-okoiskola" },
       { key: "nav.projects", href: "/projekt" },
-      { key: "nav.competitions", href: "/hirek?kategoria=Versenyeredmény" },
+      { key: "nav.competitions", href: "/versenyeredmeny" },
     ],
   },
 ];

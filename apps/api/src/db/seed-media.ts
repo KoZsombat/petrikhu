@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { env } from "../env";
+import { mediaPath } from "../lib/media-url";
 import { db } from "./index";
 import { documents, media, posts, teachers } from "./schema";
+import { STATIC_PAGE_MEDIA } from "./static-media";
 
 const LEGACY_BASE = (
   process.env.LEGACY_MEDIA_BASE_URL ?? "https://petrik.hu"
@@ -101,9 +102,6 @@ export async function seedTeacherPhotos() {
 const idFor = (path: string) =>
   `legacy-${createHash("sha1").update(path).digest("hex").slice(0, 32)}`;
 
-const publicUrl = (id: string) =>
-  `${env.BETTER_AUTH_URL.replace(/\/+$/, "")}/api/media/${id}`;
-
 const rewrite = (
   value: string | null,
   mapping: Map<string, string>,
@@ -137,6 +135,11 @@ function collectPaths(input: {
   for (const document of input.documents) collect(document.file);
   for (const teacher of input.teachers) collect(teacher.photo);
 
+  for (const path of STATIC_PAGE_MEDIA) {
+    const normalized = legacyPath(path);
+    if (normalized) paths.add(normalized);
+  }
+
   return [...paths].sort();
 }
 
@@ -164,7 +167,10 @@ async function download(path: string) {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
       const response = await fetch(`${LEGACY_BASE}${encodeURI(path)}`, {
-        headers: { "user-agent": "petrikhu-seed/1.0" },
+        headers: {
+          "user-agent": "petrikhu-seed/1.0",
+          referer: `${LEGACY_BASE}/`,
+        },
         signal: AbortSignal.timeout(60_000),
       });
 
@@ -203,8 +209,9 @@ async function download(path: string) {
 }
 
 /**
- * Import the old WordPress uploads referenced by posts/documents/teachers into `media` and rewrite
- * every reference to the public media endpoint. Existing rows are reused, so this is idempotent.
+ * Import the old WordPress uploads referenced by posts/documents/teachers and by the static pages
+ * (`static-media.ts`) into `media` and rewrite every reference to the public media endpoint.
+ * Existing rows are reused, so this is idempotent.
  */
 export async function seedMedia() {
   const [postRows, documentRows, teacherRows] = await Promise.all([
@@ -235,7 +242,7 @@ export async function seedMedia() {
 
   await mapLimit(paths, CONCURRENCY, async (path) => {
     const id = idFor(path);
-    const url = publicUrl(id);
+    const url = mediaPath(id);
 
     if (existing.has(id)) {
       mapping.set(path, url);

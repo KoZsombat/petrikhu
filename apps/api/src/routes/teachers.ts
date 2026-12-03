@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { teachers } from "../db/schema";
 import { requirePermission } from "../middleware/auth";
+import { relativizeMedia } from "../lib/media-url";
 import { teacherInputSchema, teacherUpdateSchema } from "../types/teacherTypes";
 import { validateJson } from "../validation";
 
@@ -12,7 +13,7 @@ const toPublicTeacher = (teacher: typeof teachers.$inferSelect) => ({
   role: teacher.role,
   email: teacher.email,
   room: teacher.room,
-  photo: teacher.photo,
+  photo: relativizeMedia(teacher.photo),
 });
 
 const toTeacher = (teacher: typeof teachers.$inferSelect) => ({

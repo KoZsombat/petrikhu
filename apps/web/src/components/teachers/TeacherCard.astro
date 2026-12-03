@@ -23,12 +23,12 @@ const initials = (name: string) => {
         src={teacher.photo}
         alt={`${teacher.name} fényképe`}
         loading="lazy"
-        class="size-20 shrink-0 rounded-full object-cover"
+        class="h-20 w-[3.375rem] shrink-0 rounded-lg object-cover"
       />
     ) : (
       <span
         aria-hidden="true"
-        class="flex size-20 shrink-0 items-center justify-center rounded-full bg-petriktint font-mono text-base font-medium text-petrikaccentdark"
+        class="flex size-20 shrink-0 items-center justify-center rounded-lg bg-petriktint font-mono text-base font-medium text-petrikaccentdark"
       >
         {initials(teacher.name)}
       </span>
