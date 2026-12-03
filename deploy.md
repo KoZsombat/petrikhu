@@ -33,9 +33,9 @@ Two public hostnames:
 | `petrik.zsombor.dev` | `web` | Public site **and** the `/api` proxy |
 | `petrik-admin.zsombor.dev` | `admin` | Content admin (React SPA) **and** its `/api` proxy |
 
-`api` and `db` are never published. Each frontend proxies `/api/*` to the API container: the public
-site keeps media URLs and its own origin, while the admin app talks to its own hostname so the
-better-auth session cookie is first-party on the admin origin.
+`api` and `db` are never published. Each frontend proxies `/api/*` to the API container, so
+root-relative media references (`/api/media/{id}`) resolve on whichever host renders them; the
+admin app talks to its own hostname so the better-auth session cookie is first-party there.
 
 ## 1. Launchpad prerequisites
 
@@ -83,8 +83,9 @@ Launchpad lists every `${VAR}` placeholder. Fill them with values from `.env.pro
 | `CLOUDFLARE_TUNNEL_TOKEN` | the token of this stack's own tunnel - see [3.1](#31-the-stacks-own-tunnel) |
 
 `SITE_ORIGIN`, `ADMIN_ORIGIN`, `BETTER_AUTH_SECRET` and `ADMIN_PASSWORD` are the load-bearing ones:
-Better Auth rejects a browser origin that is not in `CORS_ORIGINS`, media URLs are built from
-`SITE_ORIGIN`, and the API refuses to start in production with the development secret or password.
+Better Auth rejects a browser origin that is not in `CORS_ORIGINS`, canonicals and Open Graph images are
+built from `SITE_ORIGIN`, and the API refuses to start in production with the development secret or
+password.
 
 ### 3.1 The stack's own tunnel
 

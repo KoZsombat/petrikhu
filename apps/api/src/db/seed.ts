@@ -26,6 +26,8 @@ import {
 import { DEFAULT_STUDENT_COUNT } from "../types/settingsTypes";
 import { seedMedia, seedTeacherPhotos } from "./seed-media";
 import { seedLegacyGalleries } from "./seed-galleries";
+import { seedLegacyCategories } from "./seed-legacy-categories";
+import { seedPostImages } from "./seed-post-images";
 
 interface SeedTeacher {
   name: string;
@@ -293,6 +295,8 @@ await seedPostCategories();
 await seedPosts();
 await seedTeacherPhotos();
 await seedMedia();
+await seedPostImages();
+await seedLegacyCategories();
 await seedLegacyGalleries();
 await seedSettings();
 

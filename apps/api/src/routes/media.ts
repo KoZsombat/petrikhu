@@ -2,7 +2,7 @@ import { and, count, desc, eq, ilike, like, notLike } from "drizzle-orm";
 import type { Hono } from "hono";
 import { db } from "../db";
 import { media } from "../db/schema";
-import { env } from "../env";
+import { mediaPath } from "../lib/media-url";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
 
@@ -25,9 +25,6 @@ const MIME_TYPES: Record<string, true> = {
   "text/csv": true,
   "application/zip": true,
 };
-
-const publicUrl = (id: string) =>
-  `${env.BETTER_AUTH_URL.replace(/\/+$/, "")}/api/media/${id}`;
 
 export const registerMediaRoutes = (app: Hono) => {
   app.get("/api/media/:id", async (c) => {
@@ -89,7 +86,7 @@ export const registerMediaRoutes = (app: Hono) => {
           name: row.name,
           mime: row.mime,
           size: row.size,
-          url: publicUrl(row.id),
+          url: mediaPath(row.id),
           createdAt: row.createdAt.toISOString(),
         })),
       );
@@ -143,7 +140,7 @@ export const registerMediaRoutes = (app: Hono) => {
           name: created.name,
           mime: created.mime,
           size: created.size,
-          url: publicUrl(created.id),
+          url: mediaPath(created.id),
           createdAt: created.createdAt.toISOString(),
         },
         201,

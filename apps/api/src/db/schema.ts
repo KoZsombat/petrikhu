@@ -67,6 +67,11 @@ export const posts = pgTable(
     /** Imported legacy HTML; rendered by the public article page when present. */
     contentHtml: text("contentHtml"),
     category: text("category").notNull().default("Hírek"),
+    /**
+     * Secondary categories assigned on the old WordPress site. `category` stays the primary label
+     * the editor manages; news filters match extras too, so archived topic pages stay complete.
+     */
+    extraCategories: text("extraCategories").array().notNull().default([]),
     image: text("image"),
     gallery: jsonb("gallery").$type<string[]>().notNull().default([]),
     /**

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { Hono } from "hono";
 import { auth } from "../auth";
 import { db } from "../db";
@@ -9,6 +9,7 @@ import {
   notifyRejected,
   notifySubmitted,
 } from "../lib/notify";
+import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
 import { sanitizePostHtml } from "../lib/sanitize";
 import { permissionsForUser, roleOf } from "../middleware/auth";
 import type { Permission } from "../permissions";
@@ -68,8 +69,8 @@ const toPostSummary = (
   slug: post.slug,
   excerpt: post.excerpt,
   category: post.category,
-  image: post.image,
-  gallery: post.gallery,
+  image: relativizeMedia(post.image),
+  gallery: relativizeMediaList(post.gallery),
   published: post.published,
   status: post.status,
   reviewNote: post.reviewNote,
@@ -99,8 +100,8 @@ const toPost = (
   }[] = [],
 ) => ({
   ...toPostSummary(post, actor, authorName),
-  content: post.content,
-  contentHtml: post.contentHtml,
+  content: relativizeMedia(post.content) ?? post.content,
+  contentHtml: relativizeMedia(post.contentHtml),
   reviewerName,
   history,
 });
@@ -159,7 +160,12 @@ export const registerPostRoutes = (app: Hono) => {
 
     const where = and(
       eq(posts.status, "published"),
-      category ? eq(posts.category, category) : undefined,
+      category
+        ? or(
+            eq(posts.category, category),
+            arrayContains(posts.extraCategories, [category]),
+          )
+        : undefined,
       q ? or(ilike(posts.title, `%${q}%`), ilike(posts.content, `%${q}%`)) : undefined,
     );
 
@@ -181,8 +187,8 @@ export const registerPostRoutes = (app: Hono) => {
         slug: post.slug,
         excerpt: post.excerpt,
         category: post.category,
-        image: post.image,
-        gallery: post.gallery,
+        image: relativizeMedia(post.image),
+        gallery: relativizeMediaList(post.gallery),
         publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
         updatedAt: post.updatedAt.toISOString(),
       })),
@@ -204,11 +210,11 @@ export const registerPostRoutes = (app: Hono) => {
       title: post.title,
       slug: post.slug,
       excerpt: post.excerpt,
-      content: post.content,
-      contentHtml: post.contentHtml,
+      content: relativizeMedia(post.content) ?? post.content,
+      contentHtml: relativizeMedia(post.contentHtml),
       category: post.category,
-      image: post.image,
-      gallery: post.gallery,
+      image: relativizeMedia(post.image),
+      gallery: relativizeMediaList(post.gallery),
       publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
       updatedAt: post.updatedAt.toISOString(),
     });

@@ -21,7 +21,13 @@ const stats = await getStats();
 
 ---
 
-<Layout locale="hu" canonicalPath="/" alternates={{ en: "/en" }}>
+<Layout
+  locale="hu"
+  canonicalPath="/"
+  alternates={{ en: "/en" }}
+  image={posts[0]?.image}
+  imageAlt={posts[0]?.title}
+>
   <Hero locale="hu" stats={stats} />
   <LatestNews locale="hu" posts={posts} />
   <Programmes locale="hu" />

@@ -106,7 +106,7 @@ There is exactly **one** env file: `.env` in the repository root (template: `.en
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
 | `BETTER_AUTH_SECRET` | — (required, ≥ 32 chars) | API auth signing |
-| `BETTER_AUTH_URL` | `http://localhost:3001` | Public API origin (media URLs use this) |
+| `BETTER_AUTH_URL` | `http://localhost:3001` | Public API origin (auth + admin links) |
 | `PORT` | `3001` | API |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3002,http://localhost:3003` | API CORS + better-auth |
 | `ADMIN_EMAIL` | `admin@petrik.hu` | Seeded admin |
@@ -230,7 +230,7 @@ The Astro layout emits a canonical URL, hu/en `hreflang` alternates (with `x-def
 and Twitter cards, article timestamps, RSS discovery and schema.org JSON-LD (`WebSite`, `HighSchool`,
 `NewsArticle`, `BreadcrumbList`). `/sitemap.xml` is generated on the server so new posts appear without a rebuild;
 `/robots.txt` points at it and excludes `/kereses`; `/rss.xml` exposes the latest 50 posts. Set `PUBLIC_SITE_URL` to
-the real public origin in production so canonicals and media URLs are absolute.
+the real public origin in production so canonicals, Open Graph images and feed links are absolute.
 
 ## CI
 

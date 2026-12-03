@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db";
 import { documentCategories, documents } from "../db/schema";
+import { relativizeMedia } from "../lib/media-url";
 import { requirePermission } from "../middleware/auth";
 import {
   categoryInputSchema,
@@ -16,7 +17,7 @@ const toDocument = (document: typeof documents.$inferSelect) => ({
   categoryId: document.categoryId,
   slug: document.slug,
   title: document.title,
-  file: document.file,
+  file: relativizeMedia(document.file),
   protected: document.protected,
   sortOrder: document.sortOrder,
 });

@@ -186,3 +186,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* Subtle hover feedback for body links and buttons. The header keeps its own menu states. */
+@media (hover: hover) {
+  :where(main, footer) :is(a, button:not(:disabled), [role="button"]) {
+    transition: opacity 150ms ease;
+  }
+  :where(main, footer) :is(a, button:not(:disabled), [role="button"]):hover {
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(main, footer) :is(a, button, [role="button"]) {
+    transition: none;
+  }
+}

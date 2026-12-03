@@ -4,12 +4,22 @@ import PageHero from "../../components/ui/PageHero.astro";
 import NewsRows, { type NewsFilter } from "../../components/ui/NewsRows.astro";
 import { getPostCategories, getPosts } from "../../lib/api";
 import { PER_PAGE, toNewsRow } from "../../lib/news";
+import { CATEGORY_PAGES, categoryHref } from "../../lib/site";
 
 export const prerender = false;
 
 const params = Astro.url.searchParams;
 const category = params.get("kategoria")?.trim() ?? "";
 const page = Math.max(1, Math.floor(Number(params.get("oldal"))) || 1);
+
+/* Categories with a dedicated page keep their own route; the query URL is legacy. */
+const dedicated = CATEGORY_PAGES[category];
+if (dedicated) {
+  return Astro.redirect(
+    page > 1 ? `${dedicated}?oldal=${page}` : dedicated,
+    301,
+  );
+}
 
 const [{ posts, total }, categories] = await Promise.all([
   getPosts({
@@ -30,12 +40,17 @@ const hrefFor = (nextPage: number) => {
   return qs ? `/hirek?${qs}` : "/hirek";
 };
 
+const titles = categories.map((entry) => entry.title);
+for (const title of Object.keys(CATEGORY_PAGES)) {
+  if (!titles.includes(title)) titles.push(title);
+}
+
 const filters: NewsFilter[] = [
   { label: "Összes", href: "/hirek", active: category === "" },
-  ...categories.map((entry) => ({
-    label: entry.title,
-    href: `/hirek?kategoria=${encodeURIComponent(entry.title)}`,
-    active: entry.title === category,
+  ...titles.map((title) => ({
+    label: title,
+    href: categoryHref(title),
+    active: title === category,
   })),
 ];
 
@@ -56,6 +71,8 @@ const nextPath = page < totalPages ? hrefFor(page + 1) : undefined;
   title="Hírek"
   description="Az iskola aktuális hírei, közleményei és eseményei – kategóriák szerint szűrhető lista."
   canonicalPath={canonicalPath}
+  image={posts[0]?.image}
+  imageAlt={posts[0]?.title}
   prevPath={prevPath}
   nextPath={nextPath}
 >
