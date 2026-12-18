@@ -1,14 +1,3 @@
-/**
- * Idempotent seed: the previous site's content, snapshotted into `apps/api/seed`.
- * - teachers.json (88): the teaching staff page.
- * - documents.json: the document library categories/files.
- * - posts.json (584): the WordPress posts, including legacy HTML.
- * - Legacy uploads referenced by that content are imported into `media` and rewritten to local URLs.
- *
- * Tables are populated only when empty, so a migrated/edited database is never overwritten. Content
- * and legacy backfills run once and are recorded with a `content_seed_state` marker in
- * `site_settings`; later boots only ensure the admin account and default settings.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { count, eq } from "drizzle-orm";
@@ -247,7 +236,6 @@ async function seedPosts() {
     return;
   }
 
-  // Every post needs an owner; the seeded admin claims the imported archive.
   const [owner] = await db
     .select({ id: user.id })
     .from(user)
@@ -281,7 +269,6 @@ async function seedPosts() {
   console.log(`Seeded ${rows.length} posts.`);
 }
 
-/** Inserts missing defaults only; admin edits are never overwritten. */
 async function seedSettings() {
   await db
     .insert(siteSettings)

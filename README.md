@@ -54,7 +54,8 @@ bun run db:migrate   # apply migrations
 bun run setup        # install git hooks + doctor
 ```
 
-`bun run verify` must exit 0 before you say a change is done. The pre-commit hook runs secret scan
+`bun run verify --docker` must exit 0 before you say a change is done (or the narrowest gate for a
+pure rename). The pre-commit hook runs secret scan
 + lint + tests; the pre-push hook runs `bun run verify`.
 
 ## What the repo enforces for you (and what it won't)
@@ -63,6 +64,7 @@ bun run setup        # install git hooks + doctor
 | --- | --- |
 | Public-site tokens only (no raw hex), two section backgrounds, no `py-*` on `<section>`, card contract | `bun run lint` (`scripts/lint.ts`) |
 | No `any`, no imports across app/folder boundaries, no TODO/FIXME, only allowlisted Markdown docs | `bun run lint` |
+| **No code comments** in app code, tests, scripts, hooks or committed configs (`.env*.example` templates, SQL migration directives/rationale and shebangs exempt) — explain intent in names, types, tests or the owning doc/skill | `bun run lint` (`no-comments`) |
 | HTML sanitisation, upload MIME sniffing, permission model, media URL normalisation, dates/YouTube URLs | `bun test` (`tests/`, `apps/api/tests/`) |
 | No tracked secrets, `.env*` (except `*.example`) or seed snapshots | `bun run secret-scan` + pre-commit hook |
 | Typecheck, production builds, compose validity | `bun run verify --docker`, CI |
@@ -229,13 +231,14 @@ not just the agent's summary.
 - Add dependencies without asking; disable/weaken lint, tests, secret scan or hooks to pass.
 - Run `docker compose down -v` against a database you care about; edit committed migrations by hand;
   force-push shared branches.
+- Add code comments instead of fixing names/types/tests or updating the owning doc/skill.
 - Delete `AGENTS.md` rules without replacing them with a gate; leave stale docs after changing
   behavior. Ship with `bun run verify` failing.
 
 ## Definition of done
 
 - [ ] Change matches the user request with no extra scope.
-- [ ] `bun run verify` exits 0 after the last edit (or the failing step is reported, not hidden).
+- [ ] `bun run verify --docker` exits 0 after the last edit (or the failing step is reported, not hidden).
 - [ ] Changed pure logic has a test that would fail if broken.
 - [ ] User-facing flow driven per `verify-petrikhu` skill or checked in browser; API/SEO changes
       checked with `bun run smoke` or curl.

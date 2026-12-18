@@ -1,7 +1,3 @@
-/**
- * UI strings of the public site (`nav.contact` style keys), copied from the old site's shared package.
- * Content (static pages) lives in the page/component files; only chrome labels are translated here.
- */
 export type Locale = "hu" | "en";
 
 export const MESSAGES: Record<Locale, unknown> = {
@@ -295,7 +291,6 @@ function lookup(tree: unknown, key: string): string | undefined {
   return typeof node === "string" ? node : undefined;
 }
 
-/** The string for `key` in `locale` (Hungarian when English is missing), with `{name}` placeholders filled. */
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}): string {
   const text = lookup(MESSAGES[locale], key) ?? lookup(MESSAGES.hu, key) ?? key;
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`));
@@ -307,13 +302,10 @@ export function translator(locale: Locale) {
 
 export type T = ReturnType<typeof translator>;
 
-/** Where a locale's home page is. */
 export const homeOf = (locale: Locale) => (locale === "en" ? "/en" : "/");
 
-/** The public URL of a translated page. */
 export const pageHref = (locale: Locale, slug: string) => (locale === "en" ? `/en/${slug}` : `/${slug}`);
 
-/** Pairs of the translated pages (used by the language switch and hreflang links). */
 export const TRANSLATIONS: { hu: string; en: string }[] = [
   { hu: "bemutatkozas", en: "about-us" },
   { hu: "nyolcadikos", en: "admissions" },

@@ -16,7 +16,6 @@ if (!post) {
   Astro.response.status = 404;
 }
 
-/* Backfilled covers equal the body's first image; the body already shows it. */
 const coverRepeatsBody =
   !!post?.image &&
   firstBodyImage(post.contentHtml, post.content) === post.image;

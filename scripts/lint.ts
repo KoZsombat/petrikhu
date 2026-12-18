@@ -1,9 +1,4 @@
-/**
- * Repo linter: zero-dependency static checks for the conventions that matter.
- * Every message states why the rule exists and the approved alternative.
- * Run: bun run lint
- */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
 type Finding = { rule: string; file: string; line: number; message: string; fix: string };
@@ -48,10 +43,246 @@ function scanText(
   }
 }
 
+const REGEX_PREV = "([,=:[!&|?{};<>+-*%/";
+const REGEX_WORDS = /^(?:return|case|throw|typeof|void|delete|new|yield|await|in|of|else|do|instanceof)$/;
+
+function blockCommentPositions(text: string): number[] {
+  const found: number[] = [];
+  let i = text.indexOf("/*");
+  while (i !== -1) {
+    found.push(i);
+    const end = text.indexOf("*/", i + 2);
+    i = end === -1 ? -1 : text.indexOf("/*", end + 2);
+  }
+  return found;
+}
+
+function jsCommentPositions(text: string): number[] {
+  const found: number[] = [];
+  let i = 0;
+  let prev = "";
+
+  function template(): void {
+    i++;
+    while (i < text.length) {
+      if (text[i] === "\\") {
+        i += 2;
+        continue;
+      }
+      if (text[i] === "`") {
+        i++;
+        prev = "'";
+        return;
+      }
+      if (text[i] === "$" && text[i + 1] === "{") {
+        i += 2;
+        code(true);
+        continue;
+      }
+      i++;
+    }
+    prev = "'";
+  }
+
+  function comment(): boolean {
+    if (text[i] !== "/") return false;
+    if (text[i + 1] === "/") {
+      found.push(i);
+      i += 2;
+      while (i < text.length && text[i] !== "\n") i++;
+      prev = "";
+      return true;
+    }
+    if (text[i + 1] === "*") {
+      found.push(i);
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 2;
+      prev = "";
+      return true;
+    }
+    return false;
+  }
+
+  function regexAt(): boolean {
+    const start = i;
+    i++;
+    let inClass = false;
+    while (i < text.length) {
+      const c = text[i];
+      if (c === "\\") {
+        i += 2;
+        continue;
+      }
+      if (c === "\n") {
+        i = start;
+        return false;
+      }
+      if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) {
+        i++;
+        while (i < text.length && /[a-z]/i.test(text[i])) i++;
+        prev = "'";
+        return true;
+      }
+      i++;
+    }
+    i = start;
+    return false;
+  }
+
+  function quote(): void {
+    const q = text[i];
+    const start = i;
+    i++;
+    while (i < text.length) {
+      if (text[i] === "\\") {
+        i += 2;
+        continue;
+      }
+      if (text[i] === q) {
+        i++;
+        prev = "'";
+        return;
+      }
+      if (text[i] === "\n") {
+        i = start + 1;
+        prev = "'";
+        return;
+      }
+      i++;
+    }
+    prev = "'";
+  }
+
+  function code(untilBrace: boolean): void {
+    let depth = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (untilBrace && ch === "}" && depth === 0) {
+        i++;
+        return;
+      }
+      if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") {
+        i++;
+        continue;
+      }
+      if (ch === "`") {
+        template();
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote();
+        continue;
+      }
+      if (comment()) continue;
+      if (ch === "/" && (prev === "" || REGEX_PREV.includes(prev)) && regexAt()) continue;
+      if (/[A-Za-z0-9_$]/.test(ch)) {
+        let j = i;
+        while (j < text.length && /[A-Za-z0-9_$]/.test(text[j])) j++;
+        prev = REGEX_WORDS.test(text.slice(i, j)) ? "/" : "id";
+        i = j;
+        continue;
+      }
+      if (untilBrace) {
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+      }
+      prev = ch;
+      i++;
+    }
+  }
+
+  code(false);
+  return found;
+}
+
+function markupCommentPositions(text: string): number[] {
+  const found: number[] = [];
+  let html = text.indexOf("<!--");
+  while (html !== -1) {
+    found.push(html);
+    html = text.indexOf("<!--", html + 4);
+  }
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (fm) {
+    const base = fm[0].indexOf(fm[1]);
+    for (const pos of jsCommentPositions(fm[1])) found.push(base + pos);
+  }
+  for (const [re, scan] of [
+    [/<script\b[^>]*>([\s\S]*?)<\/script>/gi, jsCommentPositions],
+    [/<style\b[^>]*>([\s\S]*?)<\/style>/gi, blockCommentPositions],
+  ] as const) {
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text))) {
+      const base = m.index + m[0].indexOf(">") + 1;
+      for (const pos of scan(m[1])) found.push(base + pos);
+    }
+  }
+  return found;
+}
+
+function shellCommentPositions(text: string): number[] {
+  const found: number[] = [];
+  let offset = 0;
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("#!")) {
+      let quote = "";
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (quote) {
+          if (c === "\\" && quote === '"') i++;
+          else if (c === quote) quote = "";
+          continue;
+        }
+        if (c === '"' || c === "'") {
+          quote = c;
+          continue;
+        }
+        if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+          found.push(offset + i);
+          break;
+        }
+      }
+    }
+    offset += line.length + 1;
+  }
+  return found;
+}
+
+function checkComments(file: string, findings: Finding[]) {
+  const text = readFileSync(join(ROOT, file), "utf8");
+  let positions: number[];
+  if (file.endsWith(".sh") || file.startsWith(".githooks/")) {
+    positions = shellCommentPositions(text);
+  } else if (file.endsWith(".css")) {
+    positions = blockCommentPositions(text);
+  } else if (file.endsWith(".astro") || file.endsWith(".html")) {
+    positions = markupCommentPositions(text);
+  } else if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) {
+    positions = jsCommentPositions(text);
+  } else {
+    positions = [];
+    let offset = 0;
+    for (const line of text.split("\n")) {
+      if (line.trim().startsWith("#") && !line.trim().startsWith("#!")) positions.push(offset + line.indexOf("#"));
+      offset += line.length + 1;
+    }
+  }
+  for (const pos of positions) {
+    findings.push({
+      rule: "no-comments",
+      file,
+      line: lineAt(text, pos),
+      message: "code comment is banned",
+      fix: "delete it; put behavior in names/types or the owning doc/skill",
+    });
+  }
+}
+
 function main() {
   const findings: Finding[] = [];
 
-  // 1. Public-site styling: token colours only (hero overlay + theme tokens excepted).
   const webSource = listFiles("apps/web/src", (rel) => /\.(astro|tsx?|jsx?|mjs)$/.test(rel));
   for (const file of webSource) {
     if (file === "apps/web/src/styles/theme.css") continue;
@@ -66,7 +297,6 @@ function main() {
     );
   }
 
-  // 2. Sections: only petrikcream/petrikbg backgrounds, and global CSS owns vertical padding.
   for (const file of webSource.filter((f) => f.endsWith(".astro"))) {
     if (file.endsWith("components/home/Hero.astro")) continue;
     const text = readFileSync(join(ROOT, file), "utf8");
@@ -102,7 +332,6 @@ function main() {
     }
   }
 
-  // 3. Card contract: card panels use the one documented recipe.
   for (const file of [...webSource.filter((f) => /\.(astro|tsx?)$/.test(f))]) {
     const text = readFileSync(join(ROOT, file), "utf8");
     text.split("\n").forEach((lineText, index) => {
@@ -118,7 +347,6 @@ function main() {
     });
   }
 
-  // 4. No `any` in app source.
   const appSource = listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx)$/.test(name));
   for (const file of appSource) {
     scanText(
@@ -131,7 +359,6 @@ function main() {
     );
   }
 
-  // 5. Import boundaries between apps and top-level source folders.
   for (const file of listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|astro)$/.test(name))) {
     const app = /^apps\/([^/]+)\/src\//.exec(file)?.[1];
     if (!app) continue;
@@ -182,7 +409,6 @@ function main() {
     }
   }
 
-  // 6. No TODO/FIXME/HACK placeholders shipped.
   for (const file of listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|astro|css)$/.test(name))) {
     scanText(
       file,
@@ -194,7 +420,26 @@ function main() {
     );
   }
 
-  // 7. Markdown allowlist: docs stay deliberate.
+  const configFiles = [
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    ".dockerignore",
+    "compose.prod.yaml",
+    "docker-compose.yml",
+    "apps/admin/nginx.conf",
+    "apps/web/Dockerfile",
+    "apps/admin/Dockerfile",
+    "apps/api/Dockerfile",
+  ].filter(existsSync);
+  const commentFiles = [
+    ...listFiles("apps", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs|css|astro|html)$/.test(name)),
+    ...listFiles("tests", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(name)),
+    ...listFiles("scripts", (_rel, name) => /\.(ts|js|mjs|sh)$/.test(name)),
+    ...listFiles(".githooks", () => true),
+    ...configFiles,
+  ];
+  for (const file of commentFiles) checkComments(file, findings);
+
   const allowRoot = [
     "README.md",
     "AGENTS.md",

@@ -1,8 +1,5 @@
 import type { SVGProps } from "react";
 
-/**
- * Facebook and Instagram marks (lucide-react has no brand icons). Same geometry as the old site.
- */
 export function FacebookOutline({ size = 16, ...rest }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden {...rest}>

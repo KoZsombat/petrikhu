@@ -6,7 +6,6 @@ const configuredUrl = (
   "https://petrik.hu"
 ).trim();
 
-/** Canonical origin, without a trailing slash. */
 export const SITE_URL = configuredUrl.replace(/\/+$/, "");
 
 export const SITE_NAME = "Petrik Lajos Két Tanítási Nyelvű Technikum";
@@ -18,16 +17,11 @@ export const DEFAULT_OG_IMAGE_HEIGHT = 790;
 export const SCHOOL_ID = `${SITE_URL}/#school`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-/** Absolute URL for a site path or an already absolute media URL. */
 export function absoluteUrl(pathOrUrl: string): string {
   if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
   return `${SITE_URL}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
 }
 
-/**
- * Serialise JSON-LD for a <script> tag. Escaping `<`, `>` and `&` keeps
- * user-authored titles/excerpts from closing the script element early.
- */
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data)
     .replace(/</g, "\\u003c")

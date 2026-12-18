@@ -379,7 +379,6 @@ export function PostsPage() {
     (post.authorName ?? "").toLowerCase().includes(needle);
 
   const queue = (posts ?? []).filter((post) => post.status === "pending").filter(matches);
-  // Pending posts live in the queue above, so the main table never lists them twice.
   const tablePosts = (posts ?? []).filter(
     (post) => (canReview ? post.status !== "pending" : true) && matches(post),
   );

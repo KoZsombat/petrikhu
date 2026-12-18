@@ -1,12 +1,3 @@
-/**
- * Backfill the secondary categories of the old WordPress site.
- *
- * The content snapshot kept one primary category per post (`posts.category`), but the old category
- * archives used every assigned term. Re-fetch the memberships from the legacy site and store the
- * secondary terms in `posts.extraCategories`, so `/hirek?kategoria=` and the dedicated category
- * pages list the same posts the old archives did. Runs once with the content seed and skips
- * silently when the legacy site or its REST API is unreachable.
- */
 import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";

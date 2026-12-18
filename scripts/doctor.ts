@@ -1,6 +1,3 @@
-/**
- * Read-only workplace health check. Run: bun run doctor
- */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 

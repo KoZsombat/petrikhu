@@ -1,4 +1,3 @@
-/** Shared Tailwind recipes used by the admin components. No component CSS lives in a stylesheet. */
 export const page = "flex flex-col gap-6";
 export const pageTitle = "font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em]";
 export const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-dark";

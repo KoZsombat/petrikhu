@@ -1,9 +1,4 @@
 #!/bin/sh
-# Report drift between docs/feature-map.md and the code it maps.
-# usage: sh scripts/check-feature-map.sh [map]
-#
-# Missing/empty map, missing marker or unknown SHA fail (exit 1). Changed mapped
-# files print `stale:` warnings (exit 1 only when STRICT is set).
 
 set -u
 set -f

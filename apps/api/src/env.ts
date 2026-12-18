@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** Values shipped in `.env.example` and the dev compose file; never valid in production. */
 const INSECURE_SECRET = "dev-only-secret-change-me-0123456789abcdef";
 const INSECURE_PASSWORD = "PetrikAdmin2026!";
 
@@ -11,7 +10,6 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().default("http://localhost:3001"),
   PORT: z.coerce.number().int().positive().default(3001),
-  /** Origins of the admin app allowed for credentialed browser requests and writes. */
   ADMIN_ORIGIN: z
     .string()
     .default("http://localhost:3002,http://localhost:5173"),
@@ -21,17 +19,11 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
-  /**
-   * Trust `cf-connecting-ip` / `x-forwarded-for` for rate limiting. Enable only when the API is
-   * reachable exclusively through the reverse proxy (Traefik/Cloudflare).
-   */
   TRUST_PROXY: z
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
-  /** Public origin used for links in workflow e-mails. */
   PUBLIC_SITE_URL: z.url().default("http://localhost:4321"),
-  /** Resend HTTP API for workflow e-mails; without both keys mail is logged and skipped. */
   RESEND_API_KEY: z
     .string()
     .optional()

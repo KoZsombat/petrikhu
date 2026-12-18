@@ -1,9 +1,3 @@
-/**
- * Drive a running stack like a user would (read-only: GETs only).
- * Run: bun run smoke -- [web-url] [api-url] [admin-url]
- * Defaults: WEB_URL=http://localhost:3003, API_URL=http://localhost:3001,
- * ADMIN_URL=http://localhost:3002 (or :5173 when WEB is :4321).
- */
 export {};
 
 const args = process.argv.slice(2).filter((a) => a !== "--");

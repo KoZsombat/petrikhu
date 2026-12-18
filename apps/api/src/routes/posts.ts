@@ -33,11 +33,6 @@ type PostRow = typeof posts.$inferSelect;
 
 const iso = (value: Date | null) => value?.toISOString() ?? null;
 
-/**
- * Mirrors the WordPress plugin's `can_edit_workflow_post`: a reviewer may touch a post only while
- * it sits in the approval queue; an author only their own draft or returned post. Submitting locks
- * the post for its author — that lock is the whole point of the workflow.
- */
 const canEdit = (actor: Actor, post: PostRow): boolean =>
   (actor.permissions.has("posts.review") && post.status === "pending") ||
   (actor.permissions.has("posts.update") &&
@@ -105,7 +100,6 @@ const toPost = (
   history,
 });
 
-/** Session + effective permissions. Every mutating route re-derives this; never trust the body. */
 const actorFor = async (request: Request): Promise<Actor | null> => {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) return null;
@@ -203,8 +197,6 @@ export const registerPostRoutes = (app: Hono) => {
     });
 
     if (!post) {
-      // Legacy rows stored percent-encoded emoji slugs literally (e.g. `%f0%9f...`);
-      // retry with the encoded form and the lowercase-hex escape spelling only.
       const encoded = encodeURIComponent(slug);
       const lowerHex = encoded.replace(/%[0-9A-F]{2}/g, (escape) => escape.toLowerCase());
       for (const candidate of new Set([encoded, lowerHex])) {
@@ -232,8 +224,6 @@ export const registerPostRoutes = (app: Hono) => {
       updatedAt: post.updatedAt.toISOString(),
     });
   });
-
-  /* ---------------------------------------------------------------- admin */
 
   app.get(
     "/api/admin/posts",
@@ -277,7 +267,6 @@ export const registerPostRoutes = (app: Hono) => {
     const post = await db.query.posts.findFirst({ where: eq(posts.id, id) });
     if (!post) return c.json({ error: "Post not found" }, 404);
 
-    // An author never sees somebody else's post, not even through a guessed id.
     if (!actor.permissions.has("posts.review") && post.authorId !== actor.userId) {
       return c.json({ error: "Post not found" }, 404);
     }
@@ -382,7 +371,6 @@ export const registerPostRoutes = (app: Hono) => {
         if (conflict) return c.json({ error: "Slug already exists" }, 409);
       }
 
-      // A plain-text edit (content without contentHtml) clears the stored HTML.
       const contentHtml =
         input.content !== undefined
           ? sanitizePostHtml(input.contentHtml ?? null)
@@ -454,7 +442,6 @@ export const registerPostRoutes = (app: Hono) => {
 
       if (!current) return false;
 
-      // Log first: the FK nulls `postId` when the row disappears, keeping the trail identifiable.
       await logPostEvent(tx, {
         postId: id,
         actorId: actor.userId,
@@ -578,7 +565,6 @@ export const registerPostRoutes = (app: Hono) => {
         return c.json({ error: "Post is not pending review" }, 409);
       }
 
-      // Approving publishes the post: it must not become a way around `posts.publish`.
       if (decision === "approve" && !actor.permissions.has("posts.publish")) {
         return c.json(missing("posts.publish"), 403);
       }

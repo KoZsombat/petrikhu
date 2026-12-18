@@ -12,7 +12,6 @@ const params = Astro.url.searchParams;
 const category = params.get("kategoria")?.trim() ?? "";
 const page = Math.max(1, Math.floor(Number(params.get("oldal"))) || 1);
 
-/* Categories with a dedicated page keep their own route; the query URL is legacy. */
 const dedicated = CATEGORY_PAGES[category];
 if (dedicated) {
   return Astro.redirect(

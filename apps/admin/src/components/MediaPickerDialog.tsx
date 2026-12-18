@@ -84,7 +84,6 @@ export function MediaPickerDialog({
 
     return () => {
       clearTimeout(timer);
-      // Invalidate any in-flight request from a previous query/kind.
       requestSeq.current += 1;
     };
   }, [open, canView, kind, query]);

@@ -50,7 +50,6 @@ const publicCountsSchema = z.object({
   documents: z.number(),
 });
 
-/** Counts for the dashboard without requiring editor permissions. */
 export async function publicCounts(): Promise<z.infer<typeof publicCountsSchema>> {
   const [postList, teacherList, library] = await Promise.all([
     z
@@ -105,7 +104,6 @@ async function apiFetch(path: string, init?: RequestInit): Promise<unknown> {
         message = body.error;
       }
     } catch {
-      // Non-JSON error body, keep the status text.
     }
 
     throw new ApiError(res.status, message);
@@ -120,7 +118,6 @@ async function apiFetch(path: string, init?: RequestInit): Promise<unknown> {
 
 const json = (body: unknown) => JSON.stringify(body);
 
-/* Posts */
 export async function listPosts(): Promise<Post[]> {
   return postsSchema.parse(await apiFetch("/api/admin/posts"));
 }
@@ -173,7 +170,6 @@ export async function reviewPost(
   );
 }
 
-/* Media */
 export async function listMedia(
   kind: "image" | "document" = "image",
   offset = 0,
@@ -210,7 +206,6 @@ export async function uploadMedia(file: File): Promise<MediaItem> {
         message = body.error;
       }
     } catch {
-      // keep status text
     }
     throw new ApiError(res.status, message);
   }
@@ -222,7 +217,6 @@ export async function deleteMedia(id: string): Promise<void> {
   await apiFetch(`/api/admin/media/${id}`, { method: "DELETE" });
 }
 
-/* Teachers */
 export async function listTeachers(): Promise<Teacher[]> {
   return teachersSchema.parse(await apiFetch("/api/admin/teachers"));
 }
@@ -252,7 +246,6 @@ export async function deleteTeacher(id: string): Promise<void> {
   await apiFetch(`/api/admin/teachers/${id}`, { method: "DELETE" });
 }
 
-/* Documents and categories */
 export async function listCategories(): Promise<Category[]> {
   return categoriesSchema.parse(
     await apiFetch("/api/admin/document-categories"),
@@ -301,7 +294,6 @@ export async function deleteCategory(id: string): Promise<void> {
   await apiFetch(`/api/admin/document-categories/${id}`, { method: "DELETE" });
 }
 
-/* Post categories */
 export async function listPostCategories(): Promise<PostCategory[]> {
   return postCategoriesSchema.parse(await apiFetch("/api/post-categories"));
 }
@@ -315,7 +307,6 @@ export async function createPostCategory(input: PostCategoryInput): Promise<Post
   );
 }
 
-/* Users */
 export async function listUsers(): Promise<AdminUser[]> {
   return usersSchema.parse(await apiFetch("/api/admin/users"));
 }
@@ -341,7 +332,6 @@ export async function getPermissionCatalog(): Promise<PermissionCatalog> {
   );
 }
 
-/* Site settings */
 export async function getSiteSettings(): Promise<SiteSettings> {
   return siteSettingsSchema.parse(await apiFetch("/api/admin/settings"));
 }

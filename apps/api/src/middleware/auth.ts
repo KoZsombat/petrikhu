@@ -21,7 +21,6 @@ export const roleOf = (user: unknown): Role => {
   return "inactive";
 };
 
-/** Role defaults plus every permission granted directly to the user. */
 export const permissionsForUser = async (
   userId: string,
   role: Role,
@@ -49,10 +48,6 @@ export const requireAuth = createMiddleware(async (c, next) => {
   await next();
 });
 
-/**
- * Requires every listed permission. A user's effective permissions are their role defaults plus
- * any direct grants, so an admin can give an author a single extra capability without changing role.
- */
 export const requirePermission = (...required: Permission[]) =>
   createMiddleware(async (c, next) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers });

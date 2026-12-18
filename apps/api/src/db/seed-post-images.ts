@@ -1,12 +1,3 @@
-/**
- * Give published posts without a cover image the first image of their body.
- *
- * The old WordPress posts often had no featured image, so the snapshot left `posts.image` empty and
- * the news lists rendered the striped placeholder even though the article itself contains a photo.
- * This backfill copies the first local `/api/media/...` image of the body into `image`. It is
- * idempotent (only null images are touched) and runs after `seedMedia`, so legacy refs are already
- * rewritten to media endpoints.
- */
 import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";

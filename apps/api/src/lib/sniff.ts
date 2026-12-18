@@ -1,8 +1,3 @@
-/**
- * Minimal content sniffing for uploads. The declared `Content-Type` of a multipart part is chosen
- * by the client, so the bytes have to agree with it before a file is stored and later served back
- * with that type.
- */
 
 const startsWith = (
   bytes: Uint8Array,
@@ -11,7 +6,6 @@ const startsWith = (
 
 const OLE2 = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 
-/** Detected type for signatures we can recognise, otherwise `null`. */
 export const detectMime = (bytes: Uint8Array): string | null => {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return "image/jpeg";
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
@@ -46,7 +40,6 @@ const OLE_CONTAINERS: Record<string, true> = {
   "application/vnd.ms-powerpoint": true,
 };
 
-/** Whether the upload's bytes are consistent with the declared MIME type. */
 export const contentMatchesMime = (
   declared: string,
   bytes: Uint8Array,

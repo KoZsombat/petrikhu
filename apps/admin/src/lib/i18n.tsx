@@ -9,13 +9,7 @@ import {
 
 export type Lang = "hu" | "en";
 
-/**
- * Source Hungarian UI strings → English. The admin is written in Hungarian; switching to English
- * translates the rendered chrome automatically (text nodes, placeholders, titles, aria-labels).
- * Content from the database is not translated.
- */
 const EN: Record<string, string> = {
-  // shell / nav
   "Admin": "Admin",
   "Áttekintés": "Overview",
   "Hírek": "News",
@@ -32,7 +26,6 @@ const EN: Record<string, string> = {
   "Munkamenet ellenőrzése…": "Checking session…",
   "Admin menü": "Admin menu",
 
-  // login
   "Belépés": "Sign in",
   "Adminisztrációs felület. Új fiókot csak adminisztrátor hozhat létre.":
     "Administration. New accounts can only be created by an administrator.",
@@ -44,7 +37,6 @@ const EN: Record<string, string> = {
   "A kezdeti admin fiókot a szerver hozza létre az ADMIN_EMAIL és ADMIN_PASSWORD környezeti változókból; ez a fiók nem törölhető.":
     "The initial admin account is created from the ADMIN_EMAIL and ADMIN_PASSWORD environment variables; it cannot be deleted.",
 
-  // dashboard
   "Hírek, tanárok, dokumentumok és fiókok egy helyen.":
     "News, teachers, documents and accounts in one place.",
   "Jóváhagyásra váró hírek": "Posts awaiting review",
@@ -58,7 +50,6 @@ const EN: Record<string, string> = {
   "A fiókodhoz még nincs hozzáférés rendelve. Kérj szerepkört egy adminisztrátortól.":
     "Your account has no access yet. Ask an administrator for a role.",
 
-  // generic
   "Tartalom": "Content",
   "Közzététel": "Publishing",
   "Hozzáférés": "Access",
@@ -93,7 +84,6 @@ const EN: Record<string, string> = {
   "Rejtés": "Hide",
   "Elrejtés": "Hide",
 
-  // tables / forms
   "Cím": "Title",
   "Slug": "Slug",
   "Kategória": "Category",
@@ -112,7 +102,6 @@ const EN: Record<string, string> = {
   "Állapot": "Status",
   "Fájl URL (üresen védett)": "File URL (leave empty for protected)",
 
-  // posts
   "hír": "post",
   "jóváhagyásra vár": "awaiting review",
   "Új hír létrehozása": "Create post",
@@ -158,7 +147,6 @@ const EN: Record<string, string> = {
   "Új hírt piszkozatként hozhatsz létre, majd beküldheted jóváhagyásra. Beküldés után a hír zárolt; visszaküldés esetén a vezetői indoklás mellett szerkesztheted újra.":
     "You can create posts as drafts and submit them for review. After submitting, the post is locked; if it is returned you can edit it again with the reviewer's reason attached.",
 
-  // teachers
   "tanár": "teacher",
   "Új tanár": "New teacher",
   "Tanári kar": "Teaching staff",
@@ -167,7 +155,6 @@ const EN: Record<string, string> = {
   "Még nincs tanár.": "No teachers yet.",
   "PublIKÁLT": "Published",
 
-  // documents
   "kategória": "category",
   "dokumentum": "document",
   "Új dokumentum": "New document",
@@ -181,7 +168,6 @@ const EN: Record<string, string> = {
   "Nincs dokumentum ebben a kategóriában.": "No documents in this category.",
   "Még nincs feltöltött dokumentum.": "No documents uploaded yet.",
 
-  // users
   "Fiókok": "Accounts",
   "Új felhasználó": "New user",
   "Jelszó visszaállítása": "Reset password",
@@ -193,9 +179,6 @@ const EN: Record<string, string> = {
   "Új jelszó": "New password",
   "A jelszó legalább 8 karakter legyen.": "The password must be at least 8 characters.",
 
-
-
-  // permissions / gallery / documents
   "Oldal beállításainak kezelése": "Manage site settings",
   "A nyilvános oldal statisztikáiban megjelenő értékek.":
     "Values shown in the public site statistics.",
@@ -227,7 +210,6 @@ const EN: Record<string, string> = {
   "Dokumentum": "Document",
   "jogosultság": "permissions",
 
-  // permissions
   "Média": "Media",
   "Áttekintés megtekintése": "View dashboard",
   "Hírek listázása (piszkozatok is)": "List posts (including drafts)",
@@ -261,7 +243,6 @@ const EN: Record<string, string> = {
   "A felhasználók kezeléséhez `users.view` jogosultság szükséges.":
     "Managing users requires the `users.view` permission.",
 
-  // image picker
   "Kép kiválasztása": "Choose image",
   "Kép cseréje": "Change image",
   "Kép eltávolítása": "Remove image",

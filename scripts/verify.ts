@@ -1,7 +1,3 @@
-/**
- * Single verification command for agents and CI. Run: bun run verify
- * Optional: --docker also validates both compose files (needs Docker + env placeholders).
- */
 import { existsSync } from "node:fs";
 
 const docker = process.argv.includes("--docker");

@@ -38,7 +38,6 @@ export function Dialog({ open, title, onClose, children }: Props) {
 
     const onKey = (event: KeyboardEvent) => {
       const active = document.activeElement;
-      // Nested dialogs each attach a document listener; only the dialog that owns focus reacts.
       if (!dialog || !active || !dialog.contains(active)) return;
       if (event.key === "Escape") {
         onCloseRef.current();

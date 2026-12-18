@@ -1,7 +1,3 @@
-/**
- * Scan tracked or staged files for secret material and forbidden credential paths.
- * Run: bun run secret-scan [--staged]
- */
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { basename } from "node:path";

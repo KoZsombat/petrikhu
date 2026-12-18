@@ -1,16 +1,8 @@
-/**
- * Static site chrome: menus, the green top bar, social links, footer columns and the document library.
- * These are content of the site, not the database: only posts and teachers come from the API.
- */
 import type { Locale } from "./i18n";
 
 export type MenuLeaf = { label: string; href: string };
 export type MenuItem = MenuLeaf | { label: string; children: MenuLeaf[] };
 
-/**
- * Category targets that own a real route. A filter chip or menu entry uses the dedicated page,
- * not the `/hirek?kategoria=` query; the news page redirects legacy query URLs here.
- */
 export const CATEGORY_PAGES: Record<string, string> = {
   "Esti munkarend": "/esti-munkarend",
   "Ágazati alapvizsga": "/agazati-alapvizsga",
@@ -312,11 +304,6 @@ export const footerColumns: { title: string; links: { key: string; href: string 
   },
 ];
 
-/**
- * Automatic localization of a Hungarian path: when the target locale has a static translation (see
- * TRANSLATIONS) that page is used; otherwise the original path is kept (EN chrome links to HU content),
- * and the home page maps to the locale's home.
- */
 export function localizedHref(
   locale: Locale,
   href: string,
@@ -334,7 +321,6 @@ export function localizedHref(
   return query ? `${target}?${query}` : target;
 }
 
-/** The other language's version of the current page, or that language's home page. */
 export function counterpart(pathname: string, target: Locale, translations: { hu: string; en: string }[]): string {
   if (target === "en") {
     const pair = translations.find((entry) => pathname === `/${entry.hu}`);

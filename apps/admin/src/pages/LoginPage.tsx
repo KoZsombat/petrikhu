@@ -33,8 +33,6 @@ export function LoginPage() {
     const { error } = await authClient.signIn.email(parsed.data);
     if (error) throw new Error(error.message || "Sikertelen bejelentkezés");
 
-    // Full navigation, not a client-side redirect: the SPA must bootstrap its session
-    // store from the cookie that the sign-in response just set.
     window.location.assign("/");
   });
 

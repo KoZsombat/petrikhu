@@ -58,10 +58,6 @@ const actorContext = async (request: Request) => {
   };
 };
 
-/**
- * A permission grant must stay inside the actor's own effective permissions: nobody can hand out a
- * capability they do not hold, which also stops a delegated user manager from escalating to admin.
- */
 const exceedsActor = (
   actor: Set<Permission>,
   permissions: Iterable<string>,
@@ -297,8 +293,6 @@ export const registerUserRoutes = (app: Hono) => {
           return c.json({ error: `Forbidden: cannot grant ${exceeded}` }, 403);
         }
 
-        // Removing a permission the actor does not hold would let it strip capabilities it does
-        // not understand, so those rows are off limits too.
         for (const permission of current) {
           if (
             !requested.has(permission as Permission) &&

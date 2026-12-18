@@ -15,7 +15,6 @@ let posts: PostSummary[] = [];
 try {
   posts = (await getPosts({ limit: 8 })).posts;
 } catch {
-  // A fresh database may have no posts yet, or the API may be starting.
 }
 const stats = await getStats();
 

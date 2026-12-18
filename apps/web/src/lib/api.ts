@@ -1,7 +1,3 @@
-/**
- * Server-side reads from the Hono API. Static pages never call this: only news (posts) and the
- * teaching staff (teachers) live in the database.
- */
 
 export interface PostSummary {
   id: string;
@@ -84,7 +80,6 @@ export interface SiteStats {
   labs: number | null;
 }
 
-/** Public counters for the homepage and school profile. Null when the API is unreachable. */
 export async function getStats(): Promise<SiteStats | null> {
   try {
     return await get<SiteStats>("/api/stats");
@@ -110,7 +105,6 @@ export interface Library {
   categories: LibraryCategory[];
 }
 
-/** Documents are database content too; an empty database (or a missing endpoint) shows the empty state. */
 export async function getDocuments(): Promise<Library> {
   const response = await fetch(`${API_URL}/api/documents`);
   if (response.status === 404) return { categories: [] };

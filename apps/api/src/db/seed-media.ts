@@ -14,7 +14,6 @@ const MAX_BYTES = 80 * 1024 * 1024;
 const LEGACY_URL =
   /(?:https?:)?\/\/(?:www\.)?petrik\.hu\/wp-content\/uploads\/[^\s"'<>)]*|\/media\/wp-content\/uploads\/[^\s"'<>)]*|\/wp-content\/uploads\/[^\s"'<>)]*/g;
 
-/** Normalise an old-site media reference to the `/wp-content/uploads/...` path. */
 function legacyPath(value: string): string | null {
   let raw = value.trim();
   if (!raw) return null;
@@ -39,7 +38,6 @@ function legacyPath(value: string): string | null {
   return path;
 }
 
-/** Accent/case-insensitive name key for matching the old teacher page to our rows. */
 function nameKey(value: string): string {
   return value
     .normalize("NFKD")
@@ -51,11 +49,6 @@ function nameKey(value: string): string {
     .join(" ");
 }
 
-/**
- * The old teacher page contains a portrait for every teacher (real photo or the school's
- * male/female placeholder). Copy those URLs onto rows that have no photo yet; seedMedia then
- * imports the bytes and rewrites the URLs.
- */
 export async function seedTeacherPhotos() {
   const rows = await db
     .select({ id: teachers.id, name: teachers.name })
@@ -213,11 +206,6 @@ async function download(path: string) {
   throw lastError;
 }
 
-/**
- * Import the old WordPress uploads referenced by posts/documents/teachers and by the static pages
- * (`static-media.ts`) into `media` and rewrite every reference to the public media endpoint.
- * Existing rows are reused, so this is idempotent.
- */
 export async function seedMedia() {
   const [postRows, documentRows, teacherRows] = await Promise.all([
     db.select().from(posts),

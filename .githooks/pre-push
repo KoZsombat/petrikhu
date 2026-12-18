@@ -1,5 +1,4 @@
 #!/bin/sh
-# Full pre-push gate: optional owned-path check, then the repo verify command.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 

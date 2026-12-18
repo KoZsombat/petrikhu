@@ -18,7 +18,7 @@ the evidence.
 
 1. Run `bun run verify`; it must exit 0 (lint, unit tests, secret scan, typecheck, build, feature
    map). If `apps/web` fails on TS version/compiler binding, treat it as a real gate failure, not a
-   flake (`AGENTS.md` Known facts, `deploy.md` troubleshooting).
+   flake (`AGENTS.md` Gotchas, `deploy.md` troubleshooting).
 2. Run `bun run verify --docker` (or the compose steps in CI) so both compose files validate with
    placeholder env vars. Done when both exit 0; never print real `.env` values.
 3. If the change touches routes, auth, headers, SSR or UI, follow the `verify-petrikhu` skill on a

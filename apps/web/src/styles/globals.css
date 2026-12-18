@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./theme.css";
 
-/* Hero load animation: one short fade-up, no blur or looping motion. */
+
 @keyframes hero-fade {
   from {
     opacity: 0;
@@ -21,8 +21,8 @@
   }
 }
 
-/* One vertical rhythm for every top-level page section. The hero is the only exception.
-   Specificity is deliberate: this wins over the py-* utility on the same section. */
+
+
 main section:not([data-component="hero"]) {
   padding-block: 1.5rem;
 }
@@ -32,7 +32,7 @@ main section:not([data-component="hero"]) {
   }
 }
 
-/* Utility classes of the blocks */
+
 .petrik-eyebrow {
   font-family: var(--font-body);
   font-size: 11px;
@@ -47,7 +47,7 @@ main section:not([data-component="hero"]) {
     var(--color-petriktint);
 }
 
-/* Running text of page blocks: restores paragraphs, lists and headings after the Tailwind reset */
+
 .petrik-prose {
   font-size: 17px;
   line-height: 1.75;
@@ -95,7 +95,7 @@ main section:not([data-component="hero"]) {
 .petrik-prose a:hover {
   color: var(--color-petrikaccent);
 }
-/* Accent callouts sit on the accent green: prose text and links must stay white. */
+
 .petrik-prose.petrik-callout-accent,
 .petrik-prose.petrik-callout-accent * {
   color: var(--color-petrikcard);
@@ -137,28 +137,28 @@ main section:not([data-component="hero"]) {
   margin: 0;
 }
 
-/* <picture class="contents"> keeps a bare-<img> layout: its <source> children must not become grid or flex items. */
+
 picture > source {
   display: none;
 }
 
-/* Static site: smooth anchor scrolling for in-page document links. */
+
 html {
   scroll-behavior: smooth;
 }
 
-/* The in-page nav sits under the sticky header; pad anchor targets past header + nav. */
+
 html:has([data-in-page-nav]) {
   scroll-padding-top: 3rem;
 }
 
-/* Archivo is the site's body face. Without this, unstyled text falls back to the system UI font
-   even though Archivo is shipped in public/fonts. */
+
+
 body {
   font-family: var(--font-body);
 }
 
-/* Mobile menu: swap the open/close icons from the button's aria-expanded state. */
+
 #mobile-menu-button .icon-close {
   display: none;
 }
@@ -169,7 +169,7 @@ body {
   display: inline;
 }
 
-/* Gallery blocks inserted by the admin editor / adapted from the old WordPress galleries. */
+
 .petrik-prose .post-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -190,7 +190,7 @@ body {
   }
 }
 
-/* Reveal animation for the history rail. */
+
 [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
@@ -204,7 +204,7 @@ body {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
-/* Subtle hover feedback for body links and buttons. The header keeps its own menu states. */
+
 @media (hover: hover) {
   :where(main, footer) :is(a, button:not(:disabled), [role="button"]) {
     transition: opacity 150ms ease;

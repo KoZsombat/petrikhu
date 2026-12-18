@@ -3,10 +3,6 @@ import { db } from "../db";
 import { user } from "../db/schema";
 import { env } from "../env";
 
-/**
- * Workflow e-mail. Delivery goes through Resend when `RESEND_API_KEY` and `MAIL_FROM` are set;
- * otherwise the message is logged and dropped, which is the documented dev behaviour.
- */
 const REVIEW_QUEUE_ROLES = ["reviewer", "editor"];
 
 type Mail = { to: string[]; subject: string; text: string };
@@ -41,7 +37,6 @@ async function sendMail({ to, subject, text }: Mail): Promise<void> {
   }
 }
 
-/** Deputy-director equivalent: every account that can act on the approval queue. */
 export async function reviewerEmails(): Promise<string[]> {
   const rows = await db
     .select({ email: user.email })

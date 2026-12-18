@@ -215,7 +215,6 @@ registry.registerComponent("securitySchemes", "cookieAuth", {
   description: "Admin session cookie issued by better-auth.",
 });
 
-/* Posts */
 registry.registerPath({
   method: "get",
   path: "/api/posts",
@@ -324,7 +323,6 @@ registry.registerPath({
   },
 });
 
-/* Teachers */
 registry.registerPath({
   method: "get",
   path: "/api/teachers",
@@ -375,7 +373,6 @@ registry.registerPath({
   responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
 });
 
-/* Documents */
 registry.registerPath({
   method: "get",
   path: "/api/documents",
@@ -464,7 +461,6 @@ registry.registerPath({
   responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
 });
 
-/* Post categories */
 registry.registerPath({
   method: "get",
   path: "/api/post-categories",
@@ -503,7 +499,6 @@ registry.registerPath({
   responses: { 204: { description: "Deleted" }, 404: ErrorResponse, 409: ErrorResponse },
 });
 
-/* Media */
 registry.registerPath({
   method: "get",
   path: "/api/admin/media",
@@ -562,7 +557,6 @@ registry.registerPath({
   },
 });
 
-/* Users and permissions */
 registry.registerPath({
   method: "get",
   path: "/api/me/permissions",

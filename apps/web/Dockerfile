@@ -19,7 +19,6 @@ ARG PUBLIC_SITE_URL=http://localhost:3003
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
 RUN bun run build
 
-# Runtime dependencies only: the Astro server needs `astro`, the Node adapter and React.
 FROM oven/bun:1.4 AS prod-deps
 WORKDIR /app
 

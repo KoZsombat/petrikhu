@@ -1,7 +1,3 @@
-/**
- * Every action that can be granted. Permission keys are stable API surface: keep them when
- * renaming labels, and add new keys rather than reusing old ones.
- */
 export const PERMISSION_CATALOG = [
   { key: "dashboard.view", label: "Áttekintés megtekintése", group: "Áttekintés" },
   { key: "posts.view", label: "Hírek listázása (piszkozatok is)", group: "Hírek" },
@@ -39,13 +35,6 @@ export const isPermission = (value: string): value is Permission => PERMISSION_S
 export const isRole = (value: unknown): value is Role =>
   typeof value === "string" && (ROLES as readonly string[]).includes(value);
 
-/**
- * Default permissions of each role. A user's effective permissions are these plus any extra
- * permissions granted directly to the account (`user_permissions`).
- *
- * `posts.review` only covers the approve/reject decision; approving publishes the post, which is
- * why the reviewer role also carries `posts.publish`.
- */
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   admin: ALL_PERMISSIONS as Permission[],
   editor: [

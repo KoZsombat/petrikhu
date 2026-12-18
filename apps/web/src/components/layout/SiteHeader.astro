@@ -21,14 +21,11 @@ const isActive = (item: MenuItem) => {
   const href = leafHref(item);
   if (!href || !href.startsWith("/")) return false;
 
-  // Query links (`/hirek?kategoria=…`) are shortcuts, not pages: several of them share `/hirek`,
-  // so they would all underline on the news page. Only path links own the active state.
   if (href.includes("?")) return false;
 
   const base = href.split("?")[0] ?? href;
   if (pathname === base) return true;
 
-  // Only the news section owns detail pages; `/en` must not claim every English page.
   return base === "/hirek" && pathname.startsWith("/hirek/");
 };
 const hasActiveChild = (item: MenuItem) =>

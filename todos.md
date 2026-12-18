@@ -12,7 +12,11 @@ baseline (skip link, keyboard nav, table headers, contrast tokens, localized sha
 dialogs/media picker/form error semantics), feature-map strictness, tests now 34 pass.
 
 Everything below is still open. Pick one item, add a test/gate with the fix, remove the row when
-verified.
+verified. Code comments are banned in app code, tests, scripts, hooks and committed configs by the
+`no-comments` lint rule; only shebangs, `.env*.example` doc comments and committed SQL migrations
+(`--> statement-breakpoint` directives + two rationale comments) remain. Comment stripping removed
+about 24.9 KB across 78 files. `AGENTS.md` was compacted while moving detail to `README.md`,
+`CREATE.md`, skills and `docs/`.
 
 ## P1 — next up (security/data/SEO correctness)
 

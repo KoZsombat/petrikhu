@@ -22,7 +22,6 @@ const app = new Hono();
 
 app.use(logger());
 
-/* Helmet-equivalent hardening for Hono. CSP allows YouTube embeds. */
 app.use(
   "*",
   secureHeaders({
@@ -41,7 +40,6 @@ app.use(
   }),
 );
 
-/* CORS: browser clients are the admin app (cookies) and the Astro site. */
 app.use(
   "/*",
   cors({
@@ -54,7 +52,6 @@ app.use(
   }),
 );
 
-/* Same-site CSRF protection for cookie-authenticated admin/account routes. */
 const SAFE_METHODS: Record<string, true> = {
   GET: true,
   HEAD: true,
@@ -95,11 +92,6 @@ const requireApprovedOrigin = async (
 app.use("/api/admin/*", requireApprovedOrigin);
 app.use("/api/me/*", requireApprovedOrigin);
 
-/* Admin API limit; stricter bucket for auth (better-auth also rate-limits internally). */
-/**
- * Client identity for rate limiting. Forwarded headers are only honoured when TRUST_PROXY is set,
- * otherwise any client could pick its own bucket by spoofing a header.
- */
 const clientKey = (c: Context) => {
   if (env.TRUST_PROXY) {
     const forwarded =
@@ -131,7 +123,6 @@ app.use(
   }),
 );
 
-/* Public registration is disabled: only an existing admin can create accounts. */
 app.use("/api/auth/sign-up/email", async (c, next) => {
   if (c.req.method === "POST") {
     return c.json({ error: "Registration is disabled" }, 403);

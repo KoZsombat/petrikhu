@@ -10,7 +10,6 @@ export const teacherInputSchema = z.object({
   published: z.boolean().default(true),
 });
 
-/** Explicit optional fields so omitted fields keep their stored values (no create defaults). */
 export const teacherUpdateSchema = z.object({
   name: z.string().min(1).max(200).optional(),
   role: z.string().max(300).optional(),

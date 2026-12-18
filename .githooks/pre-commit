@@ -1,5 +1,4 @@
 #!/bin/sh
-# Fast pre-commit gate: staged secrets, repo lints, unit tests.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 bun scripts/secret-scan.ts --staged

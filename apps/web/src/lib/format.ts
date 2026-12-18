@@ -1,4 +1,3 @@
-/** Dates as the site shows them, always in Budapest time. */
 const TIME_ZONE = "Europe/Budapest";
 
 const MONTHS = {
@@ -17,14 +16,12 @@ function parts(iso: string): { year: number; month: number; day: number } | null
   return { year: Number(values.year), month: Number(values.month), day: Number(values.day) };
 }
 
-/** `SZEPT. 21.` — the date tag on cards and news rows. */
 export function dateTag(iso: string, locale: "hu" | "en" = "hu"): string {
   const p = parts(iso);
   if (!p) return "";
   return locale === "en" ? `${MONTHS.en[p.month - 1]} ${p.day}` : `${MONTHS.hu[p.month - 1]} ${p.day}.`;
 }
 
-/** `2026. október 23.` — above an article. */
 export function longDate(iso: string, locale: "hu" | "en" = "hu"): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -36,7 +33,6 @@ export function longDate(iso: string, locale: "hu" | "en" = "hu"): string {
   });
 }
 
-/** YouTube video id of a watch/short/embed URL, or null for anything else. */
 export function youtubeId(url: string): string | null {
   const match = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(url);
   return match?.[1] ?? null;

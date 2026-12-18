@@ -7,6 +7,7 @@ the replay proof that it fails on the bad code and passes on the fix (`retro` sk
 | --- | --- | --- |
 | Raw colours, non-standard section backgrounds/padding or `rounded-lg` card panels in `apps/web` | `bun run lint` (`web/*` rules in `scripts/lint.ts`) | add `rounded-lg` next to `bg-petrikcard` in a web component -> lint exits 1 |
 | `any` types, cross-app/folder imports, `TODO` markers, unsolicited Markdown docs | `bun run lint` | add `const x: any = 1` under `apps/api/src` -> lint exits 1 |
+| Code comments used as excuses instead of names, types, tests or docs | `bun run lint` (`no-comments` rule in `scripts/lint.ts`) | add `// x` under `apps/api/src` -> lint exits 1; delete it -> lint exits 0 |
 | Post HTML written unsanitised | `tests/sanitize.test.ts` + review seam | remove `sanitizePostHtml` from a write path or break allow-list -> test fails or review flags |
 | Upload content trusted by declared MIME | `tests/sniff.test.ts` | make `contentMatchesMime` accept mismatched bytes -> test fails |
 | Media URLs baked with an absolute origin | `tests/media-url.test.ts` | remove `relativizeMedia` stripping -> test fails |

@@ -6,7 +6,6 @@ import { getFilcRoomCounts } from "../lib/filc";
 import { DEFAULT_STUDENT_COUNT } from "../types/settingsTypes";
 
 export const registerStatsRoutes = (app: Hono) => {
-  /** Public counters for the homepage and the school profile pages. */
   app.get("/api/stats", async (c) => {
     const [teacherRow, studentsRow, rooms] = await Promise.all([
       db

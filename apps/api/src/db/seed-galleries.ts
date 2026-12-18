@@ -2,11 +2,6 @@ import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";
 
-/**
- * The old WordPress editor wrapped each gallery in an outer <figure> containing a run of inner
- * <figure><img></figure> items. Convert those runs to the same [data-gallery] node the new editor
- * inserts, so existing posts render as a grid and can be edited as one gallery block.
- */
 const GALLERY = /<figure>\s*((?:<figure>[\s\S]*?<\/figure>\s*)+)<\/figure>/gi;
 
 function convert(html: string): string {

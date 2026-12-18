@@ -1,7 +1,3 @@
-/**
- * The school opened on 7 December 1879. Values on the public site count completed
- * anniversaries in the school's timezone, not the server's.
- */
 const FOUNDING_YEAR = 1879;
 const FOUNDING_MMDD = 12_07;
 

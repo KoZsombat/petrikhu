@@ -1,8 +1,3 @@
-/**
- * Legacy WordPress uploads referenced by the static Astro pages (news thumbnails, staff portraits,
- * branch photos and partner logos). `seedMedia` imports these into `media` next to the post,
- * document and teacher assets, so the pages can use root-relative `/api/media/{id}` references.
- */
 export const STATIC_PAGE_MEDIA: readonly string[] = [
   '/wp-content/uploads/2020/08/informatika-agazat.jpg',
   '/wp-content/uploads/2020/08/kornyezetvedelem-agazat.jpg',
