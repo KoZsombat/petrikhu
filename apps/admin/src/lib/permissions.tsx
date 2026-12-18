@@ -4,6 +4,3 @@ import { createContext, useContext } from "react";
 export const PermissionsContext = createContext<ReadonlySet<string>>(new Set());
 
 export const usePermissions = () => useContext(PermissionsContext);
-
-export const can = (permissions: ReadonlySet<string>, key: string) =>
-  permissions.has(key);

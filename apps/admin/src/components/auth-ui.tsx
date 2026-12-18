@@ -52,5 +52,5 @@ export function useFormSubmit(handler: (data: FormData) => Promise<void>) {
     }
   };
 
-  return { pending, formError, onSubmit, clearError: () => setFormError(null) };
+  return { pending, formError, onSubmit };
 }

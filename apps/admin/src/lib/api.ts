@@ -5,7 +5,6 @@ import {
   documentInputSchema,
   documentSchema,
   documentUpdateSchema,
-  documentsSchema,
   postCategoriesSchema,
   postCategoryInputSchema,
   postCategorySchema,
@@ -254,10 +253,6 @@ export async function deleteTeacher(id: string): Promise<void> {
 }
 
 /* Documents and categories */
-export async function listDocuments(): Promise<Document[]> {
-  return documentsSchema.parse(await apiFetch("/api/admin/documents"));
-}
-
 export async function listCategories(): Promise<Category[]> {
   return categoriesSchema.parse(
     await apiFetch("/api/admin/document-categories"),

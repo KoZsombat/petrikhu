@@ -13,7 +13,6 @@ export const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-55";
 export const button = `${buttonBase} border-line bg-surface text-ink hover:border-accent hover:bg-tint`;
 export const buttonPrimary = `${buttonBase} border-accent bg-accent text-white hover:bg-accent-dark`;
-export const buttonDanger = `${buttonBase} border-line bg-surface text-[#b42318] hover:border-[#b42318] hover:bg-[#fdf4f2]`;
 export const buttonBlock = "w-full py-2.5";
 export const iconButton =
   "inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-soft transition-colors hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50";

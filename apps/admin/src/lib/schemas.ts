@@ -151,8 +151,6 @@ export const documentSchema = z.object({
   sortOrder: z.number(),
 });
 
-export const documentsSchema = z.array(documentSchema);
-
 export const categorySchema = z.object({
   id: z.string(),
   slug: z.string(),

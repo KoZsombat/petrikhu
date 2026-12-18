@@ -18,7 +18,7 @@ Astro content.
 ```
 apps/api/src/env.ts,index.ts,auth.ts,permissions.ts,validation.ts,openapi.ts
 apps/api/src/{routes,types,lib,middleware,db}/     API routes, Zod schemas, libs, auth, schema/seed
-apps/api/drizzle/                                 committed migrations + meta (never edit old ones)
+apps/api/drizzle/                                 committed migrations + latest meta snapshot (never edit old ones)
 apps/api/tests/                                   API unit tests (schemas, middleware)
 apps/admin/src/{pages,components,lib}/            admin pages, shared pieces, api/auth/ui/i18n/schemas
 apps/web/src/{pages,components,layouts,lib,styles}/ public site

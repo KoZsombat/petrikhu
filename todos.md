@@ -145,9 +145,8 @@ verified.
 
 ## P3 — code quality, testing, ops
 
-- [ ] **Dead code**: `apps/web/src/components/ui/ButtonLink.astro` unused; admin `listDocuments`/
-  `documentsSchema` + `can` helper/`clearError`/`buttonDanger` unused (confirm via grep then
-  delete).
+- [x] **Dead code**: removed `ButtonLink.astro`, admin `listDocuments`/`documentsSchema`,
+  `can`, `clearError`, `buttonDanger` (grep-verified unused).
 - [ ] **Shared Zod contracts admin/API**: limits aligned manually (500 now); permissions `.max(100)`
   drift; consider shared schema package/generation.
 - [ ] **No integration harness**: `bun test` covers pure libs/middleware only; add DB-backed tests
