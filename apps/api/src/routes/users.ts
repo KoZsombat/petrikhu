@@ -6,11 +6,12 @@ import { user } from "../db/auth-schema";
 import { posts, userPermissions } from "../db/schema";
 import { env } from "../env";
 import {
+  actorFrom,
   permissionsForUser,
+  requireActor,
   requireAuth,
   requirePermission,
   roleOf,
-  sessionActor,
 } from "../middleware/auth";
 import {
   PERMISSION_CATALOG,
@@ -21,13 +22,15 @@ import {
 import { createUserSchema, updateUserSchema } from "../types/userTypes";
 import { validateJson } from "../validation";
 
+const ADMIN_EMAIL = env.ADMIN_EMAIL.toLowerCase();
+
 const toUser = (row: typeof user.$inferSelect, permissions: string[] = []) => ({
   id: row.id,
   name: row.name,
   email: row.email,
   role: roleOf(row),
   permissions,
-  isSeededAdmin: row.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase(),
+  isSeededAdmin: row.email.toLowerCase() === ADMIN_EMAIL,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -48,8 +51,6 @@ const extraPermissionsByUser = async () => {
   return map;
 };
 
-const actorContext = (request: Request) => sessionActor(request.headers);
-
 const exceedsActor = (
   actor: Set<Permission>,
   permissions: Iterable<string>,
@@ -61,13 +62,9 @@ const exceedsActor = (
 };
 
 export const registerUserRoutes = (app: Hono) => {
-  app.get("/api/me/permissions", requireAuth, async (c) => {
-    const actor = await sessionActor(c.req.raw.headers);
-
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
-
-    return c.json({ permissions: [...actor.permissions] });
-  });
+  app.get("/api/me/permissions", requireActor, async (c) =>
+    c.json({ permissions: [...actorFrom(c).permissions] }),
+  );
 
   app.get(
     "/api/admin/permissions",
@@ -101,8 +98,7 @@ export const registerUserRoutes = (app: Hono) => {
 
       if (existing) return c.json({ error: "Email already exists" }, 409);
 
-      const actor = await actorContext(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       if (input.role === "admin" && actor.role !== "admin") {
         return c.json({ error: "Only an admin can create an admin" }, 403);
@@ -167,12 +163,11 @@ export const registerUserRoutes = (app: Hono) => {
     "/api/admin/users/:id",
     requireAuth,
     validateJson(updateUserSchema),
+    requireActor,
     async (c) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
-      const actor = await actorContext(c.req.raw);
-
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       const requestsProfile =
         input.name !== undefined || input.password !== undefined;
@@ -201,8 +196,7 @@ export const registerUserRoutes = (app: Hono) => {
       if (!existing) return c.json({ error: "User not found" }, 404);
 
       const isSelf = actor.userId === id;
-      const isSeededAdmin =
-        existing.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
+      const isSeededAdmin = existing.email.toLowerCase() === ADMIN_EMAIL;
       const targetRole = roleOf(existing);
 
       if (isSeededAdmin && !isSelf) {
@@ -335,8 +329,7 @@ export const registerUserRoutes = (app: Hono) => {
     requirePermission("users.manage"),
     async (c) => {
       const id = c.req.param("id");
-      const actor = await actorContext(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       if (actor.userId === id) {
         return c.json({ error: "You cannot delete your own account" }, 400);
@@ -348,7 +341,7 @@ export const registerUserRoutes = (app: Hono) => {
 
       if (!existing) return c.json({ error: "User not found" }, 404);
 
-      if (existing.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase()) {
+      if (existing.email.toLowerCase() === ADMIN_EMAIL) {
         return c.json({ error: "The seeded admin cannot be deleted" }, 403);
       }
 

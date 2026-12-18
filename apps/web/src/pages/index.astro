@@ -1,37 +1,7 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Hero from "../components/home/Hero.astro";
-import LatestNews from "../components/home/LatestNews.astro";
-import Programmes from "../components/home/Programmes.astro";
-import Reasons from "../components/home/Reasons.astro";
-import Projects from "../components/home/Projects.astro";
-import Introduction from "../components/home/Introduction.astro";
-import Partners from "../components/home/Partners.astro";
-import { getPosts, getStats, type PostSummary } from "../lib/api";
+import HomePage from "../components/home/HomePage.astro";
 
 export const prerender = false;
-
-let posts: PostSummary[] = [];
-try {
-  posts = (await getPosts({ limit: 8 })).posts;
-} catch {
-}
-const stats = await getStats();
-
 ---
 
-<Layout
-  locale="hu"
-  canonicalPath="/"
-  alternates={{ en: "/en" }}
-  image={posts[0]?.image}
-  imageAlt={posts[0]?.title}
->
-  <Hero locale="hu" stats={stats} />
-  <LatestNews locale="hu" posts={posts} />
-  <Programmes locale="hu" />
-  <Reasons locale="hu" />
-  <Projects locale="hu" />
-  <Introduction locale="hu" stats={stats} />
-  <Partners locale="hu" />
-</Layout>
+<HomePage locale="hu" />

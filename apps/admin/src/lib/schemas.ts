@@ -69,7 +69,7 @@ export const postCategoryInputSchema = z.object({
   sortOrder: z.number().int().min(0),
 });
 
-export const postInputSchema = z.object({
+const postFields = {
   title: z.string().trim().min(1, "Title is required").max(200),
   slug: slugSchema(200, "Use lowercase letters, numbers and dashes"),
   excerpt: z.string().trim().max(500),
@@ -77,19 +77,19 @@ export const postInputSchema = z.object({
   contentHtml: z.string().nullable().optional(),
   category: z.string().trim().min(1).max(100),
   image: z.string().trim().max(500).nullable(),
-  gallery: z.array(z.string().trim().max(500)).max(24).default([]),
+};
+
+const gallerySchema = z.array(z.string().trim().max(500)).max(24);
+
+export const postInputSchema = z.object({
+  ...postFields,
+  gallery: gallerySchema.default([]),
 });
 
-export const postUpdateSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200).optional(),
-  slug: slugSchema(200, "Use lowercase letters, numbers and dashes").optional(),
-  excerpt: z.string().trim().max(500).optional(),
-  content: z.string().trim().min(1, "Content is required").optional(),
-  contentHtml: z.string().nullable().optional(),
-  category: z.string().trim().min(1).max(100).optional(),
-  image: z.string().trim().max(500).nullable().optional(),
-  gallery: z.array(z.string().trim().max(500)).max(24).optional(),
-});
+export const postUpdateSchema = z
+  .object(postFields)
+  .partial()
+  .extend({ gallery: gallerySchema.optional() });
 
 export const teacherSchema = z.object({
   id: z.string(),
@@ -242,7 +242,6 @@ export type DocumentInput = z.infer<typeof documentInputSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type AdminUser = z.infer<typeof userSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
-export type PermissionInfo = z.infer<typeof permissionInfoSchema>;
 export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type SiteSettingsInput = z.infer<typeof siteSettingsInputSchema>;

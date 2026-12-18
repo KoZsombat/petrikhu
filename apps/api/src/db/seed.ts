@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { count, eq } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
 import { auth } from "../auth";
 import { env } from "../env";
 import { user } from "./auth-schema";
@@ -125,14 +126,18 @@ const slugifyCategory = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "category";
 
+async function seedIfEmpty(table: PgTable, message: string): Promise<boolean> {
+  const [{ total }] = await db.select({ total: count() }).from(table);
+  if (total > 0) {
+    console.log(message);
+    return false;
+  }
+  return true;
+}
+
 async function seedPostCategories() {
   if (!postsSeed) return;
-
-  const [{ total }] = await db.select({ total: count() }).from(postCategories);
-  if (total > 0) {
-    console.log("Post categories already seeded.");
-    return;
-  }
+  if (!(await seedIfEmpty(postCategories, "Post categories already seeded."))) return;
 
   const counts = new Map<string, number>();
   for (const post of postsSeed) {
@@ -163,12 +168,7 @@ async function seedPostCategories() {
 
 async function seedTeachers() {
   if (!teachersSeed) return;
-
-  const [{ total }] = await db.select({ total: count() }).from(teachers);
-  if (total > 0) {
-    console.log("Teachers already seeded.");
-    return;
-  }
+  if (!(await seedIfEmpty(teachers, "Teachers already seeded."))) return;
 
   await db.insert(teachers).values(
     teachersSeed.map((teacher, index) => ({
@@ -201,14 +201,7 @@ async function seedDocuments() {
     );
   }
 
-  const [{ total: documentTotal }] = await db
-    .select({ total: count() })
-    .from(documents);
-
-  if (documentTotal > 0) {
-    console.log("Documents already seeded.");
-    return;
-  }
+  if (!(await seedIfEmpty(documents, "Documents already seeded."))) return;
 
   const rows = documentsSeed.categories.flatMap((category) =>
     category.docs.map((document, index) => ({
@@ -229,12 +222,7 @@ async function seedDocuments() {
 
 async function seedPosts() {
   if (!postsSeed) return;
-
-  const [{ total }] = await db.select({ total: count() }).from(posts);
-  if (total > 0) {
-    console.log("Posts already seeded.");
-    return;
-  }
+  if (!(await seedIfEmpty(posts, "Posts already seeded."))) return;
 
   const [owner] = await db
     .select({ id: user.id })

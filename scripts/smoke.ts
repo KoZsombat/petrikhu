@@ -14,13 +14,24 @@ const ADMIN = (
 ).replace(/\/+$/, "");
 
 type Check = { name: string; run: () => Promise<string> };
+
+const assert = (condition: unknown, message: string) => {
+  if (!condition) throw new Error(message);
+};
+
+const fetchOk = async (url: string, expected = 200, detail = "") => {
+  const r = await fetch(url);
+  if (r.status !== expected) throw new Error(`status ${r.status}${detail}`);
+  return r;
+};
+
 const checks: Check[] = [
   {
     name: "api /health",
     run: async () => {
       const r = await fetch(`${API}/health`);
       const body = await r.text();
-      if (r.status !== 200 || !body.includes("true")) throw new Error(`status ${r.status}: ${body.slice(0, 120)}`);
+      assert(r.status === 200 && body.includes("true"), `status ${r.status}: ${body.slice(0, 120)}`);
       return `200 ${body.trim().slice(0, 60)}`;
     },
   },
@@ -29,43 +40,42 @@ const checks: Check[] = [
     run: async () => {
       const r = await fetch(`${API}/api/posts?limit=1`);
       const body = await r.json();
-      if (r.status !== 200 || !Array.isArray(body.posts) || typeof body.total !== "number") {
-        throw new Error(`unexpected shape: ${JSON.stringify(body).slice(0, 120)}`);
-      }
+      assert(
+        r.status === 200 && Array.isArray(body.posts) && typeof body.total === "number",
+        `unexpected shape: ${JSON.stringify(body).slice(0, 120)}`,
+      );
       return `200 posts=${body.posts.length} total=${body.total}`;
     },
   },
   {
     name: "api /api/teachers list",
     run: async () => {
-      const r = await fetch(`${API}/api/teachers`);
+      const r = await fetchOk(`${API}/api/teachers`);
       const body = await r.json();
-      if (r.status !== 200 || !Array.isArray(body)) throw new Error(`status ${r.status}`);
+      assert(Array.isArray(body), `status ${r.status}`);
       return `200 teachers=${body.length}`;
     },
   },
   {
     name: "api /api/documents library",
     run: async () => {
-      const r = await fetch(`${API}/api/documents`);
+      const r = await fetchOk(`${API}/api/documents`);
       const body = await r.json();
-      if (r.status !== 200 || !Array.isArray(body.categories)) throw new Error(`status ${r.status}`);
+      assert(Array.isArray(body.categories), `status ${r.status}`);
       return `200 categories=${body.categories.length}`;
     },
   },
   {
     name: "api /api/stats",
     run: async () => {
-      const r = await fetch(`${API}/api/stats`);
-      if (r.status !== 200) throw new Error(`status ${r.status}`);
+      const r = await fetchOk(`${API}/api/stats`);
       return `200 ${(await r.text()).slice(0, 120)}`;
     },
   },
   {
     name: "web /api proxy",
     run: async () => {
-      const r = await fetch(`${WEB}/api/posts?limit=1`);
-      if (r.status !== 200) throw new Error(`status ${r.status}`);
+      await fetchOk(`${WEB}/api/posts?limit=1`);
       return "200 via web origin";
     },
   },
@@ -73,11 +83,10 @@ const checks: Check[] = [
     (path): Check => ({
       name: `web ${path}`,
       run: async () => {
-        const r = await fetch(`${WEB}${path}`);
-        if (r.status !== 200) throw new Error(`status ${r.status}`);
+        const r = await fetchOk(`${WEB}${path}`);
         const html = await r.text();
         const h1 = (html.match(/<h1\b/g) ?? []).length;
-        if (h1 !== 1) throw new Error(`expected exactly one h1, found ${h1}`);
+        assert(h1 === 1, `expected exactly one h1, found ${h1}`);
         return `200 one-h1`;
       },
     }),
@@ -85,8 +94,7 @@ const checks: Check[] = [
   {
     name: "web 404 status",
     run: async () => {
-      const r = await fetch(`${WEB}/__does_not_exist__`);
-      if (r.status !== 404) throw new Error(`status ${r.status}`);
+      await fetchOk(`${WEB}/__does_not_exist__`, 404);
       return "404";
     },
   },
@@ -113,7 +121,7 @@ const checks: Check[] = [
     run: async () => {
       const r = await fetch(`${WEB}/robots.txt`);
       const text = await r.text();
-      if (r.status !== 200 || !/Sitemap:/i.test(text)) throw new Error(`status ${r.status}: ${text.slice(0, 80)}`);
+      assert(r.status === 200 && /Sitemap:/i.test(text), `status ${r.status}: ${text.slice(0, 80)}`);
       return "200 sitemap link";
     },
   },
@@ -122,7 +130,7 @@ const checks: Check[] = [
     run: async () => {
       const r = await fetch(`${WEB}/sitemap.xml`);
       const text = await r.text();
-      if (r.status !== 200 || !text.includes("<urlset")) throw new Error(`status ${r.status}`);
+      assert(r.status === 200 && text.includes("<urlset"), `status ${r.status}`);
       return "200 urlset";
     },
   },
@@ -131,15 +139,14 @@ const checks: Check[] = [
     run: async () => {
       const r = await fetch(`${WEB}/rss.xml`);
       const text = await r.text();
-      if (r.status !== 200 || !text.includes("<rss")) throw new Error(`status ${r.status}`);
+      assert(r.status === 200 && text.includes("<rss"), `status ${r.status}`);
       return "200 rss";
     },
   },
   {
     name: "admin app shell",
     run: async () => {
-      const r = await fetch(`${ADMIN}/`);
-      if (r.status !== 200) throw new Error(`status ${r.status} (admin may not be running)`);
+      await fetchOk(`${ADMIN}/`, 200, " (admin may not be running)");
       return "200";
     },
   },

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";
 import { relativizeMedia } from "../lib/media-url";
+import { updateInBatches } from "./seed-utils";
 
 const IMG = /<img\b[^>]*\bsrc="([^"]+)"/gi;
 
@@ -31,15 +32,15 @@ export async function seedPostImages() {
     return image ? [{ slug: row.slug, image }] : [];
   });
 
-  for (let index = 0; index < updates.length; index += 100) {
-    const payload = JSON.stringify(updates.slice(index, index + 100));
-    await db.execute(sql`
+  await updateInBatches(
+    updates,
+    (payload) => db.execute(sql`
       UPDATE posts AS p
       SET image = v.image
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(slug text, image text)
       WHERE p.slug = v.slug AND p.image IS NULL
-    `);
-  }
+    `),
+  );
 
   console.log(`Cover images set from post bodies: ${updates.length}.`);
 }

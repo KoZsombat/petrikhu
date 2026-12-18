@@ -8,10 +8,11 @@ import PageHero from "../components/ui/PageHero.astro";
 import RichTextSection from "../components/ui/RichTextSection.astro";
 
 export const prerender = true;
+const description = "Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység";
 ---
 
-<Layout locale="hu" title={"Közösségi szolgálat"} description={"Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység"} canonicalPath={"/kozossegi-szolgalat"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Közösségi szolgálat"}]} title={"Közösségi szolgálat"} intro={"Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység"} />
+<Layout locale="hu" title={"Közösségi szolgálat"} description={description} canonicalPath={"/kozossegi-szolgalat"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Közösségi szolgálat"}]} title={"Közösségi szolgálat"} intro={description} />
 
   <InPageNav
     items={[

@@ -39,6 +39,20 @@ const ErrorResponse = {
 };
 const security = [{ cookieAuth: [] }];
 
+const ok = (description: string, schema?: z.ZodTypeAny) =>
+  schema ? { description, ...Json(schema) } : { description };
+
+type RouteConfig = Parameters<OpenAPIRegistry["registerPath"]>[0];
+type RouteRest = Omit<RouteConfig, "method" | "path" | "tags" | "summary">;
+
+const route = (
+  method: "get" | "post" | "put" | "delete",
+  path: string,
+  tags: string[],
+  summary: string,
+  rest: RouteRest,
+) => registry.registerPath({ method, path, tags, summary, ...rest });
+
 const IdParams = z.object({ id: z.string() });
 const SlugParams = z.object({ slug: z.string() });
 
@@ -183,35 +197,41 @@ const SiteStatsSchema = z.object({
 });
 const SiteSettingsSchema = z.object({ students: z.string() });
 
-registry.register("Post", PostSchema);
-registry.register("PostSummary", PostSummarySchema);
-registry.register("PublicPost", PublicPostSchema);
-registry.register("PostHistoryEntry", PostHistoryEntrySchema);
-registry.register("PostList", PostListSchema);
-registry.register("PostInput", postInputSchema);
-registry.register("PostUpdate", postUpdateSchema);
-registry.register("PostReview", postReviewSchema);
-registry.register("Teacher", TeacherSchema);
-registry.register("PublicTeacher", PublicTeacherSchema);
-registry.register("TeacherInput", teacherInputSchema);
-registry.register("TeacherUpdate", teacherUpdateSchema);
-registry.register("Document", DocumentSchema);
-registry.register("DocumentCategory", DocumentCategorySchema);
-registry.register("DocumentLibrary", LibrarySchema);
-registry.register("DocumentInput", documentInputSchema);
-registry.register("DocumentUpdate", documentUpdateSchema);
-registry.register("DocumentCategoryInput", categoryInputSchema);
-registry.register("DocumentCategoryUpdate", categoryUpdateSchema);
-registry.register("PostCategory", PostCategorySchema);
-registry.register("PostCategoryInput", postCategoryInputSchema);
-registry.register("PostCategoryUpdate", postCategoryUpdateSchema);
-registry.register("MediaItem", MediaItemSchema);
-registry.register("AdminUser", AdminUserSchema);
-registry.register("CreateUser", createUserSchema);
-registry.register("UpdateUser", updateUserSchema);
-registry.register("PermissionInfo", PermissionInfoSchema);
-registry.register("PermissionCatalog", PermissionCatalogSchema);
-registry.register("MyPermissions", MyPermissionsSchema);
+const components = {
+  Post: PostSchema,
+  PostSummary: PostSummarySchema,
+  PublicPost: PublicPostSchema,
+  PostHistoryEntry: PostHistoryEntrySchema,
+  PostList: PostListSchema,
+  PostInput: postInputSchema,
+  PostUpdate: postUpdateSchema,
+  PostReview: postReviewSchema,
+  Teacher: TeacherSchema,
+  PublicTeacher: PublicTeacherSchema,
+  TeacherInput: teacherInputSchema,
+  TeacherUpdate: teacherUpdateSchema,
+  Document: DocumentSchema,
+  DocumentCategory: DocumentCategorySchema,
+  DocumentLibrary: LibrarySchema,
+  DocumentInput: documentInputSchema,
+  DocumentUpdate: documentUpdateSchema,
+  DocumentCategoryInput: categoryInputSchema,
+  DocumentCategoryUpdate: categoryUpdateSchema,
+  PostCategory: PostCategorySchema,
+  PostCategoryInput: postCategoryInputSchema,
+  PostCategoryUpdate: postCategoryUpdateSchema,
+  MediaItem: MediaItemSchema,
+  AdminUser: AdminUserSchema,
+  CreateUser: createUserSchema,
+  UpdateUser: updateUserSchema,
+  PermissionInfo: PermissionInfoSchema,
+  PermissionCatalog: PermissionCatalogSchema,
+  MyPermissions: MyPermissionsSchema,
+};
+
+for (const [name, schema] of Object.entries(components)) {
+  registry.register(name, schema);
+}
 
 registry.registerComponent("securitySchemes", "cookieAuth", {
   type: "apiKey",
@@ -220,277 +240,213 @@ registry.registerComponent("securitySchemes", "cookieAuth", {
   description: "Admin session cookie issued by better-auth.",
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/api/posts",
-  tags: ["Posts"],
-  summary: "List published posts",
+route("get", "/api/posts", ["Posts"], "List published posts", {
   request: { query: postListQuerySchema },
-  responses: { 200: { description: "Published posts", ...Json(PostListSchema) } },
+  responses: { 200: ok("Published posts", PostListSchema) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/posts/{slug}",
-  tags: ["Posts"],
-  summary: "Get a published post by slug",
+route("get", "/api/posts/{slug}", ["Posts"], "Get a published post by slug", {
   request: { params: SlugParams },
   responses: {
-    200: { description: "Post", ...Json(PublicPostSchema) },
+    200: ok("Post", PublicPostSchema),
     404: ErrorResponse,
   },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/posts",
-  tags: ["Admin posts"],
-  summary: "List posts; authors only see their own",
+route("get", "/api/admin/posts", ["Admin posts"], "List posts; authors only see their own", {
   security,
   request: { query: adminPostListQuerySchema },
-  responses: { 200: { description: "Posts", ...Json(z.array(PostSummarySchema)) } },
+  responses: { 200: ok("Posts", z.array(PostSummarySchema)) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/posts/{id}",
-  tags: ["Admin posts"],
-  summary: "Get one post with full content",
+route("get", "/api/admin/posts/{id}", ["Admin posts"], "Get one post with full content", {
   security,
   request: { params: IdParams },
-  responses: { 200: { description: "Post", ...Json(PostSchema) }, 404: ErrorResponse },
+  responses: { 200: ok("Post", PostSchema), 404: ErrorResponse },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/posts",
-  tags: ["Admin posts"],
-  summary: "Create a draft",
+route("post", "/api/admin/posts", ["Admin posts"], "Create a draft", {
   security,
   request: { body: JsonBody(postInputSchema) },
   responses: {
-    201: { description: "Created post", ...Json(PostSchema) },
+    201: ok("Created post", PostSchema),
     409: ErrorResponse,
   },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/posts/{id}",
-  tags: ["Admin posts"],
-  summary: "Update a post",
+route("put", "/api/admin/posts/{id}", ["Admin posts"], "Update a post", {
   security,
   request: { params: IdParams, body: JsonBody(postUpdateSchema) },
   responses: {
-    200: { description: "Updated post", ...Json(PostSchema) },
+    200: ok("Updated post", PostSchema),
     403: ErrorResponse,
     404: ErrorResponse,
     409: ErrorResponse,
   },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/posts/{id}",
-  tags: ["Admin posts"],
-  summary: "Delete a draft/revision you own, or a published post with posts.publish",
-  security,
-  request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 403: ErrorResponse, 404: ErrorResponse },
-});
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/posts/{id}/submit",
-  tags: ["Admin posts"],
-  summary: "Submit your draft or returned post for review",
-  security,
-  request: { params: IdParams },
-  responses: {
-    200: { description: "Submitted post", ...Json(PostSchema) },
-    403: ErrorResponse,
-    404: ErrorResponse,
-    409: ErrorResponse,
+route(
+  "delete",
+  "/api/admin/posts/{id}",
+  ["Admin posts"],
+  "Delete a draft/revision you own, or a published post with posts.publish",
+  {
+    security,
+    request: { params: IdParams },
+    responses: { 204: ok("Deleted"), 403: ErrorResponse, 404: ErrorResponse },
   },
-});
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/posts/{id}/review",
-  tags: ["Admin posts"],
-  summary: "Approve (publish) or reject (return for revision) a pending post",
-  security,
-  request: { params: IdParams, body: JsonBody(postReviewSchema) },
-  responses: {
-    200: { description: "Reviewed post", ...Json(PostSchema) },
-    400: ErrorResponse,
-    403: ErrorResponse,
-    404: ErrorResponse,
-    409: ErrorResponse,
+);
+route(
+  "post",
+  "/api/admin/posts/{id}/submit",
+  ["Admin posts"],
+  "Submit your draft or returned post for review",
+  {
+    security,
+    request: { params: IdParams },
+    responses: {
+      200: ok("Submitted post", PostSchema),
+      403: ErrorResponse,
+      404: ErrorResponse,
+      409: ErrorResponse,
+    },
   },
-});
+);
+route(
+  "post",
+  "/api/admin/posts/{id}/review",
+  ["Admin posts"],
+  "Approve (publish) or reject (return for revision) a pending post",
+  {
+    security,
+    request: { params: IdParams, body: JsonBody(postReviewSchema) },
+    responses: {
+      200: ok("Reviewed post", PostSchema),
+      400: ErrorResponse,
+      403: ErrorResponse,
+      404: ErrorResponse,
+      409: ErrorResponse,
+    },
+  },
+);
 
-registry.registerPath({
-  method: "get",
-  path: "/api/teachers",
-  tags: ["Teachers"],
-  summary: "List published teachers",
-  responses: { 200: { description: "Teachers", ...Json(z.array(PublicTeacherSchema)) } },
+route("get", "/api/teachers", ["Teachers"], "List published teachers", {
+  responses: { 200: ok("Teachers", z.array(PublicTeacherSchema)) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/teachers",
-  tags: ["Admin teachers"],
-  summary: "List all teachers",
+route("get", "/api/admin/teachers", ["Admin teachers"], "List all teachers", {
   security,
-  responses: { 200: { description: "Teachers", ...Json(z.array(TeacherSchema)) } },
+  responses: { 200: ok("Teachers", z.array(TeacherSchema)) },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/teachers",
-  tags: ["Admin teachers"],
-  summary: "Create a teacher",
+route("post", "/api/admin/teachers", ["Admin teachers"], "Create a teacher", {
   security,
   request: { body: JsonBody(teacherInputSchema) },
-  responses: { 201: { description: "Created teacher", ...Json(TeacherSchema) }, 409: ErrorResponse },
+  responses: { 201: ok("Created teacher", TeacherSchema), 409: ErrorResponse },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/teachers/{id}",
-  tags: ["Admin teachers"],
-  summary: "Update a teacher",
+route("put", "/api/admin/teachers/{id}", ["Admin teachers"], "Update a teacher", {
   security,
   request: { params: IdParams, body: JsonBody(teacherUpdateSchema) },
   responses: {
-    200: { description: "Updated teacher", ...Json(TeacherSchema) },
+    200: ok("Updated teacher", TeacherSchema),
     404: ErrorResponse,
     409: ErrorResponse,
   },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/teachers/{id}",
-  tags: ["Admin teachers"],
-  summary: "Delete a teacher",
+route("delete", "/api/admin/teachers/{id}", ["Admin teachers"], "Delete a teacher", {
   security,
   request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
+  responses: { 204: ok("Deleted"), 404: ErrorResponse },
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/api/documents",
-  tags: ["Documents"],
-  summary: "List the document library",
-  responses: { 200: { description: "Document library", ...Json(LibrarySchema) } },
+route("get", "/api/documents", ["Documents"], "List the document library", {
+  responses: { 200: ok("Document library", LibrarySchema) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/documents",
-  tags: ["Admin documents"],
-  summary: "List all documents",
+route("get", "/api/admin/documents", ["Admin documents"], "List all documents", {
   security,
-  responses: { 200: { description: "Documents", ...Json(z.array(DocumentSchema)) } },
+  responses: { 200: ok("Documents", z.array(DocumentSchema)) },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/documents",
-  tags: ["Admin documents"],
-  summary: "Create a document",
+route("post", "/api/admin/documents", ["Admin documents"], "Create a document", {
   security,
   request: { body: JsonBody(documentInputSchema) },
-  responses: { 201: { description: "Created document", ...Json(DocumentSchema) }, 409: ErrorResponse },
+  responses: { 201: ok("Created document", DocumentSchema), 409: ErrorResponse },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/documents/{id}",
-  tags: ["Admin documents"],
-  summary: "Update a document",
+route("put", "/api/admin/documents/{id}", ["Admin documents"], "Update a document", {
   security,
   request: { params: IdParams, body: JsonBody(documentUpdateSchema) },
   responses: {
-    200: { description: "Updated document", ...Json(DocumentSchema) },
+    200: ok("Updated document", DocumentSchema),
     404: ErrorResponse,
     409: ErrorResponse,
   },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/documents/{id}",
-  tags: ["Admin documents"],
-  summary: "Delete a document",
+route("delete", "/api/admin/documents/{id}", ["Admin documents"], "Delete a document", {
   security,
   request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
+  responses: { 204: ok("Deleted"), 404: ErrorResponse },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/document-categories",
-  tags: ["Admin documents"],
-  summary: "List document categories",
-  security,
-  responses: { 200: { description: "Categories", ...Json(z.array(DocumentCategorySchema)) } },
-});
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/document-categories",
-  tags: ["Admin documents"],
-  summary: "Create a document category",
-  security,
-  request: { body: JsonBody(categoryInputSchema) },
-  responses: { 201: { description: "Created category", ...Json(DocumentCategorySchema) } },
-});
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/document-categories/{id}",
-  tags: ["Admin documents"],
-  summary: "Update a document category",
-  security,
-  request: { params: IdParams, body: JsonBody(categoryUpdateSchema) },
-  responses: { 200: { description: "Updated category", ...Json(DocumentCategorySchema) } },
-});
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/document-categories/{id}",
-  tags: ["Admin documents"],
-  summary: "Delete a document category",
-  security,
-  request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
-});
+route(
+  "get",
+  "/api/admin/document-categories",
+  ["Admin documents"],
+  "List document categories",
+  {
+    security,
+    responses: { 200: ok("Categories", z.array(DocumentCategorySchema)) },
+  },
+);
+route(
+  "post",
+  "/api/admin/document-categories",
+  ["Admin documents"],
+  "Create a document category",
+  {
+    security,
+    request: { body: JsonBody(categoryInputSchema) },
+    responses: { 201: ok("Created category", DocumentCategorySchema) },
+  },
+);
+route(
+  "put",
+  "/api/admin/document-categories/{id}",
+  ["Admin documents"],
+  "Update a document category",
+  {
+    security,
+    request: { params: IdParams, body: JsonBody(categoryUpdateSchema) },
+    responses: { 200: ok("Updated category", DocumentCategorySchema) },
+  },
+);
+route(
+  "delete",
+  "/api/admin/document-categories/{id}",
+  ["Admin documents"],
+  "Delete a document category",
+  {
+    security,
+    request: { params: IdParams },
+    responses: { 204: ok("Deleted"), 404: ErrorResponse },
+  },
+);
 
-registry.registerPath({
-  method: "get",
-  path: "/api/post-categories",
-  tags: ["Categories"],
-  summary: "List post categories",
-  responses: { 200: { description: "Categories", ...Json(z.array(PostCategorySchema)) } },
+route("get", "/api/post-categories", ["Categories"], "List post categories", {
+  responses: { 200: ok("Categories", z.array(PostCategorySchema)) },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/post-categories",
-  tags: ["Admin categories"],
-  summary: "Create a post category",
+route("post", "/api/admin/post-categories", ["Admin categories"], "Create a post category", {
   security,
   request: { body: JsonBody(postCategoryInputSchema) },
-  responses: { 201: { description: "Created category", ...Json(PostCategorySchema) }, 409: ErrorResponse },
+  responses: { 201: ok("Created category", PostCategorySchema), 409: ErrorResponse },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/post-categories/{id}",
-  tags: ["Admin categories"],
-  summary: "Rename a post category",
+route("put", "/api/admin/post-categories/{id}", ["Admin categories"], "Rename a post category", {
   security,
   request: { params: IdParams, body: JsonBody(postCategoryUpdateSchema) },
-  responses: { 200: { description: "Updated category", ...Json(PostCategorySchema) } },
+  responses: { 200: ok("Updated category", PostCategorySchema) },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/post-categories/{id}",
-  tags: ["Admin categories"],
-  summary: "Delete an unused post category",
-  security,
-  request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 404: ErrorResponse, 409: ErrorResponse },
-});
+route(
+  "delete",
+  "/api/admin/post-categories/{id}",
+  ["Admin categories"],
+  "Delete an unused post category",
+  {
+    security,
+    request: { params: IdParams },
+    responses: { 204: ok("Deleted"), 404: ErrorResponse, 409: ErrorResponse },
+  },
+);
 
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/media",
-  tags: ["Media"],
-  summary: "List media",
+route("get", "/api/admin/media", ["Media"], "List media", {
   security,
   request: {
     query: z.object({
@@ -500,13 +456,9 @@ registry.registerPath({
       q: z.string().optional(),
     }),
   },
-  responses: { 200: { description: "Media items", ...Json(z.array(MediaItemSchema)) } },
+  responses: { 200: ok("Media items", z.array(MediaItemSchema)) },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/media",
-  tags: ["Media"],
-  summary: "Upload an image or document",
+route("post", "/api/admin/media", ["Media"], "Upload an image or document", {
   security,
   request: {
     body: {
@@ -518,22 +470,14 @@ registry.registerPath({
       },
     },
   },
-  responses: { 201: { description: "Created media", ...Json(MediaItemSchema) } },
+  responses: { 201: ok("Created media", MediaItemSchema) },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/media/{id}",
-  tags: ["Media"],
-  summary: "Delete media",
+route("delete", "/api/admin/media/{id}", ["Media"], "Delete media", {
   security,
   request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 404: ErrorResponse },
+  responses: { 204: ok("Deleted"), 404: ErrorResponse },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/media/{id}",
-  tags: ["Media"],
-  summary: "Read public media bytes",
+route("get", "/api/media/{id}", ["Media"], "Read public media bytes", {
   request: { params: IdParams },
   responses: {
     200: {
@@ -544,89 +488,49 @@ registry.registerPath({
   },
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/api/me/permissions",
-  tags: ["Access"],
-  summary: "Effective permissions of the signed-in user",
+route("get", "/api/me/permissions", ["Access"], "Effective permissions of the signed-in user", {
   security,
-  responses: { 200: { description: "Permissions", ...Json(MyPermissionsSchema) } },
+  responses: { 200: ok("Permissions", MyPermissionsSchema) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/permissions",
-  tags: ["Access"],
-  summary: "Permission catalog",
+route("get", "/api/admin/permissions", ["Access"], "Permission catalog", {
   security,
-  responses: { 200: { description: "Catalog", ...Json(PermissionCatalogSchema) } },
+  responses: { 200: ok("Catalog", PermissionCatalogSchema) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/users",
-  tags: ["Access"],
-  summary: "List accounts and their permissions",
+route("get", "/api/admin/users", ["Access"], "List accounts and their permissions", {
   security,
-  responses: { 200: { description: "Users", ...Json(z.array(AdminUserSchema)) } },
+  responses: { 200: ok("Users", z.array(AdminUserSchema)) },
 });
-registry.registerPath({
-  method: "post",
-  path: "/api/admin/users",
-  tags: ["Access"],
-  summary: "Create an account with permissions",
+route("post", "/api/admin/users", ["Access"], "Create an account with permissions", {
   security,
   request: { body: JsonBody(createUserSchema) },
-  responses: { 201: { description: "Created user", ...Json(AdminUserSchema) }, 409: ErrorResponse },
+  responses: { 201: ok("Created user", AdminUserSchema), 409: ErrorResponse },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/users/{id}",
-  tags: ["Access"],
-  summary: "Update an account's profile, password or permissions",
+route("put", "/api/admin/users/{id}", ["Access"], "Update an account's profile, password or permissions", {
   security,
   request: { params: IdParams, body: JsonBody(updateUserSchema) },
-  responses: { 200: { description: "Updated user", ...Json(AdminUserSchema) } },
+  responses: { 200: ok("Updated user", AdminUserSchema) },
 });
-registry.registerPath({
-  method: "delete",
-  path: "/api/admin/users/{id}",
-  tags: ["Access"],
-  summary: "Delete an account",
+route("delete", "/api/admin/users/{id}", ["Access"], "Delete an account", {
   security,
   request: { params: IdParams },
-  responses: { 204: { description: "Deleted" }, 400: ErrorResponse, 404: ErrorResponse },
+  responses: { 204: ok("Deleted"), 400: ErrorResponse, 404: ErrorResponse },
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/api/stats",
-  tags: ["Public"],
-  summary: "Public site counters",
-  responses: { 200: { description: "Counters", ...Json(SiteStatsSchema) } },
+route("get", "/api/stats", ["Public"], "Public site counters", {
+  responses: { 200: ok("Counters", SiteStatsSchema) },
 });
-registry.registerPath({
-  method: "get",
-  path: "/api/admin/settings",
-  tags: ["Admin settings"],
-  summary: "Read editable site settings",
+route("get", "/api/admin/settings", ["Admin settings"], "Read editable site settings", {
   security,
-  responses: { 200: { description: "Settings", ...Json(SiteSettingsSchema) } },
+  responses: { 200: ok("Settings", SiteSettingsSchema) },
 });
-registry.registerPath({
-  method: "put",
-  path: "/api/admin/settings",
-  tags: ["Admin settings"],
-  summary: "Update editable site settings",
+route("put", "/api/admin/settings", ["Admin settings"], "Update editable site settings", {
   security,
   request: { body: JsonBody(settingsInputSchema) },
-  responses: { 200: { description: "Settings", ...Json(SiteSettingsSchema) } },
+  responses: { 200: ok("Settings", SiteSettingsSchema) },
 });
 
-registry.registerPath({
-  method: "get",
-  path: "/health",
-  tags: ["System"],
-  summary: "Liveness check",
-  responses: { 200: { description: "OK", ...Json(z.object({ ok: z.boolean() })) } },
+route("get", "/health", ["System"], "Liveness check", {
+  responses: { 200: ok("OK", z.object({ ok: z.boolean() })) },
 });
 
 const generator = new OpenApiGeneratorV31(registry.definitions);

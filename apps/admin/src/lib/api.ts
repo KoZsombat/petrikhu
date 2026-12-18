@@ -79,6 +79,9 @@ export class ApiError extends Error {
   }
 }
 
+export const errorMessage = (cause: unknown, fallback: string) =>
+  cause instanceof Error ? cause.message : fallback;
+
 async function apiFetch(path: string, init?: RequestInit): Promise<unknown> {
   const res = await fetch(`${API_URL}${path}`, {
     credentials: "include",

@@ -26,6 +26,14 @@ const bytea = customType<{
   },
 });
 
+const timestamps = {
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
@@ -78,11 +86,7 @@ export const posts = pgTable(
     submittedAt: timestamp("submittedAt"),
     reviewedAt: timestamp("reviewedAt"),
     publishedAt: timestamp("publishedAt"),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [
     uniqueIndex("posts_slug_idx").on(table.slug),
@@ -125,11 +129,7 @@ export const teachers = pgTable(
     photo: text("photo"),
     sortOrder: integer("sortOrder").notNull().default(0),
     published: boolean("published").notNull().default(true),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("teachers_name_idx").on(table.name)],
 );
@@ -141,11 +141,7 @@ export const postCategories = pgTable(
     slug: text("slug").notNull(),
     title: text("title").notNull(),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("post_categories_slug_idx").on(table.slug)],
 );
@@ -157,11 +153,7 @@ export const documentCategories = pgTable(
     slug: text("slug").notNull(),
     title: text("title").notNull(),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("document_categories_slug_idx").on(table.slug)],
 );
@@ -180,11 +172,7 @@ export const documents = pgTable(
     file: text("file"),
     protected: boolean("protected").notNull().default(false),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [
     uniqueIndex("documents_category_slug_idx").on(table.categoryId, table.slug),

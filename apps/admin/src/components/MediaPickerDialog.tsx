@@ -1,6 +1,6 @@
 import { Check, FileText, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { deleteMedia, listMedia, uploadMedia } from "../lib/api";
+import { deleteMedia, errorMessage, listMedia, uploadMedia } from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import type { MediaItem } from "../lib/schemas";
 import { buttonPrimary, empty, formError, iconButtonDanger, input, muted } from "../lib/ui";
@@ -60,7 +60,7 @@ export function MediaPickerDialog({
       setHasMore(page.length === 60);
     } catch (cause) {
       if (seq !== requestSeq.current) return;
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -102,7 +102,7 @@ export function MediaPickerDialog({
         onClose();
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Feltöltési hiba");
+      setError(errorMessage(cause, "Feltöltési hiba"));
     } finally {
       setUploading(false);
     }
@@ -128,7 +128,7 @@ export function MediaPickerDialog({
       await deleteMedia(item.id);
       await refresh(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 

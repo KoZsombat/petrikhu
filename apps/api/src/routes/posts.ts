@@ -10,7 +10,7 @@ import {
 } from "../lib/notify";
 import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
 import { sanitizePostHtml } from "../lib/sanitize";
-import { sessionActor } from "../middleware/auth";
+import { actorFrom, requireActor } from "../middleware/auth";
 import type { Permission } from "../permissions";
 import {
   adminPostListQuerySchema,
@@ -129,8 +129,6 @@ const toPost = (
   history,
 });
 
-const actorFor = (request: Request) => sessionActor(request.headers);
-
 const authorOf = async (post: PostRow) => {
   const [row] = await db
     .select({ id: user.id, name: user.name, email: user.email })
@@ -225,9 +223,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.get(
     "/api/admin/posts",
     validateQuery(adminPostListQuerySchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.view")) {
         return c.json(missing("posts.view"), 403);
       }
@@ -253,9 +251,8 @@ export const registerPostRoutes = (app: Hono) => {
     },
   );
 
-  app.get("/api/admin/posts/:id", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.get("/api/admin/posts/:id", requireActor, async (c) => {
+    const actor = actorFrom(c);
     if (!actor.permissions.has("posts.view")) {
       return c.json(missing("posts.view"), 403);
     }
@@ -287,9 +284,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.post(
     "/api/admin/posts",
     validateJson(postInputSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.create")) {
         return c.json(missing("posts.create"), 403);
       }
@@ -332,9 +329,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.put(
     "/api/admin/posts/:id",
     validateJson(postUpdateSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       const id = c.req.param("id");
       const input = c.req.valid("json");
@@ -413,9 +410,8 @@ export const registerPostRoutes = (app: Hono) => {
     },
   );
 
-  app.delete("/api/admin/posts/:id", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.delete("/api/admin/posts/:id", requireActor, async (c) => {
+    const actor = actorFrom(c);
 
     const id = c.req.param("id");
     const existing = await db.query.posts.findFirst({
@@ -458,9 +454,8 @@ export const registerPostRoutes = (app: Hono) => {
     return c.body(null, 204);
   });
 
-  app.post("/api/admin/posts/:id/submit", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.post("/api/admin/posts/:id/submit", requireActor, async (c) => {
+    const actor = actorFrom(c);
     if (!actor.permissions.has("posts.submit")) {
       return c.json(missing("posts.submit"), 403);
     }
@@ -543,9 +538,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.post(
     "/api/admin/posts/:id/review",
     validateJson(postReviewSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.review")) {
         return c.json(missing("posts.review"), 403);
       }

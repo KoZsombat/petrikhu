@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { ImageField } from "../components/ImageField";
+import { PageHeader } from "../components/PageHeader";
 import { RichTextEditor } from "../components/RichTextEditor";
 import { usePermissions } from "../lib/permissions";
 import { POST_TEMPLATES } from "../lib/postTemplates";
@@ -22,6 +23,7 @@ import {
   createPost,
   createPostCategory,
   deletePost,
+  errorMessage,
   getAdminPost,
   listPostCategories,
   listPosts,
@@ -48,7 +50,6 @@ import {
   buttonPrimary,
   code,
   empty,
-  eyebrow,
   field,
   form,
   formError,
@@ -58,7 +59,6 @@ import {
   input,
   muted,
   page as pageClass,
-  pageTitle,
   panel,
   panelTitle,
   table,
@@ -90,14 +90,12 @@ const AUDIT_LABEL: Record<string, string> = {
   deleted: "Törölve",
 };
 
-const statusBadge = (status: Post["status"]) =>
-  status === "published"
-    ? badgeLive
-    : status === "pending"
-      ? badgePending
-      : status === "revision"
-        ? badgeRevision
-        : badge;
+const STATUS_BADGE: Record<Post["status"], string> = {
+  draft: badge,
+  pending: badgePending,
+  revision: badgeRevision,
+  published: badgeLive,
+};
 
 const formatDate = (value: string | null) =>
   value
@@ -175,7 +173,7 @@ export function PostsPage() {
       setPosts(postList);
       setCategories(categoryList);
     } catch (cause) {
-      setLoadError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setLoadError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -247,7 +245,7 @@ export function PostsPage() {
       setDraft((current) => ({ ...current, category: created.title }));
       setCategoryOpen(false);
     } catch (cause) {
-      setCategoryError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setCategoryError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setCategorySaving(false);
     }
@@ -274,7 +272,7 @@ export function PostsPage() {
       setFormOpen(false);
       await refresh();
     } catch (cause) {
-      setSubmitError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setSubmitError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSaving(false);
     }
@@ -302,7 +300,7 @@ export function PostsPage() {
       setEditorKey((value) => value + 1);
       setFormOpen(true);
     } catch (cause) {
-      setLoadError(cause instanceof Error ? cause.message : "Hiba a hír betöltésekor");
+      setLoadError(errorMessage(cause, "Hiba a hír betöltésekor"));
     } finally {
       setBusyId(null);
     }
@@ -314,7 +312,7 @@ export function PostsPage() {
       await submitPost(post.id);
       await refresh();
     } catch (cause) {
-      setLoadError(cause instanceof Error ? cause.message : "Hiba");
+      setLoadError(errorMessage(cause, "Hiba"));
     } finally {
       setBusyId(null);
     }
@@ -343,7 +341,7 @@ export function PostsPage() {
       setReview(null);
       await refresh();
     } catch (cause) {
-      setReviewError(cause instanceof Error ? cause.message : "Hiba");
+      setReviewError(errorMessage(cause, "Hiba"));
     } finally {
       setReviewSaving(false);
     }
@@ -356,7 +354,7 @@ export function PostsPage() {
       await deletePost(post.id);
       await refresh();
     } catch (cause) {
-      setLoadError(cause instanceof Error ? cause.message : "Hiba");
+      setLoadError(errorMessage(cause, "Hiba"));
     } finally {
       setBusyId(null);
     }
@@ -440,16 +438,15 @@ export function PostsPage() {
 
   return (
     <div className={pageClass}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Tartalom</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Hírek</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            {posts
-              ? `${posts.length} hír · ${posts.filter((entry) => entry.status === "pending").length} jóváhagyásra vár`
-              : "Betöltés…"}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Tartalom"
+        title="Hírek"
+        subtitle={
+          posts
+            ? `${posts.length} hír · ${posts.filter((entry) => entry.status === "pending").length} jóváhagyásra vár`
+            : "Betöltés…"
+        }
+      >
         <div className="flex flex-wrap items-center gap-2">
           <button className={button} type="button" onClick={() => void refresh()}>
             <RefreshCw className="size-4" aria-hidden /> Frissítés
@@ -460,7 +457,7 @@ export function PostsPage() {
             </button>
           ) : null}
         </div>
-      </header>
+      </PageHeader>
 
       {loadError ? <p className={formError}>{loadError}</p> : null}
 
@@ -562,7 +559,7 @@ export function PostsPage() {
                     <td className={td}>{post.authorName ?? "—"}</td>
                     <td className={td}>{post.category}</td>
                     <td className={td}>
-                      <span className={statusBadge(post.status)}>{STATUS_LABEL[post.status]}</span>
+                      <span className={STATUS_BADGE[post.status]}>{STATUS_LABEL[post.status]}</span>
                     </td>
                     <td className={td}>{formatDate(post.publishedAt ?? post.createdAt)}</td>
                     <td className={td}>{renderActions(post)}</td>

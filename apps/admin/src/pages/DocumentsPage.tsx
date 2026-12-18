@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { DocumentField } from "../components/DocumentField";
+import { PageHeader } from "../components/PageHeader";
 import {
   createCategory,
   createDocument,
   deleteCategory,
   deleteDocument,
+  errorMessage,
   listCategories,
   updateDocument,
 } from "../lib/api";
@@ -28,7 +30,6 @@ import {
   buttonPrimary,
   checkbox,
   empty,
-  eyebrow,
   field,
   form,
   formError,
@@ -38,7 +39,6 @@ import {
   input,
   muted,
   page,
-  pageTitle,
   panel,
   panelTitle,
   table,
@@ -83,7 +83,7 @@ export function DocumentsPage() {
       setCategories(await listCategories());
     } catch (cause) {
       setCategories((current) => current ?? []);
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -117,7 +117,7 @@ export function DocumentsPage() {
       closeDocument();
       await refresh();
     } catch (cause) {
-      setDocFormError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setDocFormError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSavingDoc(false);
     }
@@ -144,7 +144,7 @@ export function DocumentsPage() {
       await deleteDocument(document.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -169,7 +169,7 @@ export function DocumentsPage() {
       closeCategory();
       await refresh();
     } catch (cause) {
-      setCategoryError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setCategoryError(errorMessage(cause, "Mentési hiba"));
     }
   };
 
@@ -179,7 +179,7 @@ export function DocumentsPage() {
       await deleteCategory(entry.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -187,14 +187,11 @@ export function DocumentsPage() {
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Közzététel</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Dokumentumok</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            {categories ? `${categories.length} kategória · ${allDocuments} dokumentum` : "Betöltés…"}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Közzététel"
+        title="Dokumentumok"
+        subtitle={categories ? `${categories.length} kategória · ${allDocuments} dokumentum` : "Betöltés…"}
+      >
         {canManage ? (
           <div className="flex flex-wrap items-center gap-2">
             <button className={button} type="button" onClick={() => setCategoryOpen(true)}>
@@ -205,7 +202,7 @@ export function DocumentsPage() {
             </button>
           </div>
         ) : null}
-      </header>
+      </PageHeader>
 
       {error ? <p className={formError} role="alert">{error}</p> : null}
 

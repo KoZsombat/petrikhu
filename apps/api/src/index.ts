@@ -99,26 +99,17 @@ const clientKey = (c: Context) => {
   return getConnInfo(c).remote.address ?? "unknown";
 };
 
-app.use(
-  "/api/admin/*",
+const limiter = (limit: number, message: string) =>
   rateLimiter({
     windowMs: 60_000,
-    limit: 300,
+    limit,
     standardHeaders: "draft-6",
     keyGenerator: clientKey,
-    message: { error: "Too many requests" },
-  }),
-);
-app.use(
-  "/api/auth/*",
-  rateLimiter({
-    windowMs: 60_000,
-    limit: 30,
-    standardHeaders: "draft-6",
-    keyGenerator: clientKey,
-    message: { error: "Too many authentication attempts" },
-  }),
-);
+    message: { error: message },
+  });
+
+app.use("/api/admin/*", limiter(300, "Too many requests"));
+app.use("/api/auth/*", limiter(30, "Too many authentication attempts"));
 
 app.use("/api/auth/sign-up/email", async (c, next) => {
   if (c.req.method === "POST") {

@@ -7,7 +7,7 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 type Room = { type_id: string | null };
 type RoomType = { id: string; name: string };
 
-export interface FilcRoomCounts {
+interface FilcRoomCounts {
   classrooms: number;
   labs: number;
 }

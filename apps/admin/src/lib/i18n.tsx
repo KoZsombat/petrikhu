@@ -18,7 +18,6 @@ const EN: Record<string, string> = {
   "Beállítások": "Settings",
   "Felhasználók": "Users",
   "Kilépés": "Sign out",
-  "Adminisztrátor": "Administrator",
   "Szerkesztő": "Editor",
   "Jóváhagyó": "Reviewer",
   "Szerző": "Author",
@@ -32,8 +31,6 @@ const EN: Record<string, string> = {
   "E-mail": "Email",
   "Jelszó": "Password",
   "Sikertelen bejelentkezés": "Sign-in failed",
-  "A bejelentkezés sikerült, de a munkamenet nem jött létre. Töltsd újra az oldalt (Cmd/Ctrl+Shift+R), és próbáld újra.":
-    "Signed in, but the session was not created. Reload the page (Cmd/Ctrl+Shift+R) and try again.",
   "A kezdeti admin fiókot a szerver hozza létre az ADMIN_EMAIL és ADMIN_PASSWORD környezeti változókból; ez a fiók nem törölhető.":
     "The initial admin account is created from the ADMIN_EMAIL and ADMIN_PASSWORD environment variables; it cannot be deleted.",
 
@@ -58,7 +55,6 @@ const EN: Record<string, string> = {
   "Betöltési hiba": "Loading failed",
   "Mentési hiba": "Saving failed",
   "Hiba": "Error",
-  "Mégse": "Cancel",
   "Mentés": "Save",
   "Törlés": "Delete",
   "Szerkesztés": "Edit",
@@ -79,9 +75,7 @@ const EN: Record<string, string> = {
   "Piszkozat": "Draft",
   "Jóváhagyásra vár": "Pending review",
   "Rendszer-admin": "System admin",
-  "PublIKÁLÁS": "Publish",
   "Publikálás": "Publish",
-  "Rejtés": "Hide",
   "Elrejtés": "Hide",
 
   "Cím": "Title",
@@ -100,11 +94,9 @@ const EN: Record<string, string> = {
   "Létrehozva": "Created",
   "Dátum": "Date",
   "Állapot": "Status",
-  "Fájl URL (üresen védett)": "File URL (leave empty for protected)",
 
   "hír": "post",
   "jóváhagyásra vár": "awaiting review",
-  "Új hír létrehozása": "Create post",
   "Hír szerkesztése": "Edit post",
   "Beküldés jóváhagyásra": "Submit for review",
   "Jóváhagyás": "Approve",
@@ -142,8 +134,6 @@ const EN: Record<string, string> = {
   "Az új hír piszkozatként jön létre; beküldés után jóváhagyásra vár.":
     "A new post is created as a draft; once submitted it awaits review.",
   "Piszkozat létrehozása": "Create draft",
-  "Új hírt piszkozatként hozhatsz létre, majd beküldheted jóváhagyásra. Publikálni csak jóváhagyó vagy adminisztrátor tud.":
-    "You can create posts as drafts and submit them for review. Only a reviewer or administrator can publish.",
   "Új hírt piszkozatként hozhatsz létre, majd beküldheted jóváhagyásra. Beküldés után a hír zárolt; visszaküldés esetén a vezetői indoklás mellett szerkesztheted újra.":
     "You can create posts as drafts and submit them for review. After submitting, the post is locked; if it is returned you can edit it again with the reviewer's reason attached.",
 
@@ -153,7 +143,6 @@ const EN: Record<string, string> = {
   "Tanár szerkesztése": "Edit teacher",
   "Tanár létrehozása": "Create teacher",
   "Még nincs tanár.": "No teachers yet.",
-  "PublIKÁLT": "Published",
 
   "kategória": "category",
   "dokumentum": "document",
@@ -191,7 +180,6 @@ const EN: Record<string, string> = {
   "A beállítások szerkesztéséhez Beállítások kezelése jogosultság szükséges.":
     "Editing settings requires the Manage site settings permission.",
   "Fiókok és jogosultságok kezelése.": "Manage accounts and permissions.",
-  "A fiók csak a kijelölt jogosultságokkal rendelkezik. A módosítás a következő kérésnél érvényes.": "The account has only the selected permissions. Changes apply on the next request.",
   "Nincs kiválasztott jogosultság — a fiók csak be tud jelentkezni.": "No permissions selected — the account can only sign in.",
   "Dokumentum kiválasztása": "Choose document",
   "Dokumentum cseréje": "Change document",
@@ -200,10 +188,6 @@ const EN: Record<string, string> = {
   "Új dokumentum feltöltése": "Upload new document",
   "PDF, Office, TXT, CSV, ZIP · max 25 MB": "PDF, Office, TXT, CSV, ZIP · max 25 MB",
   "Dokumentumok törlése": "Delete documents",
-  "Kép hozzáadása": "Add image",
-  "A galéria üres. A borítókép mellett további képeket is hozzáadhatsz.": "The gallery is empty. Add more images beside the cover.",
-  "Kép hozzáadása a galériához": "Add image to gallery",
-  "Galéria": "Gallery",
   "Táblázat sorai": "Table rows",
   "Táblázat oszlopai": "Table columns",
   "Beszúrás": "Insert",
@@ -235,11 +219,6 @@ const EN: Record<string, string> = {
   "Jogosultságlista hiba": "Permission catalog failed to load",
   "egyedi": "custom",
   "(szerepkör)": "(role)",
-  "Szerepkörök és egyedi jogosultságok kezelése.": "Manage roles and extra permissions.",
-  "A szerepkör alapjogosultságai fixek. Itt további jogosultságokat adhatsz a felhasználónak; a módosítás azonnal érvényes a következő kérésnél.":
-    "Role defaults are fixed. Grant extra permissions here; changes apply on the next request.",
-  "A szerepkör alapjogosultságait a létrehozás után a pajzs ikonnal egészítheted ki.":
-    "After creating the account, extend the role defaults with the shield icon.",
   "A felhasználók kezeléséhez `users.view` jogosultság szükséges.":
     "Managing users requires the `users.view` permission.",
 
@@ -331,10 +310,6 @@ const translateNode = (node: Node, lang: Lang) => {
   for (const child of Array.from(node.childNodes)) translateNode(child, lang);
 };
 
-const walk = (root: Node, lang: Lang) => {
-  translateNode(root, lang);
-};
-
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     const stored = window.localStorage.getItem("admin-lang");
@@ -349,16 +324,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    walk(document.body, lang);
+    translateNode(document.body, lang);
 
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === "characterData") {
-          walk(mutation.target, lang);
+          translateNode(mutation.target, lang);
         } else if (mutation.type === "childList") {
-          for (const node of Array.from(mutation.addedNodes)) walk(node, lang);
+          for (const node of Array.from(mutation.addedNodes)) translateNode(node, lang);
         } else if (mutation.type === "attributes" && mutation.target) {
-          walk(mutation.target, lang);
+          translateNode(mutation.target, lang);
         }
       }
     });

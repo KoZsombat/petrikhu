@@ -2,7 +2,7 @@ import { db } from "../db";
 import { postAuditLog } from "../db/schema";
 import type { PostStatus } from "../types/postTypes";
 
-export type PostAuditAction =
+type PostAuditAction =
   | "created"
   | "updated"
   | "submitted"
@@ -13,7 +13,7 @@ export type PostAuditAction =
 
 type Executor = Pick<typeof db, "insert">;
 
-export type PostAuditEntry = {
+type PostAuditEntry = {
   postId: string;
   actorId: string | null;
   action: PostAuditAction;

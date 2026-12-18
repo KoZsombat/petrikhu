@@ -7,31 +7,26 @@ describe("validateJson content type", () => {
   const app = new Hono();
   app.post("/json", validateJson(z.object({ name: z.string() })), (c) => c.json(c.req.valid("json")));
 
-  test("accepts application/json", async () => {
-    const response = await app.request("/json", {
+  const send = (body: string, contentType = "application/json") =>
+    app.request("/json", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "ok" }),
+      headers: { "content-type": contentType },
+      body,
     });
+
+  test("accepts application/json", async () => {
+    const response = await send(JSON.stringify({ name: "ok" }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ name: "ok" });
   });
 
   test("rejects text/plain JSON with 415", async () => {
-    const response = await app.request("/json", {
-      method: "POST",
-      headers: { "content-type": "text/plain" },
-      body: JSON.stringify({ name: "csrf" }),
-    });
+    const response = await send(JSON.stringify({ name: "csrf" }), "text/plain");
     expect(response.status).toBe(415);
   });
 
   test("rejects invalid JSON body with 400", async () => {
-    const response = await app.request("/json", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: 123 }),
-    });
+    const response = await send(JSON.stringify({ name: 123 }));
     expect(response.status).toBe(400);
   });
 });

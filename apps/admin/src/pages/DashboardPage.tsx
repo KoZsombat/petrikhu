@@ -1,8 +1,9 @@
 import { BookOpen, Check, FileText, GraduationCap, RotateCcw, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { PageHeader } from "../components/PageHeader";
 import { usePermissions } from "../lib/permissions";
-import { listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
+import { errorMessage, listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
 import { STATUS_LABEL, type Post } from "../lib/schemas";
 import {
   actions,
@@ -10,11 +11,10 @@ import {
   button,
   buttonPrimary,
   code,
-  eyebrow,
+  formError,
   iconButton,
   muted,
   page,
-  pageTitle,
   panel,
   panelTitle,
   table,
@@ -52,7 +52,7 @@ export function DashboardPage() {
       setCounts({ ...content, users: users?.length ?? null });
       setPosts(allPosts);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -75,7 +75,7 @@ export function DashboardPage() {
       await reviewPost(post.id, decision, note?.trim() || undefined);
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -83,21 +83,13 @@ export function DashboardPage() {
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Petrik Lajos</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Áttekintés</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            Hírek, tanárok, dokumentumok és fiókok egy helyen.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Petrik Lajos"
+        title="Áttekintés"
+        subtitle="Hírek, tanárok, dokumentumok és fiókok egy helyen."
+      />
 
-      {error ? (
-        <p className="rounded-lg border border-[#f0d3ce] bg-[#fdf4f2] px-3 py-2 text-[13px] text-[#b42318]">
-          {error}
-        </p>
-      ) : null}
+      {error ? <p className={formError}>{error}</p> : null}
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
         {[

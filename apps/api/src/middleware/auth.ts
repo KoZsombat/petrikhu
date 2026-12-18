@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { auth } from "../auth";
 import { db } from "../db";
@@ -9,9 +10,6 @@ import {
   type Permission,
   type Role,
 } from "../permissions";
-
-export { ROLES, isRole } from "../permissions";
-export type { Role } from "../permissions";
 
 export const roleOf = (user: unknown): Role => {
   if (user && typeof user === "object" && "role" in user) {
@@ -38,14 +36,14 @@ export const permissionsForUser = async (
   );
 };
 
-export type SessionActor = {
+type SessionActor = {
   userId: string;
   name: string;
   role: Role;
   permissions: Set<Permission>;
 };
 
-export const sessionActor = async (
+const sessionActor = async (
   headers: Headers,
 ): Promise<SessionActor | null> => {
   const session = await auth.api.getSession({ headers });
@@ -60,6 +58,19 @@ export const sessionActor = async (
   };
 };
 
+export const actorFrom = (c: Context) => c.get("actor") as SessionActor;
+
+export const requireActor = createMiddleware(async (c, next) => {
+  const actor = await sessionActor(c.req.raw.headers);
+
+  if (!actor) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  c.set("actor", actor);
+  await next();
+});
+
 export const requireAuth = createMiddleware(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
@@ -70,7 +81,7 @@ export const requireAuth = createMiddleware(async (c, next) => {
   await next();
 });
 
-export const requirePermission = (...required: Permission[]) =>
+export const requirePermission = (permission: Permission) =>
   createMiddleware(async (c, next) => {
     const actor = await sessionActor(c.req.raw.headers);
 
@@ -78,12 +89,13 @@ export const requirePermission = (...required: Permission[]) =>
       return c.json({ error: "Unauthorized" }, 401);
     }
 
-    if (!required.every((permission) => actor.permissions.has(permission))) {
+    if (!actor.permissions.has(permission)) {
       return c.json(
-        { error: `Forbidden: missing ${required.join(", ")}` },
+        { error: `Forbidden: missing ${permission}` },
         403,
       );
     }
 
+    c.set("actor", actor);
     await next();
   });

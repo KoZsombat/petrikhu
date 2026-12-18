@@ -21,6 +21,3 @@ export const updateUserSchema = z.object({
   role: roleSchema.optional(),
   permissions: z.array(permissionKeySchema).max(100).optional(),
 });
-
-export type CreateUserInput = z.infer<typeof createUserSchema>;
-export type UpdateUserInput = z.infer<typeof updateUserSchema>;

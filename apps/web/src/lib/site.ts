@@ -267,42 +267,26 @@ export const socialLinks = {
   instagram: "https://www.instagram.com/petrikinsta/",
 };
 
-export const footerColumns: { title: string; links: { key: string; href: string }[] }[] = [
-  {
-    title: "nav.education",
-    links: [
-      { key: "nav.eighthGraders", href: "/nyolcadikos" },
-      { key: "nav.publicEducation", href: "/kozoktatas" },
-      { key: "nav.vocational", href: "/technikusi-kepzesek" },
-      { key: "nav.evening", href: "/esti-munkarend" },
-      { key: "nav.communityService", href: "/kozossegi-szolgalat" },
-      { key: "nav.summerInternships", href: "/nyari-gyakorlatok" },
-    ],
-  },
-  {
-    title: "nav.exams",
-    links: [
-      { key: "nav.maturaExam", href: "/erettsegi-vizsga" },
-      { key: "nav.sectoralExam", href: "/agazati-alapvizsga" },
-      { key: "nav.additionalQualification", href: "/mellek-szakkepesites" },
-      { key: "nav.vocationalExam", href: "/szakmai-vizsga" },
-      { key: "nav.languageCert", href: "/languagecert-vizsgak" },
-    ],
-  },
-  {
-    title: "nav.other",
-    links: [
-      { key: "nav.jobs", href: "/allas" },
-      { key: "nav.meals", href: "/ebed" },
-      { key: "nav.health", href: "/egeszsegugy" },
-      { key: "nav.inMemoriam", href: "/in-memoriam" },
-      { key: "nav.dormitory", href: "/kollegiumi-lehetosegek" },
-      { key: "nav.ecoSchool", href: "/orokos-okoiskola" },
-      { key: "nav.projects", href: "/projekt" },
-      { key: "nav.competitions", href: "/versenyeredmeny" },
-    ],
-  },
-];
+const FOOTER_OVERRIDES: Record<Locale, Record<string, string>> = {
+  hu: { "/egeszsegugy": "Iskola-egészségügy" },
+  en: {},
+};
+
+export function footerGroups(locale: Locale): { label: string; links: MenuLeaf[] }[] {
+  return MENUS[locale].slice(3, 6).flatMap((item) =>
+    "children" in item
+      ? [
+          {
+            label: item.label,
+            links: item.children.map((child) => ({
+              ...child,
+              label: FOOTER_OVERRIDES[locale][child.href] ?? child.label,
+            })),
+          },
+        ]
+      : [],
+  );
+}
 
 export function localizedHref(
   locale: Locale,

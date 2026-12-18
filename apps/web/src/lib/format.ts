@@ -5,9 +5,7 @@ const MONTHS = {
   en: ["JAN.", "FEB.", "MAR.", "APR.", "MAY", "JUN.", "JUL.", "AUG.", "SEP.", "OCT.", "NOV.", "DEC."],
 };
 
-function parts(iso: string): { year: number; month: number; day: number } | null {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
+export function budapestDateParts(date: Date): { year: number; month: number; day: number } {
   const values = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, year: "numeric", month: "numeric", day: "numeric" })
       .formatToParts(date)
@@ -17,8 +15,9 @@ function parts(iso: string): { year: number; month: number; day: number } | null
 }
 
 export function dateTag(iso: string, locale: "hu" | "en" = "hu"): string {
-  const p = parts(iso);
-  if (!p) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const p = budapestDateParts(date);
   return locale === "en" ? `${MONTHS.en[p.month - 1]} ${p.day}` : `${MONTHS.hu[p.month - 1]} ${p.day}.`;
 }
 

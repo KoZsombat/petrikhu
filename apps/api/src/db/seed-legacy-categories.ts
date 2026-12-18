@@ -1,10 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";
-
-const LEGACY_BASE = (
-  process.env.LEGACY_MEDIA_BASE_URL ?? "https://petrik.hu"
-).replace(/\/+$/, "");
+import { legacyFetch, updateInBatches } from "./seed-utils";
 
 interface WpCategory {
   id: number;
@@ -17,10 +14,7 @@ interface WpPost {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${LEGACY_BASE}${path}`, {
-    headers: { "user-agent": "petrikhu-seed/1.0" },
-    signal: AbortSignal.timeout(30_000),
-  });
+  const response = await legacyFetch(path, 30_000);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${path}`);
   return response.json() as Promise<T>;
 }
@@ -74,15 +68,15 @@ export async function seedLegacyCategories() {
       return unchanged ? [] : [{ slug: row.slug, extras }];
     });
 
-    for (let index = 0; index < updates.length; index += 100) {
-      const payload = JSON.stringify(updates.slice(index, index + 100));
-      await db.execute(sql`
+    await updateInBatches(
+      updates,
+      (payload) => db.execute(sql`
         UPDATE posts AS p
         SET "extraCategories" = v.extras
         FROM jsonb_to_recordset(${payload}::jsonb) AS v(slug text, extras text[])
         WHERE p.slug = v.slug
-      `);
-    }
+      `),
+    );
 
     console.log(`Legacy categories set on ${updates.length} posts.`);
   } catch (error) {

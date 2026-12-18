@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, useNavigate } from "react-router";
 import { authClient } from "../lib/auth-client";
 import { getMyPermissions } from "../lib/api";
 import { PermissionsContext } from "../lib/permissions";
+import { button } from "../lib/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const NAV = [
@@ -14,6 +15,14 @@ const NAV = [
   { to: "/settings", label: "Beállítások", permission: "settings.manage" },
   { to: "/users", label: "Felhasználók", permission: "users.view" },
 ];
+
+const Loading = ({ text }: { text: string }) => (
+  <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
+    <span className="flex items-center gap-2">
+      <Loader2 className="size-4 animate-spin" /> {text}
+    </span>
+  </div>
+);
 
 export function ProtectedLayout() {
   const { data: session, isPending, refetch } = authClient.useSession();
@@ -52,13 +61,7 @@ export function ProtectedLayout() {
   }, [session?.user.id]);
 
   if (isPending || !ready) {
-    return (
-      <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
-        <span className="flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" /> Munkamenet ellenőrzése…
-        </span>
-      </div>
-    );
+    return <Loading text="Munkamenet ellenőrzése…" />;
   }
 
   if (!session) {
@@ -66,13 +69,7 @@ export function ProtectedLayout() {
   }
 
   if (!permissions) {
-    return (
-      <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
-        <span className="flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" /> Jogosultságok betöltése…
-        </span>
-      </div>
-    );
+    return <Loading text="Jogosultságok betöltése…" />;
   }
 
   const links = NAV.filter((link) => permissions.has(link.permission));
@@ -99,7 +96,7 @@ export function ProtectedLayout() {
               <LanguageSwitch />
               <span className="text-xs text-faint">{session.user.email}</span>
               <button
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] font-semibold transition-colors hover:border-accent hover:bg-tint"
+                className={button}
                 type="button"
                 onClick={async () => {
                   await authClient.signOut();

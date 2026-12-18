@@ -9,10 +9,11 @@ import PageHero from "../components/ui/PageHero.astro";
 import RichTextSection from "../components/ui/RichTextSection.astro";
 
 export const prerender = true;
+const description = "Nyelvtanulás, Kúltúra, Szakmai fejlődés, Barátok és Életre szóló élmények";
 ---
 
-<Layout locale="hu" title={"Projektjeink"} description={"Nyelvtanulás, Kúltúra, Szakmai fejlődés, Barátok és Életre szóló élmények"} canonicalPath={"/projekt"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Egyéb"}, {"label": "Projektek"}]} title={"Projektjeink"} intro={"Nyelvtanulás, Kúltúra, Szakmai fejlődés, Barátok és Életre szóló élmények"} />
+<Layout locale="hu" title={"Projektjeink"} description={description} canonicalPath={"/projekt"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Egyéb"}, {"label": "Projektek"}]} title={"Projektjeink"} intro={description} />
   <RichTextSection html={"Az Erasmus+ projektek azért jók, mert"} />
   <CardGrid variant={"text"} items={[{"title": "külföldi utazáson vehetsz részt bennük,"}, {"title": "megismerhetsz más kultúrákat, tájakat, embereket,"}, {"title": "életre szóló barátságokat köthetsz,"}, {"title": "izgalmas iskolai programokon vehetsz részt,"}, {"title": "gyakorolhatod az angol nyelvet, így fejlesztve nyelvtudásod,"}, {"title": "olyan témákkal foglalkozhatsz, amelyek nem kerülnek elő tanórákon,"}, {"title": "fejlesztheted a kreativitásod,"}, {"title": "növelheted az önbizalmad, az önállóságodat."}]} columns={3} />
   <FeatureSection title={"Iskolánk Erasmus+ Akkreditációval rendelkezik a szakképzés területén."} imageSide={"left"} html={"<p>Emellett rendszeresen részt veszünk köznevelési projektekben is.</p><p>Az Erasmus+ projektekkel kapcsolatos bővebb információ: <a href=\"https://petrik-erasmus.webnode.hu/\" target=\"_blank\" rel=\"noreferrer\">https://petrik-erasmus.webnode.hu/</a></p><p>A projektekhez kapcsolódó hírek</p>"} />

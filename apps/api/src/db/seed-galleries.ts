@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "./index";
 import { posts } from "./schema";
+import { updateInBatches } from "./seed-utils";
 
 const GALLERY = /<figure>\s*((?:<figure>[\s\S]*?<\/figure>\s*)+)<\/figure>/gi;
 
@@ -33,17 +34,15 @@ export async function seedLegacyGalleries() {
     return [{ id: row.id, content_html: contentHtml }];
   });
 
-  for (let index = 0; index < updates.length; index += 100) {
-    const batch = updates.slice(index, index + 100);
-    const payload = JSON.stringify(batch);
-
-    await db.execute(sql`
+  await updateInBatches(
+    updates,
+    (payload) => db.execute(sql`
       UPDATE posts AS p
       SET "contentHtml" = v.content_html
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(id text, content_html text)
       WHERE p.id = v.id
-    `);
-  }
+    `),
+  );
 
   console.log(`Legacy galleries adapted: ${updates.length} posts.`);
 }

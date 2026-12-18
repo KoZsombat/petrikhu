@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react";
 import type { ReactNode, SubmitEvent } from "react";
 import { useState } from "react";
 import { z } from "zod";
+import { errorMessage } from "../lib/api";
 import { buttonBlock, buttonPrimary, fieldError } from "../lib/ui";
 
 type FieldErrors = Record<string, string | undefined>;
@@ -46,7 +47,7 @@ export function useFormSubmit(handler: (data: FormData) => Promise<void>) {
     try {
       await handler(new FormData(event.currentTarget));
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Something went wrong");
+      setFormError(errorMessage(error, "Something went wrong"));
     } finally {
       setPending(false);
     }

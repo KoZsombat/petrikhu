@@ -16,17 +16,10 @@ const t = translator(locale);
 const menu = MENUS[locale];
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
 
-const leafHref = (item: MenuItem) => ("href" in item ? item.href : "");
 const isActive = (item: MenuItem) => {
-  const href = leafHref(item);
-  if (!href || !href.startsWith("/")) return false;
-
-  if (href.includes("?")) return false;
-
-  const base = href.split("?")[0] ?? href;
-  if (pathname === base) return true;
-
-  return base === "/hirek" && pathname.startsWith("/hirek/");
+  if (!("href" in item) || !item.href.startsWith("/") || item.href.includes("?")) return false;
+  if (pathname === item.href) return true;
+  return item.href === "/hirek" && pathname.startsWith("/hirek/");
 };
 const hasActiveChild = (item: MenuItem) =>
   "children" in item && item.children.some((child) => isActive(child));

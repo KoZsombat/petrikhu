@@ -4,10 +4,8 @@ import { mediaPath } from "../lib/media-url";
 import { db } from "./index";
 import { documents, media, posts, teachers } from "./schema";
 import { STATIC_PAGE_MEDIA } from "./static-media";
+import { LEGACY_BASE, legacyFetch, updateInBatches } from "./seed-utils";
 
-const LEGACY_BASE = (
-  process.env.LEGACY_MEDIA_BASE_URL ?? "https://petrik.hu"
-).replace(/\/+$/, "");
 const CONCURRENCY = 6;
 const MAX_BYTES = 80 * 1024 * 1024;
 
@@ -59,10 +57,7 @@ export async function seedTeacherPhotos() {
 
   let html = "";
   try {
-    const response = await fetch(`${LEGACY_BASE}/tanari-kar/`, {
-      headers: { "user-agent": "petrikhu-seed/1.0" },
-      signal: AbortSignal.timeout(30_000),
-    });
+    const response = await legacyFetch("/tanari-kar/", 30_000);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     html = await response.text();
   } catch (error) {
@@ -84,15 +79,15 @@ export async function seedTeacherPhotos() {
     return photo ? [{ id: teacher.id, photo }] : [];
   });
 
-  for (let index = 0; index < updates.length; index += 100) {
-    const payload = JSON.stringify(updates.slice(index, index + 100));
-    await db.execute(sql`
+  await updateInBatches(
+    updates,
+    (payload) => db.execute(sql`
       UPDATE teachers AS t
       SET photo = v.photo
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(id text, photo text)
       WHERE t.id = v.id
-    `);
-  }
+    `),
+  );
 
   console.log(`Teacher photos set from the old site: ${updates.length}.`);
 }
@@ -164,12 +159,8 @@ async function download(path: string) {
 
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const response = await fetch(`${LEGACY_BASE}${encodeURI(path)}`, {
-        headers: {
-          "user-agent": "petrikhu-seed/1.0",
-          referer: `${LEGACY_BASE}/`,
-        },
-        signal: AbortSignal.timeout(60_000),
+      const response = await legacyFetch(encodeURI(path), 60_000, {
+        referer: `${LEGACY_BASE}/`,
       });
 
       if (!response.ok) {
@@ -291,45 +282,45 @@ export async function seedMedia() {
     return [{ id: post.id, image, content, content_html: contentHtml }];
   });
 
-  for (let index = 0; index < postUpdates.length; index += 100) {
-    const payload = JSON.stringify(postUpdates.slice(index, index + 100));
-    await db.execute(sql`
+  await updateInBatches(
+    postUpdates,
+    (payload) => db.execute(sql`
       UPDATE posts AS p
       SET image = v.image, content = v.content, "contentHtml" = v.content_html
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(id text, image text, content text, content_html text)
       WHERE p.id = v.id
-    `);
-  }
+    `),
+  );
 
   const documentUpdates = documentRows.flatMap((document) => {
     const file = rewrite(document.file, mapping);
     return file === document.file ? [] : [{ id: document.id, file }];
   });
 
-  for (let index = 0; index < documentUpdates.length; index += 100) {
-    const payload = JSON.stringify(documentUpdates.slice(index, index + 100));
-    await db.execute(sql`
+  await updateInBatches(
+    documentUpdates,
+    (payload) => db.execute(sql`
       UPDATE documents AS d
       SET file = v.file
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(id text, file text)
       WHERE d.id = v.id
-    `);
-  }
+    `),
+  );
 
   const teacherUpdates = teacherRows.flatMap((teacher) => {
     const photo = rewrite(teacher.photo, mapping);
     return photo === teacher.photo ? [] : [{ id: teacher.id, photo }];
   });
 
-  for (let index = 0; index < teacherUpdates.length; index += 100) {
-    const payload = JSON.stringify(teacherUpdates.slice(index, index + 100));
-    await db.execute(sql`
+  await updateInBatches(
+    teacherUpdates,
+    (payload) => db.execute(sql`
       UPDATE teachers AS t
       SET photo = v.photo
       FROM jsonb_to_recordset(${payload}::jsonb) AS v(id text, photo text)
       WHERE t.id = v.id
-    `);
-  }
+    `),
+  );
 
   const changedPosts = postUpdates.length;
 

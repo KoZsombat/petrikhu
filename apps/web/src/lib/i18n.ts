@@ -8,33 +8,8 @@ export const MESSAGES: Record<Locale, unknown> = {
       "logoAlt": "Petrik Logo"
     },
     "nav": {
-      "home": "Kezdőlap",
-      "news": "Hírek",
-      "about": "Bemutatkozás",
-      "education": "Oktatás",
       "eighthGraders": "Nyolcadikosoknak",
-      "publicEducation": "Közoktatás",
-      "vocational": "Szakképzés",
-      "evening": "Esti munkarend",
-      "communityService": "Közösségi szolgálat",
-      "summerInternships": "Nyári gyakorlatok",
-      "exams": "Vizsga",
-      "maturaExam": "Érettségi",
-      "sectoralExam": "Ágazati alapvizsga",
-      "additionalQualification": "Mellék-szakképesítés",
-      "vocationalExam": "Szakmai vizsga",
-      "languageCert": "LanguageCert vizsga",
-      "other": "Egyéb",
-      "jobs": "Állásajánlatok",
-      "meals": "Étkezés",
-      "health": "Iskola-egészségügy",
-      "inMemoriam": "In memoriam",
-      "dormitory": "Kollégiumi lehetőségek",
-      "ecoSchool": "Örökös Ökoiskola",
-      "projects": "Projektek",
-      "competitions": "Versenyeredmény",
       "contact": "Kapcsolat",
-      "contactDetails": "Elérhetőség",
       "staff": "Tanári kar",
       "substitutions": "Helyettesítés",
       "calendar": "Eseménynaptár",
@@ -44,10 +19,7 @@ export const MESSAGES: Record<Locale, unknown> = {
       "kreta": "Kréta",
       "mail": "Levelezés",
       "privacyNotice": "Adatkezelési tájékoztató",
-      "openMenu": "Menü megnyitása",
-      "closeMenu": "Menü bezárása",
-      "languageHu": "Magyar",
-      "languageEn": "English"
+      "openMenu": "Menü megnyitása"
     },
     "footer": {
       "schoolLine1": "Budapesti Műszaki SZC Petrik Lajos",
@@ -112,33 +84,6 @@ export const MESSAGES: Record<Locale, unknown> = {
       "counterClassrooms": "Tanterem",
       "counterLabs": "Labor",
       "counterGoal": "Cél"
-    },
-    "common": {
-      "notFound": "Az oldal nem található",
-      "backHome": "Vissza a kezdőlapra",
-      "search": "Keresés",
-      "searchNews": "Keresés a hírek között…",
-      "results": "találat",
-      "noResults": "Nincs találat.",
-      "searchDocuments": "Keresés a dokumentumok között…",
-      "previous": "Előző",
-      "next": "Következő",
-      "page": "{n}. oldal",
-      "noContent": "Még nincs tartalom.",
-      "details": "RÉSZLETEK →",
-      "photoOf": "{name} fényképe",
-      "video": "Videó",
-      "breadcrumb": "Morzsamenü",
-      "filters": "Szűrők",
-      "pagination": "Lapozó",
-      "categories": "Kategóriák",
-      "download": "Letöltés",
-      "protected": "Védett",
-      "documents": "dokumentum",
-      "embedded": "Beágyazott tartalom",
-      "news": "Hírek",
-      "documentLibrary": "Dokumentumtár",
-      "preview": "Előnézet – ez az oldal nem publikus."
     }
   },
   en: {
@@ -148,33 +93,8 @@ export const MESSAGES: Record<Locale, unknown> = {
       "logoAlt": "Petrik Logo"
     },
     "nav": {
-      "home": "Home",
-      "news": "News",
-      "about": "About us",
-      "education": "Education",
       "eighthGraders": "For 8th graders",
-      "publicEducation": "General education",
-      "vocational": "Vocational training",
-      "evening": "Evening classes",
-      "communityService": "Community service",
-      "summerInternships": "Summer internships",
-      "exams": "Exams",
-      "maturaExam": "School-leaving exam",
-      "sectoralExam": "Sectoral basic exam",
-      "additionalQualification": "Additional qualification",
-      "vocationalExam": "Vocational exam",
-      "languageCert": "LanguageCert exam",
-      "other": "Other",
-      "jobs": "Job offers",
-      "meals": "Meals",
-      "health": "School health service",
-      "inMemoriam": "In memoriam",
-      "dormitory": "Dormitory",
-      "ecoSchool": "Eco-school",
-      "projects": "Projects",
-      "competitions": "Competition results",
       "contact": "Contact",
-      "contactDetails": "Contact details",
       "staff": "Teaching staff",
       "substitutions": "Substitutions",
       "calendar": "Event calendar",
@@ -184,10 +104,7 @@ export const MESSAGES: Record<Locale, unknown> = {
       "kreta": "Kréta",
       "mail": "Webmail",
       "privacyNotice": "Privacy notice",
-      "openMenu": "Open menu",
-      "closeMenu": "Close menu",
-      "languageHu": "Magyar",
-      "languageEn": "English"
+      "openMenu": "Open menu"
     },
     "footer": {
       "schoolLine1": "Budapest Technical VTC Petrik Lajos",
@@ -252,33 +169,6 @@ export const MESSAGES: Record<Locale, unknown> = {
       "counterClassrooms": "Classrooms",
       "counterLabs": "Laboratories",
       "counterGoal": "Goal"
-    },
-    "common": {
-      "notFound": "Page not found",
-      "backHome": "Back to the home page",
-      "search": "Search",
-      "searchNews": "Search the news…",
-      "results": "results",
-      "noResults": "No results.",
-      "searchDocuments": "Search the documents…",
-      "previous": "Previous",
-      "next": "Next",
-      "page": "Page {n}",
-      "noContent": "No content yet.",
-      "details": "DETAILS →",
-      "photoOf": "Photo of {name}",
-      "video": "Video",
-      "breadcrumb": "Breadcrumb",
-      "filters": "Filters",
-      "pagination": "Pagination",
-      "categories": "Categories",
-      "download": "Download",
-      "protected": "Protected",
-      "documents": "documents",
-      "embedded": "Embedded content",
-      "news": "News",
-      "documentLibrary": "Documents",
-      "preview": "Preview – this page is not public."
     }
   },
 };
@@ -291,16 +181,10 @@ function lookup(tree: unknown, key: string): string | undefined {
   return typeof node === "string" ? node : undefined;
 }
 
-export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}): string {
-  const text = lookup(MESSAGES[locale], key) ?? lookup(MESSAGES.hu, key) ?? key;
-  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`));
-}
-
 export function translator(locale: Locale) {
-  return (key: string, values?: Record<string, string | number>) => translate(locale, key, values);
+  const messages = MESSAGES[locale];
+  return (key: string) => lookup(messages, key) ?? lookup(MESSAGES.hu, key) ?? key;
 }
-
-export type T = ReturnType<typeof translator>;
 
 export const TRANSLATIONS: { hu: string; en: string }[] = [
   { hu: "bemutatkozas", en: "about-us" },

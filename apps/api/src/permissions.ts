@@ -21,7 +21,6 @@ export const PERMISSION_CATALOG = [
 ] as const;
 
 export type Permission = (typeof PERMISSION_CATALOG)[number]["key"];
-export type PermissionInfo = (typeof PERMISSION_CATALOG)[number];
 
 export const ALL_PERMISSIONS = PERMISSION_CATALOG.map((entry) => entry.key);
 

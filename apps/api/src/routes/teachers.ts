@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { teachers } from "../db/schema";
 import { requirePermission } from "../middleware/auth";
+import { deleteOr404 } from "../lib/http";
 import { relativizeMedia } from "../lib/media-url";
 import { teacherInputSchema, teacherUpdateSchema } from "../types/teacherTypes";
 import { validateJson } from "../validation";
@@ -108,17 +109,11 @@ export const registerTeacherRoutes = (app: Hono) => {
     requirePermission("teachers.manage"),
     async (c) => {
       const id = c.req.param("id");
-
-      const deleted = await db
-        .delete(teachers)
-        .where(eq(teachers.id, id))
-        .returning({ id: teachers.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Teacher not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () => db.delete(teachers).where(eq(teachers.id, id)).returning({ id: teachers.id }),
+        "Teacher not found",
+      );
     },
   );
 };

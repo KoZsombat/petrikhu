@@ -2,6 +2,7 @@ import { and, count, desc, eq, ilike, like, notLike } from "drizzle-orm";
 import type { Hono } from "hono";
 import { db } from "../db";
 import { media } from "../db/schema";
+import { deleteOr404 } from "../lib/http";
 import { mediaPath } from "../lib/media-url";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
@@ -157,16 +158,11 @@ export const registerMediaRoutes = (app: Hono) => {
     requirePermission("media.delete"),
     async (c) => {
       const id = c.req.param("id");
-      const deleted = await db
-        .delete(media)
-        .where(eq(media.id, id))
-        .returning({ id: media.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Image not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () => db.delete(media).where(eq(media.id, id)).returning({ id: media.id }),
+        "Image not found",
+      );
     },
   );
 };

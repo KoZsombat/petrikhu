@@ -4,7 +4,14 @@ import { useEffect, useState } from "react";
 import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { ImageField } from "../components/ImageField";
-import { createTeacher, deleteTeacher, listTeachers, updateTeacher } from "../lib/api";
+import { PageHeader } from "../components/PageHeader";
+import {
+  createTeacher,
+  deleteTeacher,
+  errorMessage,
+  listTeachers,
+  updateTeacher,
+} from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import { teacherInputSchema, type Teacher, type TeacherInput } from "../lib/schemas";
 import {
@@ -15,7 +22,6 @@ import {
   checkbox,
   code,
   empty,
-  eyebrow,
   field,
   form,
   formError,
@@ -24,7 +30,6 @@ import {
   iconButtonDanger,
   input,
   page,
-  pageTitle,
   panel,
   panelTitle,
   table,
@@ -62,7 +67,7 @@ export function TeachersPage() {
       setTeachers(await listTeachers());
     } catch (cause) {
       setTeachers((current) => current ?? []);
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -96,7 +101,7 @@ export function TeachersPage() {
       close();
       await refresh();
     } catch (cause) {
-      setSubmitError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setSubmitError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSaving(false);
     }
@@ -123,7 +128,7 @@ export function TeachersPage() {
       await updateTeacher(teacher.id, { published: !teacher.published });
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -133,26 +138,23 @@ export function TeachersPage() {
       await deleteTeacher(teacher.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Intézmény</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Tanárok</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            {teachers ? `${teachers.length} tanár` : "Betöltés…"}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Intézmény"
+        title="Tanárok"
+        subtitle={teachers ? `${teachers.length} tanár` : "Betöltés…"}
+      >
         {canManage ? (
           <button className={buttonPrimary} type="button" onClick={() => { setDraft(emptyDraft); setEditingId(null); setFormOpen(true); }}>
             <Plus className="size-4" aria-hidden /> Új tanár
           </button>
         ) : null}
-      </header>
+      </PageHeader>
 
       {error ? <p className={formError} role="alert">{error}</p> : null}
 

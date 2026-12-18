@@ -5,40 +5,32 @@ description: Run the petrikhu pre-production verification gates before deploying
 
 # petrikhu pre-production check
 
-`AGENTS.md` (commands, hard rules, known gaps), `README.md` (maintainer steps) and `deploy.md`
-(Launchpad production flow, troubleshooting) are the sources of truth. This skill orders the gates
-and defines when done. There is no integration test suite; the gates below plus a live smoke are
-the evidence.
+`AGENTS.md` (rules/gaps), `README.md` (steps), `deploy.md` (Launchpad flow/troubleshooting) are
+sources of truth. No integration suite — these gates + live smoke are evidence.
 
 ## Inputs
 
-- The change under review and the files/apps it touches.
+- Change under review and files/apps touched.
 
 ## Steps
 
-1. Run `bun run verify`; it must exit 0 (lint, unit tests, secret scan, typecheck, build, feature
-   map). If `apps/web` fails on TS version/compiler binding, treat it as a real gate failure, not a
-   flake (`AGENTS.md` Gotchas, `deploy.md` troubleshooting).
-2. Run `bun run verify --docker` (or the compose steps in CI) so both compose files validate with
-   placeholder env vars. Done when both exit 0; never print real `.env` values.
-3. If the change touches routes, auth, headers, SSR or UI, follow the `verify-petrikhu` skill on a
-   local stack: doctor, `bun run smoke`, then the affected user path in a browser at desktop and
-   390 px (one `h1`, keyboard/focus, reduced-motion, images/alt, no console/network errors).
-   Done when each check is observed or listed as not run.
-4. If the change touches SEO plumbing, confirm with smoke/browser: canonical, hreflang/x-default,
-   JSON-LD, `/sitemap.xml`, `/robots.txt`, `/rss.xml`, and 404 status behavior. Done when verified
-   or listed as not run.
-5. Before production, confirm the hard rules in `AGENTS.md` and `deploy.md` hold in the deployment
-   env: production secret/password are not dev defaults, only `web`/`admin` are published, admin is
-   behind Cloudflare Access, `SITE_ORIGIN`/`ADMIN_ORIGIN`/`PUBLIC_SITE_URL`/`BETTER_AUTH_URL` are
-   real https origins, `TRUST_PROXY=true` only behind the proxy, admin nginx has 26m upload cap +
-   security headers, CSRF Origin + JSON checks remain on admin mutations, seed has the
-   `content_seed_state=done` marker (or a first boot without seed files). Done when each holds or is
-   a listed deploy blocker.
-6. Confirm `AGENTS.md`, `README.md`, `docs/feature-map.md`, `todos.md` and any affected
-   `CREATE.md` match the diff. Done when docs and map are updated (`bun run check:features` shows no
-   new staleness after commit).
+1. `bun run verify` exits 0 (lint, tests, secret scan, typecheck, build, feature map). Web TS/
+   compiler-binding failure is a real gate failure, not a flake (`AGENTS.md` Gotchas, `deploy.md`).
+2. `bun run verify --docker` (or CI compose steps) validates both compose files with placeholder
+   env; never print real `.env`. Done when both exit 0.
+3. Routes/auth/headers/SSR/UI changed: `verify-petrikhu` local stack — doctor, `bun run smoke`,
+   affected path in browser desktop + 390 px (one `h1`, keyboard/focus, reduced-motion, images/alt, no
+   console/network errors). Done when observed or listed not run.
+4. SEO changed: smoke/browser confirm canonical, hreflang/x-default, JSON-LD, `/sitemap.xml`,
+   `/robots.txt`, `/rss.xml`, 404 status. Done when verified or listed not run.
+5. Before production confirm `AGENTS.md` Hard rules (Auth/deploy) + `deploy.md` hold in the deploy
+   env: prod secret/password not dev; only `web`/`admin` published; admin behind Cloudflare Access;
+   origins real https; `TRUST_PROXY` only behind proxy; nginx 26m + headers; CSRF Origin + JSON;
+   seed `content_seed_state=done` or first boot without seed files. Done when each holds or is a
+   listed deploy blocker.
+6. Confirm `AGENTS.md`, `README.md`, `docs/feature-map.md`, `todos.md`, affected `CREATE.md` match diff
+   (`bun run check:features` no new staleness after commit). Done when updated.
 
 ## Output
 
-Gate-by-gate results with commands and exit codes, blockers, and anything not verified.
+Gate-by-gate commands and exit codes, blockers, anything not verified.

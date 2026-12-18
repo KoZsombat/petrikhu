@@ -37,7 +37,7 @@ async function sendMail({ to, subject, text }: Mail): Promise<void> {
   }
 }
 
-export async function reviewerEmails(): Promise<string[]> {
+async function reviewerEmails(): Promise<string[]> {
   const rows = await db
     .select({ email: user.email })
     .from(user)
@@ -53,8 +53,9 @@ export async function reviewerEmails(): Promise<string[]> {
   return admins.map((row) => row.email);
 }
 
-const publicPostUrl = (slug: string) =>
-  `${env.PUBLIC_SITE_URL.replace(/\/$/, "")}/hirek/${slug}`;
+const SITE_URL = env.PUBLIC_SITE_URL.replace(/\/$/, "");
+
+const publicPostUrl = (slug: string) => `${SITE_URL}/hirek/${slug}`;
 
 const trimmer = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
@@ -73,7 +74,7 @@ export async function notifySubmitted(input: {
       "",
       `Cím: ${input.title}`,
       `Beküldő: ${input.authorName}`,
-      `Hírkezelő: ${env.PUBLIC_SITE_URL.replace(/\/$/, "")}/admin/hirek`,
+      `Hírkezelő: ${SITE_URL}/admin/hirek`,
     ].join("\n"),
   });
 }

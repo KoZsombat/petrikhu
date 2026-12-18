@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boolEnv, optionalTrimmed } from "./env-helpers";
 
 const INSECURE_SECRET = "dev-only-secret-change-me-0123456789abcdef";
 const INSECURE_PASSWORD = "PetrikAdmin2026!";
@@ -15,23 +16,11 @@ const envSchema = z.object({
     .default("http://localhost:3002,http://localhost:5173"),
   ADMIN_EMAIL: z.email().default("admin@petrik.hu"),
   ADMIN_PASSWORD: z.string().min(8).default(INSECURE_PASSWORD),
-  ADMIN_RESET_PASSWORD: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((value) => value === "true"),
-  TRUST_PROXY: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((value) => value === "true"),
+  ADMIN_RESET_PASSWORD: boolEnv("false"),
+  TRUST_PROXY: boolEnv("false"),
   PUBLIC_SITE_URL: z.url().default("http://localhost:4321"),
-  RESEND_API_KEY: z
-    .string()
-    .optional()
-    .transform((value) => (value?.trim() ? value.trim() : undefined)),
-  MAIL_FROM: z
-    .string()
-    .optional()
-    .transform((value) => (value?.trim() ? value.trim() : undefined)),
+  RESEND_API_KEY: optionalTrimmed,
+  MAIL_FROM: optionalTrimmed,
 });
 
 const parsed = envSchema.safeParse(process.env);

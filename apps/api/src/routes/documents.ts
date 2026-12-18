@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db";
 import { documentCategories, documents } from "../db/schema";
+import { deleteOr404 } from "../lib/http";
 import { relativizeMedia } from "../lib/media-url";
 import { requirePermission } from "../middleware/auth";
 import {
@@ -39,30 +40,34 @@ const toCategory = (
   docs,
 });
 
-export const registerDocumentRoutes = (app: Hono) => {
-  app.get("/api/documents", async (c) => {
-    const [categories, rows] = await Promise.all([
-      db
-        .select()
-        .from(documentCategories)
-        .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
-      db
-        .select()
-        .from(documents)
-        .orderBy(asc(documents.sortOrder), asc(documents.title)),
-    ]);
+const loadLibrary = async (includeProtectedFile: boolean) => {
+  const [categories, rows] = await Promise.all([
+    db
+      .select()
+      .from(documentCategories)
+      .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
+    includeProtectedFile
+      ? db.select().from(documents)
+      : db
+          .select()
+          .from(documents)
+          .orderBy(asc(documents.sortOrder), asc(documents.title)),
+  ]);
 
-    return c.json({
-      categories: categories.map((category) =>
-        toCategory(
-          category,
-          rows
-            .filter((document) => document.categoryId === category.id)
-            .map((document) => toDocument(document)),
-        ),
-      ),
-    });
-  });
+  return categories.map((category) =>
+    toCategory(
+      category,
+      rows
+        .filter((document) => document.categoryId === category.id)
+        .map((document) => toDocument(document, includeProtectedFile)),
+    ),
+  );
+};
+
+export const registerDocumentRoutes = (app: Hono) => {
+  app.get("/api/documents", async (c) =>
+    c.json({ categories: await loadLibrary(false) }),
+  );
 
   app.get(
     "/api/admin/documents",
@@ -161,43 +166,18 @@ export const registerDocumentRoutes = (app: Hono) => {
     requirePermission("documents.manage"),
     async (c) => {
       const id = c.req.param("id");
-
-      const deleted = await db
-        .delete(documents)
-        .where(eq(documents.id, id))
-        .returning({ id: documents.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Document not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () => db.delete(documents).where(eq(documents.id, id)).returning({ id: documents.id }),
+        "Document not found",
+      );
     },
   );
 
   app.get(
     "/api/admin/document-categories",
     requirePermission("documents.view"),
-    async (c) => {
-      const [categories, rows] = await Promise.all([
-        db
-          .select()
-          .from(documentCategories)
-          .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
-        db.select().from(documents),
-      ]);
-
-      return c.json(
-        categories.map((category) =>
-          toCategory(
-            category,
-            rows
-              .filter((document) => document.categoryId === category.id)
-              .map((document) => toDocument(document, true)),
-          ),
-        ),
-      );
-    },
+    async (c) => c.json(await loadLibrary(true)),
   );
 
   app.post(
@@ -265,17 +245,15 @@ export const registerDocumentRoutes = (app: Hono) => {
     requirePermission("documents.manage"),
     async (c) => {
       const id = c.req.param("id");
-
-      const deleted = await db
-        .delete(documentCategories)
-        .where(eq(documentCategories.id, id))
-        .returning({ id: documentCategories.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Category not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () =>
+          db
+            .delete(documentCategories)
+            .where(eq(documentCategories.id, id))
+            .returning({ id: documentCategories.id }),
+        "Category not found",
+      );
     },
   );
 };

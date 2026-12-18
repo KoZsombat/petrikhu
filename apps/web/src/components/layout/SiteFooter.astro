@@ -1,7 +1,7 @@
 ---
 import { Mail, MapPin, Phone } from "lucide-react";
 import { TRANSLATIONS, translator, type Locale } from "../../lib/i18n";
-import { footerColumns, localizedHref, socialLinks } from "../../lib/site";
+import { footerGroups, localizedHref, socialLinks } from "../../lib/site";
 import Container from "../ui/Container.astro";
 import { FacebookSolid, InstagramSolid } from "../icons";
 import Logo from "./Logo.astro";
@@ -12,6 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = translator(locale);
+const columns = footerGroups(locale);
 
 const LINK = "text-petriklink hover:text-white transition-colors duration-200";
 const ROUND =
@@ -38,16 +39,16 @@ const ROUND =
       </div>
 
       {
-        footerColumns.map((column) => (
+        columns.map((column) => (
           <div>
             <h3 class="mb-4 font-body text-sm font-semibold uppercase tracking-[0.18em] text-petriklink/80">
-              {t(column.title)}
+              {column.label}
             </h3>
             <ul class="space-y-2">
               {column.links.map((link) => (
                 <li>
                   <a href={localizedHref(locale, link.href, TRANSLATIONS)} class={LINK}>
-                    {t(link.key)}
+                    {link.label}
                   </a>
                 </li>
               ))}

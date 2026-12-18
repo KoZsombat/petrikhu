@@ -1,7 +1,7 @@
 import { Loader2, Save } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { getSiteSettings, updateSiteSettings } from "../lib/api";
+import { errorMessage, getSiteSettings, updateSiteSettings } from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import {
   buttonPrimary,
@@ -40,7 +40,7 @@ export function SettingsPage() {
       })
       .catch((cause: unknown) => {
         if (active) {
-          setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+          setError(errorMessage(cause, "Betöltési hiba"));
         }
       })
       .finally(() => {
@@ -63,7 +63,7 @@ export function SettingsPage() {
       setStudents(settings.students);
       setSaved(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSaving(false);
     }

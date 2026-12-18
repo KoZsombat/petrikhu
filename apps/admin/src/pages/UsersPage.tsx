@@ -3,11 +3,13 @@ import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
 import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
+import { PageHeader } from "../components/PageHeader";
 import { PermissionPicker } from "../components/PermissionPicker";
 import { authClient } from "../lib/auth-client";
 import {
   createUser,
   deleteUser,
+  errorMessage,
   getPermissionCatalog,
   listUsers,
   updateUser,
@@ -28,7 +30,6 @@ import {
   buttonPrimary,
   code,
   empty,
-  eyebrow,
   field,
   form,
   formError,
@@ -37,7 +38,6 @@ import {
   input,
   muted,
   page,
-  pageTitle,
   panel,
   panelTitle,
   select,
@@ -87,7 +87,7 @@ export function UsersPage() {
       setUsers(await listUsers());
     } catch (cause) {
       setUsers((current) => current ?? []);
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -96,9 +96,7 @@ export function UsersPage() {
     void refresh();
     void getPermissionCatalog()
       .then(setCatalog)
-      .catch((cause) =>
-        setError(cause instanceof Error ? cause.message : "Jogosultságlista hiba"),
-      );
+      .catch((cause) => setError(errorMessage(cause, "Jogosultságlista hiba")));
   }, [canView]);
 
   if (!canView) {
@@ -130,7 +128,7 @@ export function UsersPage() {
       setFormOpen(false);
       await refresh();
     } catch (cause) {
-      setSubmitError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setSubmitError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSaving(false);
     }
@@ -146,7 +144,7 @@ export function UsersPage() {
       );
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -161,7 +159,7 @@ export function UsersPage() {
       await updateUser(entry.id, { password });
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -171,7 +169,7 @@ export function UsersPage() {
       await deleteUser(entry.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -192,7 +190,7 @@ export function UsersPage() {
       setUsers((current) => current?.map((item) => (item.id === updated.id ? updated : item)) ?? null);
       setGrantUser(null);
     } catch (cause) {
-      setGrantError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setGrantError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setGrantSaving(false);
     }
@@ -200,20 +198,17 @@ export function UsersPage() {
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Hozzáférés</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Felhasználók</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            Fiókok és jogosultságok kezelése.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Hozzáférés"
+        title="Felhasználók"
+        subtitle="Fiókok és jogosultságok kezelése."
+      >
         {canManage ? (
           <button className={buttonPrimary} type="button" onClick={() => setFormOpen(true)}>
             <Plus className="size-4" aria-hidden /> Új felhasználó
           </button>
         ) : null}
-      </header>
+      </PageHeader>
 
       {error ? <p className={formError} role="alert">{error}</p> : null}
 
