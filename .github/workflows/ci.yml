@@ -80,4 +80,6 @@ jobs:
           CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder
 
       - name: Build images
-        run: docker compose -f compose.yaml --profile dev build
+        run: bun scripts/compose.ts build
+        env:
+          APP_ENV: dev
