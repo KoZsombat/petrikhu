@@ -1,28 +1,35 @@
+import {
+  mediaSchema,
+  myPermissionsSchema,
+  permissionCatalogSchema,
+  permissionInfoSchema,
+  postActionsSchema,
+  postHistoryEntrySchema,
+  postStatusSchema,
+  ROLES,
+  roleSchema,
+  settingsInputSchema as siteSettingsInputSchema,
+  siteSettingsSchema,
+} from "@petrikhu/contracts";
 import { z } from "zod";
 
-export const postStatusSchema = z.enum([
-  "draft",
-  "pending",
-  "revision",
-  "published",
-]);
+export {
+  mediaSchema,
+  myPermissionsSchema,
+  permissionCatalogSchema,
+  permissionInfoSchema,
+  postActionsSchema,
+  postHistoryEntrySchema,
+  postStatusSchema,
+  roleSchema,
+  siteSettingsInputSchema,
+  siteSettingsSchema,
+};
 
-export const postActionsSchema = z.object({
-  edit: z.boolean(),
-  submit: z.boolean(),
-  review: z.boolean(),
-  delete: z.boolean(),
-});
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const postHistoryEntrySchema = z.object({
-  id: z.string(),
-  action: z.string(),
-  fromStatus: z.string().nullable(),
-  toStatus: z.string().nullable(),
-  note: z.string().nullable(),
-  actorName: z.string().nullable(),
-  createdAt: z.string(),
-});
+const slugSchema = (max: number, message?: string) =>
+  z.string().trim().min(1, "Slug is required").max(max).regex(SLUG_PATTERN, message);
 
 export const postSchema = z.object({
   id: z.string(),
@@ -60,33 +67,31 @@ export const postCategorySchema = z.object({
 export const postCategoriesSchema = z.array(postCategorySchema);
 export const postCategoryInputSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(100),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(100),
   sortOrder: z.number().int().min(0),
 });
 
-export const postInputSchema = z.object({
+const postFields = {
   title: z.string().trim().min(1, "Title is required").max(200),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      "Use lowercase letters, numbers and dashes",
-    ),
+  slug: slugSchema(200, "Use lowercase letters, numbers and dashes"),
   excerpt: z.string().trim().max(500),
   content: z.string().trim().min(1, "Content is required"),
   contentHtml: z.string().nullable().optional(),
   category: z.string().trim().min(1).max(100),
-  image: z.string().trim().max(1000).nullable(),
-  gallery: z.array(z.string().trim().max(1000)).max(24).default([]),
+  image: z.string().trim().max(500).nullable(),
+};
+
+const gallerySchema = z.array(z.string().trim().max(500)).max(24);
+
+export const postInputSchema = z.object({
+  ...postFields,
+  gallery: gallerySchema.default([]),
 });
+
+export const postUpdateSchema = z
+  .object(postFields)
+  .partial()
+  .extend({ gallery: gallerySchema.optional() });
 
 export const teacherSchema = z.object({
   id: z.string(),
@@ -111,6 +116,8 @@ export const teacherInputSchema = z.object({
   published: z.boolean(),
 });
 
+export const teacherUpdateSchema = teacherInputSchema.partial();
+
 export const documentSchema = z.object({
   id: z.string(),
   categoryId: z.string(),
@@ -120,8 +127,6 @@ export const documentSchema = z.object({
   protected: z.boolean(),
   sortOrder: z.number(),
 });
-
-export const documentsSchema = z.array(documentSchema);
 
 export const categorySchema = z.object({
   id: z.string(),
@@ -135,49 +140,24 @@ export const categoriesSchema = z.array(categorySchema);
 
 export const documentInputSchema = z.object({
   categoryId: z.string().min(1, "Category is required"),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(200),
   title: z.string().trim().min(1, "Title is required").max(300),
   file: z.string().trim().max(1000).nullable(),
   protected: z.boolean(),
   sortOrder: z.number().int().min(0),
 });
 
+export const documentUpdateSchema = documentInputSchema.partial();
+
 export const categoryInputSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(200),
   title: z.string().trim().min(1, "Title is required").max(300),
   sortOrder: z.number().int().min(0),
 });
 
-export const mediaSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  mime: z.string(),
-  size: z.number(),
-  url: z.string(),
-  createdAt: z.string(),
-});
-
 export const mediaListSchema = z.array(mediaSchema);
 
-export const ROLE_VALUES = [
-  "admin",
-  "editor",
-  "reviewer",
-  "author",
-  "inactive",
-] as const;
-
-export const roleSchema = z.enum(ROLE_VALUES);
+export const ROLE_VALUES = ROLES;
 export type Role = z.infer<typeof roleSchema>;
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -196,28 +176,6 @@ export const userSchema = z.object({
   permissions: z.array(z.string()),
   isSeededAdmin: z.boolean(),
   createdAt: z.string(),
-});
-
-export const permissionInfoSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  group: z.string(),
-});
-
-export const permissionCatalogSchema = z.object({
-  permissions: z.array(permissionInfoSchema),
-});
-
-export const myPermissionsSchema = z.object({
-  permissions: z.array(z.string()),
-});
-
-export const siteSettingsSchema = z.object({
-  students: z.string(),
-});
-
-export const siteSettingsInputSchema = z.object({
-  students: z.string().trim().min(1, "Student count is required").max(32),
 });
 
 export const usersSchema = z.array(userSchema);
@@ -245,10 +203,8 @@ export type TeacherInput = z.infer<typeof teacherInputSchema>;
 export type Document = z.infer<typeof documentSchema>;
 export type DocumentInput = z.infer<typeof documentInputSchema>;
 export type Category = z.infer<typeof categorySchema>;
-export type CategoryInput = z.infer<typeof categoryInputSchema>;
 export type AdminUser = z.infer<typeof userSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
-export type PermissionInfo = z.infer<typeof permissionInfoSchema>;
 export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type SiteSettingsInput = z.infer<typeof siteSettingsInputSchema>;
@@ -258,7 +214,13 @@ export type UpdateUserInput = {
   role?: Role;
   permissions?: string[];
 };
-export type LoginInput = z.infer<typeof loginSchema>;
+
+export const STATUS_LABEL: Record<Post["status"], string> = {
+  draft: "Piszkozat",
+  pending: "Jóváhagyásra vár",
+  revision: "Javításra visszaküldve",
+  published: "Publikált",
+};
 
 export const slugify = (value: string) =>
   value

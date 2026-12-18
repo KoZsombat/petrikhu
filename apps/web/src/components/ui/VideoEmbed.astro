@@ -11,6 +11,7 @@ interface Props {
 
 const { heading, url, title, caption } = Astro.props;
 const id = youtubeId(url);
+const isEnglish = Astro.url.pathname.startsWith("/en");
 ---
 
 <section data-component="video" class=" ">
@@ -21,7 +22,7 @@ const id = youtubeId(url);
         <div class="mx-auto aspect-video max-w-4xl overflow-hidden rounded-xl bg-petrikink">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}`}
-            title={title ?? "Videó"}
+            title={title ?? (isEnglish ? "Video" : "Videó")}
             loading="lazy"
             allowfullscreen
             class="size-full border-0"

@@ -9,11 +9,6 @@ export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
   integrations: [react()],
-  /**
-   * Content-Security-Policy with hashes for Astro's inlined scripts/styles. Stored post HTML is
-   * sanitised by the API on write; this is the second line of defence for the rendered article.
-   * YouTube is the only third-party frame; images may come from the API origin or the legacy site.
-   */
   security: {
     csp: {
       directives: [

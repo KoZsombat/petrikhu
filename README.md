@@ -1,258 +1,275 @@
-# Petrikhu
+# Petrikhu handbook for interns and maintainers
 
-Fullstack starter: a Bun/Hono API with better-auth, Drizzle and separately generated OpenAPI docs, an Astro SSR public site with SEO plumbing, and a React admin dashboard with granular permissions — all wired through Docker.
+Read this + [`AGENTS.md`](AGENTS.md). AGENTS owns rules/gates/routing; `docs/mistakes.md` replay
+proofs; `scripts/lint.ts` machine rules; `.agents/skills/*/SKILL.md` workflows. `todos.md` is a local
+gitignored issue ledger (not committed).
 
-## Stack
+## What this is
 
-| App                | Runtime / tooling                                                        | Purpose                                  |
-| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `apps/api`         | Bun, Hono, `@hono/zod-validator`, Drizzle ORM (Postgres), better-auth, `zod-to-openapi` | JSON API, auth, clean Zod routes + Swagger docs |
-| `apps/admin`       | React 19 + React Compiler, Vite, React Router, TypeScript, Zod           | Admin dashboard, better-auth client      |
-| `apps/web`         | Astro SSR (`@astrojs/node`), Tailwind v4, React renderer for icons       | Static content pages + DB-driven news/teachers/documents + sitemap/RSS/JSON-LD |
-| `db`               | Postgres 17                                                              | Persistence                              |
+Petrik Lajos technical school (Budapest) site: public site, admin, JSON API, Postgres 17. One
+Postgres + four local containers (`db`, `api`, `admin`, `web`); prod adds cloudflared `tunnel`. Only
+**posts, teachers, documents, post categories, media, site_settings** (public counters) come from DB;
+other public pages are static Astro; no page builder. Bun workspaces (`apps/*`, `packages/*`) +
+Turbo (`turbo.json`); apps never import apps; shared code in `packages/`; tests in `apps/*/tests` or
+`packages/*/tests`.
 
-Zod validates API input, request/response payloads and forms in the admin app, and API env vars in the backend. The public Astro app only reads data. Admin access is role-based: a role (`admin`, `editor`, `reviewer`, `author`, `inactive`) carries a default permission set, and each account can be extended with extra permissions, capped by what the acting user holds.
+| Workspace | Stack + purpose + what you change |
+| --- | --- |
+| `apps/web` | Astro 7 SSR + selective prerender, Tailwind v4. Public site: static content + DB news/teachers/documents; pages, components, layouts, styles |
+| `apps/admin` | React 19 + Compiler, Vite, Router, Tailwind v4, TipTap. Admin SPA: workflow, media, users, settings; pages/components, API client, i18n |
+| `apps/api` | Bun, Hono, Zod, Drizzle, better-auth, `zod-to-openapi`. API/auth/permissions/OpenAPI `/docs`; routes, middleware, lib, DB, seed |
+| `packages/contracts` | `@petrikhu/contracts`: canonical shared schemas, types, permissions/roles, responses, constants |
+| `packages/ui` | `@petrikhu/ui`: shared React primitives + `theme.css` tokens/fonts for admin TSX + Astro web |
+| `packages/tsconfig` | `@petrikhu/tsconfig`: `base.json`/`react.json` TS bases |
+| `packages/assets` | `@petrikhu/assets`: shared fonts, favicons, logos, teacher placeholder; syncs to app `public/` |
 
-News follows an approval workflow: an author drafts and submits a post, which locks it; a reviewer (or editor/admin)
-approves it — publishing — or returns it with a mandatory reason so the author can fix and resubmit. Every transition
-is written to `post_audit_log`, and workflow e-mail is sent when `RESEND_API_KEY` and `MAIL_FROM` are set.
+## First-time setup
 
-Only **posts**, **teachers**, **documents**, **post categories** and **media** bytes live in the database. Every other public page is
-static Astro content. See [`CREATE.md`](CREATE.md) for the styling rules and component catalog, and [`AGENT.md`](AGENT.md)
-for the architecture and working notes.
-
-## Layout
-
-```
-apps/
-  api/     Bun + Hono API
-    src/auth.ts            better-auth config (email/password)
-    src/db/                Drizzle schema, client, migration runner
-    src/routes/posts.ts    Plain Hono routes for posts
-    drizzle/               Generated SQL migrations (committed)
-  admin/   React dashboard (SPA)
-    src/lib/auth-client.ts better-auth React client
-    src/components/        auth card, protected layout
-    src/pages/             login, dashboard, posts, teachers, documents, users
-  web/     Astro public site
-    CREATE.md              page-building guide (styling rules + component catalog)
-    src/pages/             static content pages, hirek/, tanari-kar, kereses, en/
-    src/components/        layout, ui, home and teacher components
-    src/lib/               API client, i18n, menus, formatting
-docker-compose.yml
-```
-
-## Run with Docker
-
-```sh
-cp .env.example .env      # optional: set a real BETTER_AUTH_SECRET
-docker compose up --build
-```
-
-| Service | URL                    | Notes                                |
-| ------- | ---------------------- | ------------------------------------ |
-| Web     | http://localhost:3003  | Astro SSR; proxies `/api/*` to the API |
-| Admin   | http://localhost:3002  | Sign in with the seeded admin, manage content/users |
-| API     | http://localhost:3001  | `/health`, `/api/*`                  |
-| Swagger | http://localhost:3001/docs | UI for `/openapi.json`            |
-| Postgres| localhost:5432         | `app` / `app`, database `app`        |
-
-The API container runs the committed Drizzle migrations on startup. Content seeding is optional: if the seed
-snapshot is mounted/present, it imports posts, documents, teachers and legacy media; otherwise it logs that the
-content seed is missing and starts with an empty content database (the admin account is always created). Static
-pages are prerendered at build time; the home page, news, search and teachers pages render on the server against
-the API.
-
-## Deploy on Launchpad
-
-Production is a compose project in [Launchpad](https://github.com/KoZsombat/Launchpad): two hostnames
-(`DOMAIN` for the site, `admin.DOMAIN` for the dashboard), no published ports, and the two hostnames
-served either by the panel's Traefik or by the stack's own `tunnel` (cloudflared, token in
-`CLOUDFLARE_TUNNEL_TOKEN`). The stack is [`compose.prod.yaml`](compose.prod.yaml), values come from
-[`.env.prod.example`](.env.prod.example), and [`deploy.md`](deploy.md) walks through scanning,
-subdomains, variables, webhooks and verification.
-
-Both frontends proxy `/api/*` to the API container: the public site on its origin and the admin app
-on its own, so the admin session cookie is first-party; `api` and `db` stay unpublished.
-
-## Local development
+Bun 1.4+, Node 22+, Docker (local stack).
 
 ```sh
 bun install
-cp .env.example .env      # one shared env file for every app
-docker compose up -d db
-
+bun run setup        # .githooks + doctor
+cp .env.example .env # local config; NEVER commit .env or print values
+bun run compose up -d db
 bun run db:migrate
-bun run dev:api           # http://localhost:3001
-bun run dev:admin         # http://localhost:5173
-bun run dev:web           # http://localhost:4321
+bun run dev          # Turbo: API :3001, admin :5173, web :4321
 ```
 
-Or run every dev server at once:
+Full Docker dev stack: `bun run compose up --build -d` (profile `dev`): web `:3003`, admin `:3002`, API
+`:3001` (`/health`, `/docs`, `/openapi.json`). Dev: web `:4321`, admin `:5173`, API `:3001`. Sign in
+with `ADMIN_EMAIL`/`ADMIN_PASSWORD`; seeded admin has all permissions. Single servers: `dev:api`,
+`dev:admin`, `dev:web`. Hooks: pre-commit secret scan + lint + tests; pre-push verify; `setup` sets
+`core.hooksPath=.githooks`. No per-app env files.
 
-```sh
-bun run dev
-```
+## The commands you must know
 
-`bun run typecheck` typechecks all three apps. `bun run build` builds the admin and Astro bundles.
+Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 
-## Environment
+| Command | Does |
+| --- | --- |
+| `bun run setup` | Install hooks + doctor |
+| `bun run dev` | Turbo dev: api `:3001`, admin `:5173`, web `:4321` |
+| `dev:api` / `dev:admin` / `dev:web` | One app with root `.env` |
+| `bun run build` | Turbo app builds (sync shared assets first) |
+| `bun run typecheck` | Turbo typecheck (workspaces defining it) |
+| `bun run test` | Turbo tests (`bun test` per workspace) |
+| `bun run lint` | Turbo lint across 7 workspaces (`scripts/lint.ts`) |
+| `bun run verify` | All gates: lint + tests + secret-scan + typecheck + build + feature-map |
+| `bun run verify --docker` | Also validates dev + prod compose profiles (`compose.yaml`) with placeholder env |
+| `bun run doctor` | Read-only setup health checks |
+| `bun run secret-scan` | No tracked secrets/env files/keys/seed snapshots |
+| `bun run smoke` | Read-only GET checks (`WEB_URL` `:3003`, `API_URL` `:3001`, admin derived) |
+| `bun run check:features` | Feature map exists/marker/paths; stale warns (`STRICT=1` fails) |
+| `bun run db:generate` | After editing `apps/api/src/db/schema.ts`: writes migration |
+| `bun run db:migrate` / `bun run db:seed` | Apply migrations / seed (root `.env`) |
+| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.yaml --profile $APP_ENV ...` (`config`/`build`/`ps` too; `down -v` destroys local DB) |
+| `bun run ci` | Alias for `bun run verify` |
+| `bun run --cwd apps/api test` | Package script without Turbo (e.g. `packages/assets sync`) |
 
-There is exactly **one** env file: `.env` in the repository root (template: `.env.example`). Do not create per-app
-`.env` files. Docker Compose reads it automatically; the root `dev:*` scripts pass it to the API with
-`--env-file`, and the admin Vite / Astro configs set `envDir` to the repository root.
+Apps: `dev`/`build`/`preview`/`typecheck`/`test`/`lint` (API `start`/`db:*`; web `start`).
+`contracts`/`ui`/`assets`: `typecheck`/`test`/`lint` (`assets` `sync`); `tsconfig`: `test`/`lint`.
+`bun run verify --docker` must exit 0 before done (narrower gate only pure rename). Gates:
+`AGENTS.md`; proofs: `docs/mistakes.md`.
+
+## Environment variables
+
+One root `.env` (template `.env.example`) for dev and prod; set `APP_ENV=dev|prod` (default `dev`) to
+pick the `compose.yaml` profile. Root `dev:*` pass `--env-file=.env`; API `dev` reads `../../.env`;
+admin Vite/Astro use `envDir: "../../"`; no per-app env files.
 
 | Variable | Default | Used by |
-| --- | --- | --- |
+| --- | --- |
+| `APP_ENV` | `dev` | selects `compose.yaml` profile `dev|prod` via `bun run compose` (dev injects placeholders; prod requires real values) |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
-| `BETTER_AUTH_SECRET` | — (required, ≥ 32 chars) | API auth signing |
-| `BETTER_AUTH_URL` | `http://localhost:3001` | Public API origin (auth + admin links) |
+| `BETTER_AUTH_SECRET` | — (required, ≥32 chars) | API auth signing |
+| `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth |
 | `PORT` | `3001` | API |
-| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3002,http://localhost:3003` | API CORS + better-auth |
-| `ADMIN_EMAIL` | `admin@petrik.hu` | Seeded admin |
-| `ADMIN_PASSWORD` | `PetrikAdmin2026!` | Seeded admin first-boot password |
-| `ADMIN_RESET_PASSWORD` | `false` | Reset seeded admin password on boot |
-| `TRUST_PROXY` | `false` | Honour `cf-connecting-ip`/`x-forwarded-for` for rate limiting (set `true` only behind Traefik) |
-| `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | One-time legacy media seed |
-| `FILC_API_URL` | `https://filc.petrik.hu/api` | Chronos API used for the room counts in `/api/stats` |
-| `VITE_API_URL` | `http://localhost:3001` | Admin browser → API |
-| `VITE_WEB_URL` | `http://localhost:4321` | Admin links to the public site |
-| `API_INTERNAL_URL` | `http://localhost:3001` | Astro server-side API reads (Docker: `http://api:3001`) |
-| `PUBLIC_SITE_URL` | `http://localhost:4321` | Canonical/OG/sitemap origin, workflow e-mail links (Docker: `http://localhost:3003`) |
-| `RESEND_API_KEY` | — (optional) | Workflow e-mail delivery; without it mail is logged and skipped |
-| `MAIL_FROM` | — (optional) | Sender for workflow e-mail, e.g. `Petrik Hírkezelő <no-reply@petrik.hu>` |
+| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origins: CORS, mutations, better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site not trusted |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@petrik.hu` / dev password | seeded admin (prod refuses dev defaults) |
+| `ADMIN_RESET_PASSWORD` | `false` | reset seeded admin password next boot (once) |
+| `TRUST_PROXY` | `false` | trust `cf-connecting-ip`/`x-forwarded-for` for admin/auth rate limits (only behind overwriting proxy) |
+| `SEED_DIR` | `apps/api/seed` | optional legacy content seed folder |
+| `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | one-time legacy media/seed backfill |
+| `FILC_API_URL` | `https://filc.petrik.hu/api` | room counts in `/api/stats` |
+| `VITE_API_URL` | `http://localhost:3001` | admin browser → API base |
+| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + email links (Docker `:3003`) |
+| `API_INTERNAL_URL` | `http://localhost:3001` | Astro server API reads (Docker `http://api:3001`) |
+| `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (skipped when unset) |
+| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` profile (`tunnel` prod-only; no published host ports) |
 
-Docker Compose overrides the container-specific values (`DATABASE_URL`, `API_INTERNAL_URL`, public origins) with
-service hostnames. For production set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PUBLIC_SITE_URL` and the admin
-origins to real public URLs.
+Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP/CSRF, Limits/proxy).
 
-## API
+## If you want to change X, edit Y
 
+| Change | Edit |
+| --- | --- |
+| Public page/copy/menu/translation | `apps/web/src/pages` (EN `pages/en/`), `components/`, `lib/site.ts` (`MENUS`), `lib/i18n.ts` (`TRANSLATIONS`); `.agents/skills/create-petrikhu-web-page/SKILL.md` |
+| Admin UI/i18n/API client | `apps/admin/src/{pages,components,lib}`; shared UI `packages/ui` |
+| API route/auth/upload/workflow/OpenAPI | `apps/api/src/{routes,middleware,lib,validation,openapi}.ts`; mirror OpenAPI |
+| DB tables/migrations | `apps/api/src/db/schema.ts` → `bun run db:generate` → commit `apps/api/drizzle/` SQL+meta |
+| Shared Zod/permissions/responses | `packages/contracts/src/*.ts` (export `index.ts`); `packages/contracts/tests` |
+| Shared primitive/theme/TS/assets | `packages/ui/src/{components,theme.css}`; `packages/tsconfig/*.json`; `packages/assets/public/` → `bun run --cwd packages/assets sync` |
+| Tests/docs/commands/CI | `apps/<app>/tests/` or `packages/<pkg>/tests/`; `docs/feature-map.md`, local gitignored `todos.md`, `docs/mistakes.md`, skills; `package.json`, `turbo.json`, `scripts/`, `.github/workflows/ci.yml`, `AGENTS.md`, `compose.yaml`, `apps/*/Dockerfile` |
+
+## Shared packages workflow
+
+- **Contracts:** edit `packages/contracts/src/*.ts`, export `index.ts`; API imports `@petrikhu/contracts`;
+  admin re-exports via `apps/admin/src/lib/schemas.ts` (migrate mirrors, no duplicates); mirror
+  `apps/api/src/openapi.ts`; update `packages/contracts/tests` + callers/tests; update schemas stay
+  explicit-optional (no `.default()`/`.partial()`).
+- **UI:** primitives (`Badge`, `Button`, `Dialog`, `Field`, `FormError`, `Input`, `PageHeader`, `Panel`,
+  `Select`, `Textarea`) + `cn` in `packages/ui/src`; admin + Astro import `@petrikhu/ui`. Tokens/
+  `@font-face` in `packages/ui/src/theme.css` imported by admin `styles.css` + web
+  `styles/{theme,globals}.css` (`@source` `packages/ui/src`); no app duplicates; `packages/ui/tests`.
+- **Assets:** shared fonts/favicons/logos/placeholder only `packages/assets/public`; app `dev`/`build`
+  (or `bun run --cwd packages/assets sync`) copies to `apps/admin/public` + `apps/web/public`.
+  Generated copies gitignored — never edit/commit; web-only hero/partners/legacy `media/` stay
+  `apps/web/public`.
+- **Config:** extend `base.json`/`react.json`; app-only options stay app. Web pins TS 6 (`astro check`
+  rejects TS 7); others TS 7.
+
+## Common tasks, step by step
+
+1. **Static page text/links/images:** `apps/web/src/pages/<slug>.astro` (EN `pages/en/`); keep
+   `prerender = true`, no `src/lib/api`; `.agents/skills/create-petrikhu-web-page/SKILL.md`
+   components/tokens; `bun run verify` + desktop/390 px. Menu `site.ts`; pairs `TRANSLATIONS`
+   (`i18n.ts`).
+2. **New/existing public page:** `create-petrikhu-web-page`; `pages/<slug>.astro`, `MENUS` if
+   navigable, EN copy + `TRANSLATIONS`; verify + browser.
+3. **News post:** admin `:3002` **Hírek**, never DB; workflow/audit/`published` per AGENTS Workflow;
+   uploads 25 MB, admin nginx 26 MB multipart.
+4. **Teachers/documents/media/categories:** admin **Tanárok**, **Dokumentumok**, **Hírek → + Új
+   kategória**, media picker; AGENTS Uploads.
+5. **API endpoint:** `edit-petrikhu-api`: schema `packages/contracts/src/*Types.ts` → handler → AGENTS server
+   rules → mirror `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import). Run
+   `bun run --cwd apps/api typecheck && bun run verify`; curl/admin UI; pure-helper tests
+   (`apps/api/tests/` or `packages/contracts/tests/`). Keep Origin/JSON; add `ADMIN_ORIGIN` to env
+   examples/compose for new origin vars.
+6. **DB schema:** edit `apps/api/src/db/schema.ts`, `bun run db:generate`, commit SQL+meta in
+   `apps/api/drizzle/`; container migrates on boot; never edit old migrations; AGENTS Seed.
+7. **Env var:** `apps/api/src/env.ts`, `.env.example`, `compose.yaml`, env table; AGENTS Auth/deploy.
+8. **Roles/permissions:** `packages/contracts/src/permissions.ts` (catalog + defaults); keys stable
+   (add, never reuse); AGENTS Users; update `packages/contracts/tests/permissions.test.ts`,
+   `apps/api/tests/permissions.test.ts`, admin mirror, AGENTS if rules change.
+9. **Shared primitive/token/asset:** `packages/ui` / `packages/assets`; admin + web consume canonical
+   package; package tests.
+10. **Deploy:** `check-petrikhu-pre-prod` (`verify --docker`, smoke, browser); set `APP_ENV=prod` in
+    `.env` and `bun run compose up -d --build` (Launchpad webhook push); invariants AGENTS Auth/deploy.
+11. **Failed check:** first failing line, fix root cause, rerun same command; never delete/skip
+    test/rule; wrong rule → change rule + docs same diff; doctor `git hooks` fails → `bun run setup`.
+
+## Add-a-feature checklist
+
+- [ ] Read AGENTS + matching skill; name workspace, files, callers, tests.
+- [ ] Shared shape/permission change → `packages/contracts` first + tests.
+- [ ] Code in owning app/package; no app→app imports; shared code in `packages/`.
+- [ ] Reuse shared primitives/tokens/assets; no duplicate schema/component/style/copy; no comments.
+- [ ] Test failing without fix in workspace `tests/`; every code change needs tests + lint + typecheck.
+- [ ] Scoped `bun run --cwd <workspace> lint`/`test`/`typecheck`, then `bun run lint` +
+      `bun run verify --docker`; update docs/feature-map/todos; report exits/unverified.
+
+## Using an AI agent (copy this prompt)
+
+```text
+Read AGENTS.md, then the matching skill under .agents/skills/. Read files you change and callers.
+Edit only task files; respect workspace boundaries (no app-to-app imports; shared contracts in
+packages/contracts, shared UI/tokens in packages/ui, shared assets only packages/assets then sync);
+no code comments. Do not read .env values, add dependencies or commit unless asked. Make
+smallest complete change; add/update unit test in apps/*/tests or packages/*/tests if logic changes;
+update docs/feature-map.md for user-facing changes. Run workspace lint + test + typecheck and
+`bun run verify --docker`; report exact commands, exit codes and anything not verified. Stop and ask
+before auth, permissions, migrations, data deletion, compose/env topology or deleting tests.
 ```
-GET    /api/posts              published posts (public; ?limit&offset&category&q)
-GET    /api/posts/:slug       one published post (public)
-GET    /api/teachers           published teaching staff (public)
-GET    /api/documents          document library (public)
-GET    /api/post-categories    news categories (public; used by the admin select)
-GET    /api/stats              public counters: teacher count, student text, filc classroom/lab counts
-GET|PUT /api/admin/settings    editable site settings                  settings.manage
-GET    /api/admin/posts        posts (?status); authors see only their own   posts.view
-GET    /api/admin/posts/:id    full post + author + review history            posts.view
-POST   /api/admin/posts        create draft (owner = caller)                  posts.create
-PUT    /api/admin/posts/:id   own draft/revision, or pending (reviewer)       posts.update / posts.review
-DELETE /api/admin/posts/:id   own draft/revision; published needs publish     posts.delete / posts.publish
-POST   /api/admin/posts/:id/submit  draft|revision -> pending, locks the post posts.submit
-POST   /api/admin/posts/:id/review  approve -> published (publish), reject -> revision (note required)  posts.review
-GET|POST|PUT|DELETE /api/admin/teachers[/:id]                teachers.view / teachers.manage
-GET|POST|PUT|DELETE /api/admin/documents[/:id]               documents.view / documents.manage
-GET|POST|PUT|DELETE /api/admin/document-categories[/:id]     documents.view / documents.manage
-GET|POST|PUT|DELETE /api/admin/users[/:id]                   users.view / users.manage
-GET    /api/me/permissions                                    effective permissions (session)
-GET    /api/admin/permissions                                 permission catalog       users.view
-POST|PUT|DELETE /api/admin/post-categories[/:id]            posts.update
-GET|POST /api/admin/media, DELETE /api/admin/media/:id     media.view/upload/delete (list is paged + ?q=)
-GET    /api/media/:id                                       public image/document bytes
-GET    /sitemap.xml                                         static pages + every published post
-GET    /rss.xml                                             latest 50 posts
-GET    /robots.txt                                          sitemap discovery + noindex paths
-GET|POST /api/auth/*           better-auth handlers (sign-up/in/out, session)
-GET    /openapi.json           generated OpenAPI 3.1 document
-GET    /docs                   Swagger UI
-GET    /health                 liveness
-```
 
-Protected routes call `auth.api.getSession()` against the request cookies and return `401` without a valid session,
-then check the required permission and return `403` when it is missing.
-The API also applies secure headers (helmet-equivalent CSP/HSTS/etc.), per-IP rate limiting
-(300 req/min general, 30 req/min on `/api/auth/*`) and CORS for the admin and public origins. Rate-limit headers are
-exposed to browsers. Request bodies and list queries are validated with Zod before the handler runs.
+Human: exact paths + acceptance criteria; never paste secrets; make the agent drive the real app
+(`verify-petrikhu-live-stack`) for UI/API claims; review the diff, not the summary.
 
-OpenAPI is generated **separately** in `apps/api/src/openapi.ts`: routes stay plain Hono handlers, while the registry
-declares paths and reuses the same `src/types/*Types.ts` Zod schemas. Swagger UI is served at `/docs`, backed by
-`/openapi.json`.
+## Glossary for newcomers
 
-## Database changes
+| Term | Meaning |
+| --- | --- |
+| Workspace/app | Folder in root workspaces (`apps/*`, `packages/*`); apps deploy and never import each other |
+| Contract | Shared Zod schema/type/permission/response in `@petrikhu/contracts` |
+| Primitive/token | Shared React component in `@petrikhu/ui` / colour/font variable in `theme.css` |
+| Turbo/asset sync | `dev`/`build`/`typecheck`/`test`/`lint` across workspaces; copying `packages/assets/public` to app `public/` |
+| Migration/seed | SQL+meta in `apps/api/drizzle/` from `schema.ts`; seed tracks admin/content via `content_seed_state` |
+| Compose/better-auth | `compose.yaml` profiles `dev|prod` selected by `APP_ENV` via `bun run compose`; cookie auth with `Origin`+JSON checks |
+| Role/workflow | `admin|editor|reviewer|author|inactive` + keys in `packages/contracts`; news `draft→pending→published`, reject→`revision` |
+| `/api` proxy/media | Frontends proxy `/api/*`; media URLs root-relative `/api/media/{id}` |
+| Doctor/smoke/feature map | Read-only setup check / GET stack check / `docs/feature-map.md` + `synced-at` stale marker |
+| Gates/hooks | Repo checks + git hooks enforcing them |
 
-Edit `apps/api/src/db/schema.ts`, then:
+## Must never happen
 
-```sh
-bun run db:generate    # writes apps/api/drizzle/*.sql
-bun run db:migrate     # applies against DATABASE_URL
-```
+- Commit `.env`, `apps/api/seed/` or `petrik-seed.tgz`; paste env values in prompts/issues/logs;
+  `bun run compose down -v` on a cared-about DB; hand-edit committed migrations; force-push shared
+  branches.
+- Import one app from another (or apps from packages); duplicate shared schemas/primitives/tokens/
+  styles/assets; edit generated `apps/*/public` copies; add a second styling system/page builder.
+- Break AGENTS Hard rules: unsanitised `contentHtml`/DB HTML, trusted declared MIME, UI-only auth,
+  skipped permission/ownership/workflow, over-permission grants, self role/permission edits,
+  published `api`/`db`, skipped origin/JSON checks, `TRUST_PROXY` without proxy, dev secrets in prod,
+  prod env without compose/`env.ts`/docs, raw colours/new fonts outside `packages/ui/src/theme.css`, `rounded-lg`
+  cards, `py-*` sections, public sign-up.
+- Add deps without asking; weaken lint/tests/secret scan/hooks; add comments instead of
+  names/types/tests/docs; add `TODO`/`FIXME`/`HACK`/`any`; delete AGENTS rules without a gate; leave
+  stale docs; ship with `bun run verify` failing.
 
-The Docker API image ships the generated migrations and applies them on boot.
+## Definition of done
 
-better-auth tables (`user`, `session`, `account`, `verification`) live in `apps/api/src/db/auth-schema.ts`, matching better-auth 1.7's default Drizzle schema.
+- [ ] Change matches request, no extra scope.
+- [ ] Stays in owning workspace/package; shared contracts/UI/tokens/assets edited canonically; no
+      app→app imports, duplicates or generated copies.
+- [ ] `bun run verify --docker` exits 0 after last edit (or failing step reported).
+- [ ] Every code change has tests + lint + typecheck; changed pure logic test fails if broken.
+- [ ] User-facing flow driven per `verify-petrikhu-live-stack`/browser; API/SEO via `bun run smoke`/curl.
+- [ ] AGENTS + README/skills if rules changed, feature-map, local gitignored todos match change.
+- [ ] No `.env*`, secrets, seed snapshots, generated asset copies or build output in diff.
 
-The legacy content snapshot is **not tracked in git** (`apps/api/seed/` is ignored). Place
-`posts.json`, `documents.json` and `teachers.json` there, or point `SEED_DIR` at a directory containing them. The
-snapshot is the previous site: **584 posts** (WordPress HTML sanitized into `contentHtml`), **30 documents** in 11
-categories, **88 teachers** and the **25 post categories** found in the old posts. `bun run db:seed` (also run by
-the API container) fills empty tables only, so existing edits are never overwritten. If the files are absent, the
-seed step skips content and only ensures the admin account exists.
+## Compose, deploy and troubleshooting
 
-When present, the seed also reads the old `/tanari-kar/` page to copy each teacher portrait (88 matched by name),
-then imports every legacy `/wp-content/uploads/...` referenced by posts, documents and teachers into the `media`
-table (deterministic `legacy-<sha1>` ids, served from `/api/media/{id}`) and rewrites those references in place. It
-is idempotent, so later boots reuse the stored bytes. Six references that 404 on the old site are skipped and keep
-their original URLs.
+- `compose.yaml` has profiles `dev` (`db`, `api`, `admin`, `web`; published localhost ports 5432/3001/
+  3002/3003) and `prod` (`db-prod`, `api-prod`, `admin-prod`, `web-prod`, `tunnel` with internal
+  aliases; no published host ports; `tunnel` only in prod). `bun run compose up|down|logs` reads
+  `APP_ENV` (default `dev`; dev injects placeholder env, prod requires real values).
+- Deployment is a Launchpad compose project: hostnames `petrik.zsombor.dev` (web + `/api` proxy; tunnel
+  target `http://web:4321`) and `petrik-admin.zsombor.dev` (admin + `/api` proxy; tunnel target
+  `http://admin:80`), via panel Traefik + Cloudflare tunnel or stack `tunnel` (never both); admin
+  behind Cloudflare Access. Prod requires real https `SITE_ORIGIN`/`ADMIN_ORIGIN`, URL-safe
+  `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
+  `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
+  copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI
+  mirrors verify + dev/prod profile config + dev image build; `verify --docker` checks both profiles.
+- Troubleshooting: `502` site -> `web` listens `4321`, health `/`; no news -> `API_INTERNAL_URL=
+  http://api:3001` + `api` health; `/api` 500 -> entry `node server.mjs` (not `dist/server/entry.mjs`);
+  admin invalid origin/403 -> `ADMIN_ORIGIN` exact scheme+host (no slash) + request `Origin` allowed
+  (public origin rejected for admin writes); JSON 415 -> `Content-Type: application/json`; admin 401
+  -> `ADMIN_ORIGIN` + `VITE_API_URL` + nginx `/api/` proxy; API exits -> dev `BETTER_AUTH_SECRET`/
+  `ADMIN_PASSWORD` still defaults; 429 -> `TRUST_PROXY=true` behind proxy overwriting client IP;
+  tunnel `failed to authenticate` -> rotate `CLOUDFLARE_TUNNEL_TOKEN`; missing `${VAR:?}` -> fill env;
+  web exit 132 -> CPU lacks AVX2; root `overrides` pins `@astrojs/compiler-binding` 0.5.2 (drop once
+  upstream fixes); missing `@petrikhu/*` -> root build context copies `apps/` + `packages/`; shared
+  assets missing -> sync from `packages/assets/public`.
 
-## Auth notes
+## Skills (`.agents/skills/<name>/SKILL.md`)
 
-- `apps/admin` is the only app that authenticates. The public Astro site only reads published posts, teachers and documents.
-- Public registration is disabled (`POST /api/auth/sign-up/email` returns `403`). Accounts are created by an admin in
-  **Felhasználók**.
-- The seeded admin (`ADMIN_EMAIL`) is created on the first boot with `ADMIN_PASSWORD`, implicitly has every
-  permission and cannot be deleted. Set `ADMIN_RESET_PASSWORD=true` for one boot to reset its password.
-- Accounts have a **role** (`admin`, `editor`, `reviewer`, `author`, `inactive`) with a default permission set,
-  which the create dialog extends with extra permissions (the dashboard permission is part of every role except
-  `inactive`). Permissions are named capabilities (`posts.update`, `documents.manage`, `users.permissions`, …); the
-  catalog is returned by `GET /api/admin/permissions`, effective permissions by `GET /api/me/permissions`. The role
-  is shown and changed inline in **Felhasználók**.
-- A non-admin cannot grant a permission it does not hold, cannot change its own role or permissions, and cannot edit
-  the seeded admin. Without `posts.publish`, review approval is rejected as well.
-- Anyone holding `users.permissions` can extend an account's permission set from the shield icon in **Felhasználók**,
-  up to the permissions the acting user holds. Changes take effect on the next request; the admin navigation and
-  action buttons are filtered by the same set.
-- New posts are created as **drafts**. Authors submit them for review; reviewers/admins approve (publish) or send them
-  back with a note. The **Áttekintés** page lists every pending post with approve/reject actions.
-- Images and documents are stored in the `media` table (served from `/api/media/{id}`). Both the cover/gallery image
-  picker and the document picker upload/select from the same library; the public site shows the old-site portrait
-  or the school placeholder when a teacher has no photo.
-- The admin UI automatically follows the browser language (HU/EN switch in the header).
-- better-auth's default rate limiter is active. Repeated failed sign-ins return `429` with "Too many requests".
-- The admin app calls `/api/*` on its own origin (nginx proxies to `api:3001`), so better-auth's session cookie is first-party. Local dev calls the API on `localhost:3001` directly; the two ports are same-site, so cookies still work.
-- Better Auth sets `cookiePrefix: "petrik"` (`__Secure-petrik.session_token`). Other apps on `*.zsombor.dev` use better-auth's default cookie name, and those cookies would otherwise be sent to the admin host and read first.
+| Skill | What it does |
+| --- | --- |
+| `create-petrikhu-web-page` | Create/change Astro pages + components, shared UI, routes/SEO/a11y |
+| `edit-petrikhu-api` | Change/review Hono API routes, schemas, permissions, uploads, OpenAPI |
+| `edit-petrikhu-admin` | Change/review React admin pages/components/forms/i18n/API client |
+| `edit-petrikhu-shared-packages` | Safely change contracts/ui/tsconfig/assets packages + sync |
+| `edit-petrikhu-database-seed` | Drizzle schema/migrations/seed/content_seed_state/backfill |
+| `add-petrikhu-tests-lint-gates` | Add tests, lint rules/hooks/CI/verify/doctor/Turbo gates |
+| `review-petrikhu-changes` | Review changes across trust boundaries, workflow, frontend contracts |
+| `check-petrikhu-pre-prod` | Pre-deploy gates: verify/--docker, smoke, browser |
+| `verify-petrikhu-live-stack` | Launch, doctor and drive live stack with evidence |
+| `audit-petrikhu-security` | Read-only trust-boundary security audit |
+| `audit-petrikhu-a11y-seo` | Accessibility + SEO audit for Astro web + React admin |
+| `simplify-petrikhu-code` | Ponytail smallest safe reduction with measured proof |
 
-## SEO
+## Where to look next
 
-The Astro layout emits a canonical URL, hu/en `hreflang` alternates (with `x-default`), robots directives, Open Graph
-and Twitter cards, article timestamps, RSS discovery and schema.org JSON-LD (`WebSite`, `HighSchool`,
-`NewsArticle`, `BreadcrumbList`). `/sitemap.xml` is generated on the server so new posts appear without a rebuild;
-`/robots.txt` points at it and excludes `/kereses`; `/rss.xml` exposes the latest 50 posts. Set `PUBLIC_SITE_URL` to
-the real public origin in production so canonicals, Open Graph images and feed links are absolute.
-
-## CI
-
-`.github/workflows/ci.yml` runs on every push and pull request: Bun install (`--frozen-lockfile`),
-`bun run typecheck`, `bun run build`, then `docker compose config` and `docker compose build`. The same verification is available locally
-with `bun run ci`. `.gitignore` excludes dependencies, build output, environment files and local tooling.
-
-## Admin features
-
-- Post form: reusable **templates** (general news, open day, competition, job, menu, in memoriam, project,
-  Erasmus+), cover image and a TipTap toolbar that inserts images, **galleries** (multi-select, max 24 per block)
-  and tables with a rows × columns selector. Existing WordPress `<figure>` galleries were converted to the same
-  gallery block on seed/boot (43 posts). Editing fetches the full post from `/api/admin/posts/:id`, so legacy
-  content is not lost.
-- About page uses richer blocks: icon metric cards, a sticky history rail with scroll-reveal entries, an awards
-  showcase and a further-reading card.
-- Teacher page uses the `NEW PETRIK SITE` person-card design, enlarged: 3 columns on desktop, 80 px round photo or
-  initials, stronger card border/shadow on a darker cream band for contrast.
-- Media library is paged (60 at a time) with server-side name search (`?q=`) and a **Továbbiak betöltése** button;
-  this prevents the admin from requesting thousands of seeded images at once.
-- Category: the post form uses a select populated from `/api/post-categories` with a **+ Új kategória** dialog;
-  it is no longer a free-text input.
-- Document form: upload or select a PDF/Office/TXT/CSV/ZIP from the media library (max 25 MB), same dialog pattern as
-  images.
-- Accounts: permission checkboxes only — no role selector, no role column. The seeded admin is implicit full access.
+`AGENTS.md` · `docs/feature-map.md` · local gitignored `todos.md` · `docs/mistakes.md` ·
+`.agents/skills/<name>/SKILL.md` (full list above).

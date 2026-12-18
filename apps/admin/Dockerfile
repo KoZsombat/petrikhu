@@ -2,13 +2,10 @@ FROM oven/bun:1.4 AS build
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY apps/api/package.json apps/api/package.json
-COPY apps/admin/package.json apps/admin/package.json
-COPY apps/web/package.json apps/web/package.json
+COPY apps ./apps
+COPY packages ./packages
 
 RUN bun install --frozen-lockfile
-
-COPY apps/admin ./apps/admin
 
 WORKDIR /app/apps/admin
 ARG VITE_API_URL=http://localhost:3001

@@ -1,32 +1,35 @@
 import { Check, Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
-import { Dialog } from "../components/Dialog";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  FormError,
+  Input,
+  PageHeader,
+  Panel,
+} from "@petrikhu/ui";
+import { useFieldErrors } from "../components/auth-ui";
 import { ImageField } from "../components/ImageField";
-import { createTeacher, deleteTeacher, listTeachers, updateTeacher } from "../lib/api";
+import {
+  createTeacher,
+  deleteTeacher,
+  errorMessage,
+  listTeachers,
+  updateTeacher,
+} from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import { teacherInputSchema, type Teacher, type TeacherInput } from "../lib/schemas";
 import {
   actions,
-  badge,
-  badgeLive,
-  buttonPrimary,
   checkbox,
   code,
   empty,
-  eyebrow,
-  field,
-  fieldError,
   form,
-  formError,
   formRow,
-  iconButton,
-  iconButtonDanger,
-  input,
   page,
-  pageTitle,
-  panel,
   panelTitle,
   table,
   tableWrap,
@@ -44,8 +47,6 @@ const emptyDraft: TeacherInput = {
   published: true,
 };
 
-type FieldErrors = Record<string, string | undefined>;
-
 export function TeachersPage() {
   const permissions = usePermissions();
   const canManage = permissions.has("teachers.manage");
@@ -55,7 +56,7 @@ export function TeachersPage() {
   const [draft, setDraft] = useState<TeacherInput>(emptyDraft);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { errors: fieldErrors, apply, clear } = useFieldErrors();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -64,7 +65,8 @@ export function TeachersPage() {
       setError(null);
       setTeachers(await listTeachers());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setTeachers((current) => current ?? []);
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -76,18 +78,18 @@ export function TeachersPage() {
     setFormOpen(false);
     setDraft(emptyDraft);
     setEditingId(null);
-    setFieldErrors({});
+    clear();
     setSubmitError(null);
   };
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
-    setFieldErrors({});
+    clear();
 
     const parsed = teacherInputSchema.safeParse(draft);
     if (!parsed.success) {
-      setFieldErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      apply(parsed.error);
       return;
     }
 
@@ -98,7 +100,7 @@ export function TeachersPage() {
       close();
       await refresh();
     } catch (cause) {
-      setSubmitError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setSubmitError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSaving(false);
     }
@@ -115,7 +117,7 @@ export function TeachersPage() {
       sortOrder: teacher.sortOrder,
       published: teacher.published,
     });
-    setFieldErrors({});
+    clear();
     setSubmitError(null);
     setFormOpen(true);
   };
@@ -125,7 +127,7 @@ export function TeachersPage() {
       await updateTeacher(teacher.id, { published: !teacher.published });
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -135,30 +137,27 @@ export function TeachersPage() {
       await deleteTeacher(teacher.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Intézmény</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Tanárok</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            {teachers ? `${teachers.length} tanár` : "Betöltés…"}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Intézmény"
+        title="Tanárok"
+        subtitle={teachers ? `${teachers.length} tanár` : "Betöltés…"}
+      >
         {canManage ? (
-          <button className={buttonPrimary} type="button" onClick={() => { setDraft(emptyDraft); setEditingId(null); setFormOpen(true); }}>
+          <Button variant="primary" type="button" onClick={() => { setDraft(emptyDraft); setEditingId(null); setFormOpen(true); }}>
             <Plus className="size-4" aria-hidden /> Új tanár
-          </button>
+          </Button>
         ) : null}
-      </header>
+      </PageHeader>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      <FormError>{error}</FormError>
 
-      <section className={panel}>
+      <Panel>
         <h2 className={panelTitle}>Tanári kar</h2>
         {teachers === null ? (
           <p className={empty}><Loader2 className="mx-auto mb-1 size-4 animate-spin" /> Betöltés…</p>
@@ -197,23 +196,23 @@ export function TeachersPage() {
                       <div className={code}>{teacher.room}</div>
                     </td>
                     <td className={td}>
-                      <span className={teacher.published ? badgeLive : badge}>
+                      <Badge variant={teacher.published ? "live" : "neutral"}>
                         {teacher.published ? "Publikált" : "Rejtett"}
-                      </span>
+                      </Badge>
                     </td>
                     <td className={td}>
                       <div className={actions}>
                         {canManage ? (
                           <>
-                            <button className={iconButton} type="button" title="Szerkesztés" onClick={() => startEdit(teacher)}>
+                            <Button variant="icon" type="button" title="Szerkesztés" onClick={() => startEdit(teacher)}>
                               <Pencil className="size-3.5" aria-hidden />
-                            </button>
-                            <button className={iconButton} type="button" title={teacher.published ? "Elrejtés" : "Publikálás"} onClick={() => void togglePublished(teacher)}>
+                            </Button>
+                            <Button variant="icon" type="button" title={teacher.published ? "Elrejtés" : "Publikálás"} onClick={() => void togglePublished(teacher)}>
                               {teacher.published ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
-                            </button>
-                            <button className={iconButtonDanger} type="button" title="Törlés" onClick={() => void remove(teacher)}>
+                            </Button>
+                            <Button variant="iconDanger" type="button" title="Törlés" onClick={() => void remove(teacher)}>
                               <Trash2 className="size-3.5" aria-hidden />
-                            </button>
+                            </Button>
                           </>
                         ) : null}
                       </div>
@@ -224,61 +223,58 @@ export function TeachersPage() {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
 
       <Dialog open={formOpen} title={editingId ? "Tanár szerkesztése" : "Új tanár"} onClose={close}>
         <form className={form} onSubmit={handleSubmit} noValidate>
-          {submitError ? <p className={formError}>{submitError}</p> : null}
+          <FormError>{submitError}</FormError>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Név</span>
-              <input className={input} value={draft.name} onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))} />
-              {fieldErrors.name ? <p className={fieldError}>{fieldErrors.name}</p> : null}
-            </label>
-            <label className={field}>
-              <span>Munkakör / tantárgy</span>
-              <input className={input} value={draft.role} onChange={(event) => setDraft((c) => ({ ...c, role: event.target.value }))} />
-            </label>
+            <Field label="Név" error={fieldErrors.name} errorId="teacher-name-error">
+              <Input
+                value={draft.name}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? "teacher-name-error" : undefined}
+                onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
+              />
+            </Field>
+            <Field label="Munkakör / tantárgy">
+              <Input value={draft.role} onChange={(event) => setDraft((c) => ({ ...c, role: event.target.value }))} />
+            </Field>
           </div>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>E-mail</span>
-              <input className={input} value={draft.email ?? ""} onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value || null }))} />
-            </label>
-            <label className={field}>
-              <span>Terem</span>
-              <input className={input} value={draft.room ?? ""} onChange={(event) => setDraft((c) => ({ ...c, room: event.target.value || null }))} />
-            </label>
+            <Field label="E-mail">
+              <Input value={draft.email ?? ""} onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value || null }))} />
+            </Field>
+            <Field label="Terem">
+              <Input value={draft.room ?? ""} onChange={(event) => setDraft((c) => ({ ...c, room: event.target.value || null }))} />
+            </Field>
           </div>
 
-          <div className={field}>
-            <span>Fotó</span>
+          <Field as="div" label="Fotó">
             <ImageField value={draft.photo} onChange={(photo) => setDraft((c) => ({ ...c, photo }))} />
-          </div>
+          </Field>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Sorrend</span>
-              <input
-                className={input}
+            <Field label="Sorrend">
+              <Input
                 type="number"
                 min={0}
                 value={draft.sortOrder}
                 onChange={(event) => setDraft((c) => ({ ...c, sortOrder: Number(event.target.value) || 0 }))}
               />
-            </label>
+            </Field>
             <label className={`${checkbox} self-end`}>
               <input type="checkbox" checked={draft.published} onChange={(event) => setDraft((c) => ({ ...c, published: event.target.checked }))} />
               Publikált
             </label>
           </div>
 
-          <button className={buttonPrimary} type="submit" disabled={saving}>
+          <Button variant="primary" type="submit" disabled={saving}>
             {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
             {editingId ? "Mentés" : "Tanár létrehozása"}
-          </button>
+          </Button>
         </form>
       </Dialog>
     </div>

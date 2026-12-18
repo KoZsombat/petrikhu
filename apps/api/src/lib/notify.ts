@@ -3,10 +3,6 @@ import { db } from "../db";
 import { user } from "../db/schema";
 import { env } from "../env";
 
-/**
- * Workflow e-mail. Delivery goes through Resend when `RESEND_API_KEY` and `MAIL_FROM` are set;
- * otherwise the message is logged and dropped, which is the documented dev behaviour.
- */
 const REVIEW_QUEUE_ROLES = ["reviewer", "editor"];
 
 type Mail = { to: string[]; subject: string; text: string };
@@ -41,8 +37,7 @@ async function sendMail({ to, subject, text }: Mail): Promise<void> {
   }
 }
 
-/** Deputy-director equivalent: every account that can act on the approval queue. */
-export async function reviewerEmails(): Promise<string[]> {
+async function reviewerEmails(): Promise<string[]> {
   const rows = await db
     .select({ email: user.email })
     .from(user)
@@ -58,8 +53,9 @@ export async function reviewerEmails(): Promise<string[]> {
   return admins.map((row) => row.email);
 }
 
-const publicPostUrl = (slug: string) =>
-  `${env.PUBLIC_SITE_URL.replace(/\/$/, "")}/hirek/${slug}`;
+const SITE_URL = env.PUBLIC_SITE_URL.replace(/\/$/, "");
+
+const publicPostUrl = (slug: string) => `${SITE_URL}/hirek/${slug}`;
 
 const trimmer = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
@@ -78,7 +74,7 @@ export async function notifySubmitted(input: {
       "",
       `Cím: ${input.title}`,
       `Beküldő: ${input.authorName}`,
-      `Hírkezelő: ${env.PUBLIC_SITE_URL.replace(/\/$/, "")}/admin/hirek`,
+      `Hírkezelő: ${SITE_URL}/admin/hirek`,
     ].join("\n"),
   });
 }

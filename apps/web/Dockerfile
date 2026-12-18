@@ -2,9 +2,8 @@ FROM oven/bun:1.4 AS deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY apps/api/package.json apps/api/package.json
-COPY apps/admin/package.json apps/admin/package.json
-COPY apps/web/package.json apps/web/package.json
+COPY apps ./apps
+COPY packages ./packages
 
 RUN bun install --frozen-lockfile
 
@@ -12,21 +11,18 @@ FROM oven/bun:1.4 AS build
 WORKDIR /app
 
 COPY --from=deps /app ./
-COPY apps/web ./apps/web
 
 WORKDIR /app/apps/web
 ARG PUBLIC_SITE_URL=http://localhost:3003
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
 RUN bun run build
 
-# Runtime dependencies only: the Astro server needs `astro`, the Node adapter and React.
 FROM oven/bun:1.4 AS prod-deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY apps/api/package.json apps/api/package.json
-COPY apps/admin/package.json apps/admin/package.json
-COPY apps/web/package.json apps/web/package.json
+COPY apps ./apps
+COPY packages ./packages
 
 RUN bun install --frozen-lockfile --production
 

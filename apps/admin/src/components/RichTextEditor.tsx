@@ -31,6 +31,7 @@ interface Props {
 const toolbarButton =
   "inline-flex size-8 items-center justify-center rounded-md border-0 bg-transparent text-soft transition-colors hover:bg-tint hover:text-accent-dark";
 const toolbarActive = "bg-tint text-accent-dark";
+const TABLE_SIZES = [2, 3, 4, 5, 6, 7, 8];
 
 export function RichTextEditor({ initialContent, onChange }: Props) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -65,6 +66,8 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
     return <div className="h-[240px] rounded-lg border border-line bg-surface" />;
   }
 
+  const chain = () => editor.chain().focus();
+
   const button = (label: string, icon: React.ReactNode, action: () => void, active = false) => (
     <button
       type="button"
@@ -80,16 +83,16 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-line-soft bg-cream p-1.5">
-        {button("Félkövér", <Bold className="size-4" />, () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"))}
-        {button("Dőlt", <Italic className="size-4" />, () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"))}
-        {button("Áthúzott", <Strikethrough className="size-4" />, () => editor.chain().focus().toggleStrike().run(), editor.isActive("strike"))}
+        {button("Félkövér", <Bold className="size-4" />, () => chain().toggleBold().run(), editor.isActive("bold"))}
+        {button("Dőlt", <Italic className="size-4" />, () => chain().toggleItalic().run(), editor.isActive("italic"))}
+        {button("Áthúzott", <Strikethrough className="size-4" />, () => chain().toggleStrike().run(), editor.isActive("strike"))}
         <span className="mx-1 my-0.5 w-px bg-line-soft" />
-        {button("Cím 2", <Heading2 className="size-4" />, () => editor.chain().focus().toggleHeading({ level: 2 }).run(), editor.isActive("heading", { level: 2 }))}
-        {button("Cím 3", <Heading3 className="size-4" />, () => editor.chain().focus().toggleHeading({ level: 3 }).run(), editor.isActive("heading", { level: 3 }))}
+        {button("Cím 2", <Heading2 className="size-4" />, () => chain().toggleHeading({ level: 2 }).run(), editor.isActive("heading", { level: 2 }))}
+        {button("Cím 3", <Heading3 className="size-4" />, () => chain().toggleHeading({ level: 3 }).run(), editor.isActive("heading", { level: 3 }))}
         <span className="mx-1 my-0.5 w-px bg-line-soft" />
-        {button("Felsorolás", <List className="size-4" />, () => editor.chain().focus().toggleBulletList().run(), editor.isActive("bulletList"))}
-        {button("Számozott lista", <ListOrdered className="size-4" />, () => editor.chain().focus().toggleOrderedList().run(), editor.isActive("orderedList"))}
-        {button("Idézet", <Quote className="size-4" />, () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"))}
+        {button("Felsorolás", <List className="size-4" />, () => chain().toggleBulletList().run(), editor.isActive("bulletList"))}
+        {button("Számozott lista", <ListOrdered className="size-4" />, () => chain().toggleOrderedList().run(), editor.isActive("orderedList"))}
+        {button("Idézet", <Quote className="size-4" />, () => chain().toggleBlockquote().run(), editor.isActive("blockquote"))}
         <span className="mx-1 my-0.5 w-px bg-line-soft" />
         {button(
           "Hivatkozás",
@@ -97,7 +100,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
           () => {
             const href = window.prompt("Hivatkozás URL-je", "https://");
             if (!href) return;
-            editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+            chain().extendMarkRange("link").setLink({ href }).run();
           },
           editor.isActive("link"),
         )}
@@ -112,7 +115,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
             value={tableRows}
             onChange={(event) => setTableRows(Number(event.target.value))}
           >
-            {[2, 3, 4, 5, 6, 7, 8].map((count) => (
+            {TABLE_SIZES.map((count) => (
               <option key={count} value={count}>{count}</option>
             ))}
           </select>
@@ -124,21 +127,21 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
             value={tableCols}
             onChange={(event) => setTableCols(Number(event.target.value))}
           >
-            {[2, 3, 4, 5, 6, 7, 8].map((count) => (
+            {TABLE_SIZES.map((count) => (
               <option key={count} value={count}>{count}</option>
             ))}
           </select>
           <button
             type="button"
             className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-accent-dark hover:bg-tint"
-            onClick={() => editor.chain().focus().insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true }).run()}
+            onClick={() => chain().insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true }).run()}
           >
             Beszúrás
           </button>
         </span>
         <span className="mx-1 my-0.5 w-px bg-line-soft" />
-        {button("Visszavonás", <Undo2 className="size-4" />, () => editor.chain().focus().undo().run())}
-        {button("Újra", <Redo2 className="size-4" />, () => editor.chain().focus().redo().run())}
+        {button("Visszavonás", <Undo2 className="size-4" />, () => chain().undo().run())}
+        {button("Újra", <Redo2 className="size-4" />, () => chain().redo().run())}
       </div>
 
       <div className="max-h-[55vh] min-h-[240px] overflow-y-auto px-4 py-3.5">
@@ -149,7 +152,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         title="Kép beszúrása a tartalomba"
-        onSelect={(url) => editor.chain().focus().setImage({ src: url }).run()}
+        onSelect={(url) => chain().setImage({ src: url }).run()}
       />
 
       <MediaPickerDialog
@@ -158,7 +161,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
         onClose={() => setGalleryOpen(false)}
         title="Galéria beszúrása"
         onSelectMany={(images) =>
-          editor.chain().focus().insertContent({ type: "gallery", attrs: { images } }).run()
+          chain().insertContent({ type: "gallery", attrs: { images } }).run()
         }
       />
     </div>

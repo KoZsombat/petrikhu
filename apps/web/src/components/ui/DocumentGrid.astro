@@ -1,5 +1,6 @@
 ---
 import { Download, FileText } from "lucide-react";
+import { Badge } from "@petrikhu/ui";
 import Container from "./Container.astro";
 import SectionHeading from "./SectionHeading.astro";
 
@@ -46,7 +47,7 @@ const fileType = (href: string) => {
                   {item.title}
                 </span>
                 <span class="mt-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">
-                  <span class="rounded-full border border-petrikline px-2 py-0.5">{fileType(item.href)}</span>
+                  <Badge variant="outline">{fileType(item.href)}</Badge>
                   {item.meta && item.meta !== fileType(item.href) && <span>{item.meta}</span>}
                 </span>
               </span>

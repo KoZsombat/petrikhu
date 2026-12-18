@@ -4,6 +4,7 @@ import { NavLink, Navigate, Outlet, useNavigate } from "react-router";
 import { authClient } from "../lib/auth-client";
 import { getMyPermissions } from "../lib/api";
 import { PermissionsContext } from "../lib/permissions";
+import { Button } from "@petrikhu/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const NAV = [
@@ -14,6 +15,14 @@ const NAV = [
   { to: "/settings", label: "Beállítások", permission: "settings.manage" },
   { to: "/users", label: "Felhasználók", permission: "users.view" },
 ];
+
+const Loading = ({ text }: { text: string }) => (
+  <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
+    <span className="flex items-center gap-2">
+      <Loader2 className="size-4 animate-spin" /> {text}
+    </span>
+  </div>
+);
 
 export function ProtectedLayout() {
   const { data: session, isPending, refetch } = authClient.useSession();
@@ -52,13 +61,7 @@ export function ProtectedLayout() {
   }, [session?.user.id]);
 
   if (isPending || !ready) {
-    return (
-      <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
-        <span className="flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" /> Munkamenet ellenőrzése…
-        </span>
-      </div>
-    );
+    return <Loading text="Munkamenet ellenőrzése…" />;
   }
 
   if (!session) {
@@ -66,13 +69,7 @@ export function ProtectedLayout() {
   }
 
   if (!permissions) {
-    return (
-      <div className="grid min-h-screen place-items-center text-[13.5px] text-soft">
-        <span className="flex items-center gap-2">
-          <Loader2 className="size-4 animate-spin" /> Jogosultságok betöltése…
-        </span>
-      </div>
-    );
+    return <Loading text="Jogosultságok betöltése…" />;
   }
 
   const links = NAV.filter((link) => permissions.has(link.permission));
@@ -80,6 +77,12 @@ export function ProtectedLayout() {
   return (
     <PermissionsContext.Provider value={permissions}>
       <div className="flex min-h-screen flex-col">
+        <a
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-ink focus:shadow"
+          href="#main"
+        >
+          Ugrás a tartalomra
+        </a>
         <header className="sticky top-0 z-50 border-b border-line bg-surface">
           <div className="mx-auto flex w-full max-w-[1240px] items-center gap-6 px-6 py-3">
             <a className="flex items-center gap-2.5" href="/">
@@ -92,8 +95,7 @@ export function ProtectedLayout() {
             <div className="ml-auto flex items-center gap-3">
               <LanguageSwitch />
               <span className="text-xs text-faint">{session.user.email}</span>
-              <button
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] font-semibold transition-colors hover:border-accent hover:bg-tint"
+              <Button
                 type="button"
                 onClick={async () => {
                   await authClient.signOut();
@@ -101,7 +103,7 @@ export function ProtectedLayout() {
                 }}
               >
                 <LogOut className="size-4" aria-hidden /> Kilépés
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -127,7 +129,11 @@ export function ProtectedLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-6 py-8 pb-16">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1240px] flex-1 px-6 py-8 pb-16 focus:outline-none"
+        >
           <Outlet />
         </main>
       </div>

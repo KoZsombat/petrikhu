@@ -1,9 +1,5 @@
 import { Node } from "@tiptap/core";
 
-/**
- * A block-level gallery node. Images are kept in `data-images` so the node can be parsed back
- * from the stored HTML; the rendered HTML is a plain grid of images that the public Prose styles.
- */
 export const Gallery = Node.create({
   name: "gallery",
   group: "block",

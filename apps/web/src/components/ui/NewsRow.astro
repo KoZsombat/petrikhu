@@ -1,14 +1,6 @@
 ---
+import type { NewsRowData } from "../../lib/news";
 import DateTag from "./DateTag.astro";
-
-export interface NewsRowData {
-  title: string;
-  excerpt?: string;
-  date: string;
-  category?: string;
-  image?: { src: string; alt: string };
-  href: string;
-}
 
 interface Props {
   row: NewsRowData;

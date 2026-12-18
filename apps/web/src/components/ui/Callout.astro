@@ -33,10 +33,7 @@ const { title, html, tone = "info" } = Astro.props;
           ]}
         >
           {title && <h2 class="mb-3 font-display text-xl font-bold">{title}</h2>}
-          <Prose
-            html={html}
-            class={tone === "accent" ? "[&_a]:text-petrikcard [&_*]:text-petrikcard" : ""}
-          />
+          <Prose html={html} class={tone === "accent" ? "petrik-callout-accent" : ""} />
         </div>
       </Container>
     </section>

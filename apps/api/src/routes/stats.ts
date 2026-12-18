@@ -3,10 +3,9 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { siteSettings, teachers } from "../db/schema";
 import { getFilcRoomCounts } from "../lib/filc";
-import { DEFAULT_STUDENT_COUNT } from "../types/settingsTypes";
+import { DEFAULT_STUDENT_COUNT } from "@petrikhu/contracts";
 
 export const registerStatsRoutes = (app: Hono) => {
-  /** Public counters for the homepage and the school profile pages. */
   app.get("/api/stats", async (c) => {
     const [teacherRow, studentsRow, rooms] = await Promise.all([
       db

@@ -7,10 +7,11 @@ import RichTextSection from "../components/ui/RichTextSection.astro";
 import VideoEmbed from "../components/ui/VideoEmbed.astro";
 
 export const prerender = true;
+const description = "Programozás, Hálózatok, Elektronika, 3D nyomtatás, Robotika és még sok-sok más.";
 ---
 
-<Layout locale="hu" title={"Informatika és távközlés"} description={"Programozás, Hálózatok, Elektronika, 3D nyomtatás, Robotika és még sok-sok más."} canonicalPath={"/informatika-agazat"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Informatika és távközlés"}]} title={"Informatika és távközlés"} intro={"Programozás, Hálózatok, Elektronika, 3D nyomtatás, Robotika és még sok-sok más."} />
+<Layout locale="hu" title={"Informatika és távközlés"} description={description} canonicalPath={"/informatika-agazat"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Informatika és távközlés"}]} title={"Informatika és távközlés"} intro={description} />
   <RichTextSection html={"<h2>Az informatikai technikus képzést neked ajánljuk, ha</h2>"} />
   <CardGrid variant={"text"} items={[{"title": "a 21. századi készségeid szeretnéd fejleszteni,"}, {"title": "meg szeretnéd szilárdítani a digitális írástudásodat,"}, {"title": "egy olyan képzést keresel, mely hidat épít a jövőbe és egy versenyképes szakmát ad a kezedbe,"}, {"title": "projektalapú oktatásban szeretnél részt venni nem csak tanórai keretek közt, hanem hazai és nemzetközi programokban is,"}, {"title": "izgalmas tematikus hetekben tennéd próbára a tudásod egyénileg és csapatban is,"}, {"title": "nyitott vagy a kihívásokra,"}, {"title": "olyan környezetben szeretnél tanulni, ahol a valós világot modellezzük le és a valós életből vett problémákat oldunk meg,"}, {"title": "szeretnél megtanulni rendszerszinten gondolkozni."}]} columns={3} />
   <RichTextSection html={"<p></p><p>A technikumban az érettségire felkészítő tárgyak mellett szakmai tárgyakat is tanultok. Ennek keretében a képzés első két évében az informatikai és távközlés ágazati alapoktatásban vesztek részt, aminek a végén ágazati alapvizsgát tesztek. A tizenegyedik évfolyamtól kezdődően a  Szoftverfejlesztő és -tesztelő illetve a Informatikai rendszer- és alkalmazás-üzemeltető technikus szakmai tárgyait tanuljátok. Megismerkedtek a programozás és hálózatok alapjaival, a nagyvállalatok hálózati eszközeivel, a szoftverteszteléssel, a mobil programozással és felhőszolgáltatások üzemeltetésével.</p><p>A technikus képzés során iskolákban két szakmairányt lehetséges választani.</p>"} />

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { auth } from "../auth";
 import { db } from "../db";
@@ -8,10 +9,7 @@ import {
   isRole,
   type Permission,
   type Role,
-} from "../permissions";
-
-export { ROLES, isRole } from "../permissions";
-export type { Role } from "../permissions";
+} from "@petrikhu/contracts";
 
 export const roleOf = (user: unknown): Role => {
   if (user && typeof user === "object" && "role" in user) {
@@ -21,7 +19,6 @@ export const roleOf = (user: unknown): Role => {
   return "inactive";
 };
 
-/** Role defaults plus every permission granted directly to the user. */
 export const permissionsForUser = async (
   userId: string,
   role: Role,
@@ -39,6 +36,41 @@ export const permissionsForUser = async (
   );
 };
 
+type SessionActor = {
+  userId: string;
+  name: string;
+  role: Role;
+  permissions: Set<Permission>;
+};
+
+const sessionActor = async (
+  headers: Headers,
+): Promise<SessionActor | null> => {
+  const session = await auth.api.getSession({ headers });
+  if (!session) return null;
+
+  const role = roleOf(session.user);
+  return {
+    userId: session.user.id,
+    name: session.user.name,
+    role,
+    permissions: await permissionsForUser(session.user.id, role),
+  };
+};
+
+export const actorFrom = (c: Context) => c.get("actor") as SessionActor;
+
+export const requireActor = createMiddleware(async (c, next) => {
+  const actor = await sessionActor(c.req.raw.headers);
+
+  if (!actor) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  c.set("actor", actor);
+  await next();
+});
+
 export const requireAuth = createMiddleware(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
@@ -49,29 +81,21 @@ export const requireAuth = createMiddleware(async (c, next) => {
   await next();
 });
 
-/**
- * Requires every listed permission. A user's effective permissions are their role defaults plus
- * any direct grants, so an admin can give an author a single extra capability without changing role.
- */
-export const requirePermission = (...required: Permission[]) =>
+export const requirePermission = (permission: Permission) =>
   createMiddleware(async (c, next) => {
-    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    const actor = await sessionActor(c.req.raw.headers);
 
-    if (!session) {
+    if (!actor) {
       return c.json({ error: "Unauthorized" }, 401);
     }
 
-    const permissions = await permissionsForUser(
-      session.user.id,
-      roleOf(session.user),
-    );
-
-    if (!required.every((permission) => permissions.has(permission))) {
+    if (!actor.permissions.has(permission)) {
       return c.json(
-        { error: `Forbidden: missing ${required.join(", ")}` },
+        { error: `Forbidden: missing ${permission}` },
         403,
       );
     }
 
+    c.set("actor", actor);
     await next();
   });

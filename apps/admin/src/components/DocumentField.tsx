@@ -1,6 +1,6 @@
 import { FileText, X } from "lucide-react";
 import { useState } from "react";
-import { button, iconButton } from "../lib/ui";
+import { Button } from "@petrikhu/ui";
 import { MediaPickerDialog } from "./MediaPickerDialog";
 
 interface Props {
@@ -27,18 +27,18 @@ export function DocumentField({ value, onChange }: Props) {
           <a className="min-w-0 flex-1 truncate text-[13px] font-medium underline underline-offset-2" href={value} target="_blank" rel="noreferrer">
             {fileName(value)}
           </a>
-          <button className={iconButton} type="button" title="Dokumentum eltávolítása" onClick={() => onChange(null)}>
+          <Button variant="icon" type="button" title="Dokumentum eltávolítása" onClick={() => onChange(null)}>
             <X className="size-3.5" aria-hidden />
-          </button>
+          </Button>
         </div>
       ) : (
         <p className="text-xs text-faint">Nincs kiválasztott dokumentum. Védett dokumentumhoz hagyd üresen.</p>
       )}
 
       <div>
-        <button className={button} type="button" onClick={() => setOpen(true)}>
+        <Button type="button" onClick={() => setOpen(true)}>
           <FileText className="size-4" aria-hidden /> {value ? "Dokumentum cseréje" : "Dokumentum kiválasztása"}
-        </button>
+        </Button>
       </div>
 
       <MediaPickerDialog

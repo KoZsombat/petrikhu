@@ -22,10 +22,8 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  /** Path for the canonical URL; defaults to the current route. */
   canonicalPath?: string;
   jsonLd?: JsonLdNode | JsonLdNode[];
-  /** Open Graph object type. News articles use `article`; everything else `website`. */
   ogType?: "website" | "article";
   image?: string | null;
   imageAlt?: string;
@@ -33,7 +31,6 @@ interface Props {
   modifiedTime?: string;
   section?: string;
   tags?: string[];
-  /** Localised counterpart paths, e.g. `{ en: "/en/about-us" }` on `/bemutatkozas`. */
   alternates?: Partial<Record<Locale, string>>;
   prevPath?: string;
   nextPath?: string;
@@ -156,12 +153,18 @@ const structuredData = {
     <script type="application/ld+json" set:html={jsonLd(structuredData)} />
   </head>
   <body class="bg-petrikcream text-petrikink">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-petrikink focus:px-4 focus:py-2 focus:font-body focus:text-sm focus:font-semibold focus:text-petrikcard"
+    >
+      {locale === "en" ? "Skip to content" : "Ugrás a tartalomra"}
+    </a>
     <div class="flex min-h-screen flex-col overflow-x-clip">
       <header class="sticky top-0 z-50">
         <UpperHeader locale={locale} />
         <SiteHeader locale={locale} />
       </header>
-      <main class="flex-1">
+      <main id="main" tabindex="-1" class="flex-1">
         <slot />
       </main>
       <SiteFooter locale={locale} />

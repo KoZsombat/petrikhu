@@ -1,16 +1,8 @@
-/**
- * Static site chrome: menus, the green top bar, social links, footer columns and the document library.
- * These are content of the site, not the database: only posts and teachers come from the API.
- */
 import type { Locale } from "./i18n";
 
 export type MenuLeaf = { label: string; href: string };
 export type MenuItem = MenuLeaf | { label: string; children: MenuLeaf[] };
 
-/**
- * Category targets that own a real route. A filter chip or menu entry uses the dedicated page,
- * not the `/hirek?kategoria=` query; the news page redirects legacy query URLs here.
- */
 export const CATEGORY_PAGES: Record<string, string> = {
   "Esti munkarend": "/esti-munkarend",
   "Ágazati alapvizsga": "/agazati-alapvizsga",
@@ -275,48 +267,27 @@ export const socialLinks = {
   instagram: "https://www.instagram.com/petrikinsta/",
 };
 
-export const footerColumns: { title: string; links: { key: string; href: string }[] }[] = [
-  {
-    title: "nav.education",
-    links: [
-      { key: "nav.eighthGraders", href: "/nyolcadikos" },
-      { key: "nav.publicEducation", href: "/kozoktatas" },
-      { key: "nav.vocational", href: "/technikusi-kepzesek" },
-      { key: "nav.evening", href: "/esti-munkarend" },
-      { key: "nav.communityService", href: "/kozossegi-szolgalat" },
-      { key: "nav.summerInternships", href: "/nyari-gyakorlatok" },
-    ],
-  },
-  {
-    title: "nav.exams",
-    links: [
-      { key: "nav.maturaExam", href: "/erettsegi-vizsga" },
-      { key: "nav.sectoralExam", href: "/agazati-alapvizsga" },
-      { key: "nav.additionalQualification", href: "/mellek-szakkepesites" },
-      { key: "nav.vocationalExam", href: "/szakmai-vizsga" },
-      { key: "nav.languageCert", href: "/languagecert-vizsgak" },
-    ],
-  },
-  {
-    title: "nav.other",
-    links: [
-      { key: "nav.jobs", href: "/allas" },
-      { key: "nav.meals", href: "/ebed" },
-      { key: "nav.health", href: "/egeszsegugy" },
-      { key: "nav.inMemoriam", href: "/in-memoriam" },
-      { key: "nav.dormitory", href: "/kollegiumi-lehetosegek" },
-      { key: "nav.ecoSchool", href: "/orokos-okoiskola" },
-      { key: "nav.projects", href: "/projekt" },
-      { key: "nav.competitions", href: "/versenyeredmeny" },
-    ],
-  },
-];
+const FOOTER_OVERRIDES: Record<Locale, Record<string, string>> = {
+  hu: { "/egeszsegugy": "Iskola-egészségügy" },
+  en: {},
+};
 
-/**
- * Automatic localization of a Hungarian path: when the target locale has a static translation (see
- * TRANSLATIONS) that page is used; otherwise the original path is kept (EN chrome links to HU content),
- * and the home page maps to the locale's home.
- */
+export function footerGroups(locale: Locale): { label: string; links: MenuLeaf[] }[] {
+  return MENUS[locale].slice(3, 6).flatMap((item) =>
+    "children" in item
+      ? [
+          {
+            label: item.label,
+            links: item.children.map((child) => ({
+              ...child,
+              label: FOOTER_OVERRIDES[locale][child.href] ?? child.label,
+            })),
+          },
+        ]
+      : [],
+  );
+}
+
 export function localizedHref(
   locale: Locale,
   href: string,
@@ -334,7 +305,6 @@ export function localizedHref(
   return query ? `${target}?${query}` : target;
 }
 
-/** The other language's version of the current page, or that language's home page. */
 export function counterpart(pathname: string, target: Locale, translations: { hu: string; en: string }[]): string {
   if (target === "en") {
     const pair = translations.find((entry) => pathname === `/${entry.hu}`);

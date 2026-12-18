@@ -1,15 +1,9 @@
 {
+  "extends": "@petrikhu/tsconfig/base.json",
   "compilerOptions": {
     "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "lib": ["ESNext"],
-    "types": ["bun"],
-    "strict": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "verbatimModuleSyntax": true,
-    "resolveJsonModule": true
+    "types": ["bun"]
   },
-  "include": ["src", "drizzle.config.ts"]
+  "include": ["src", "tests", "drizzle.config.ts"]
 }

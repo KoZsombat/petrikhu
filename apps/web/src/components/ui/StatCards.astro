@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Users,
 } from "lucide-react";
+import { Panel } from "@petrikhu/ui";
 import Container from "./Container.astro";
 import SectionHeading from "./SectionHeading.astro";
 
@@ -43,7 +44,7 @@ const { heading, eyebrow, items, class: className = "" } = Astro.props;
         items.map((item, index) => {
           const Icon = ICONS[item.icon ?? DEFAULTS[index % DEFAULTS.length]];
           return (
-            <div class="group relative overflow-hidden rounded-xl border border-petrikline bg-petrikcard p-6 transition-colors duration-200 hover:border-petrikaccent/45">
+            <Panel as="div" variant="card" className="group relative overflow-hidden p-6 transition-colors duration-200 hover:border-petrikaccent/45">
               <span class="flex size-10 items-center justify-center rounded-lg bg-petriktint text-petrikaccentdark">
                 <Icon className="size-5" aria-hidden />
               </span>
@@ -54,7 +55,7 @@ const { heading, eyebrow, items, class: className = "" } = Astro.props;
                 {item.label}
               </dt>
               {item.detail && <p class="mt-2 text-right text-[13px] leading-normal text-petriksoft">{item.detail}</p>}
-            </div>
+            </Panel>
           );
         })
       }

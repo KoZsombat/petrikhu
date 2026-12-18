@@ -24,12 +24,13 @@ interface Props {
   emptyLabel?: string;
 }
 
+const isEnglish = Astro.url.pathname.startsWith("/en");
 const {
   rows,
   filters,
   pagination,
-  filtersLabel = "Szűrők",
-  emptyLabel = "Nincs találat.",
+  filtersLabel = isEnglish ? "Filters" : "Szűrők",
+  emptyLabel = isEnglish ? "No results." : "Nincs találat.",
 } = Astro.props;
 ---
 

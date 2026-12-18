@@ -1,14 +1,25 @@
 import { Check, FolderPlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
-import { Dialog } from "../components/Dialog";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  FormError,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+} from "@petrikhu/ui";
+import { useFieldErrors } from "../components/auth-ui";
 import { DocumentField } from "../components/DocumentField";
 import {
   createCategory,
   createDocument,
   deleteCategory,
   deleteDocument,
+  errorMessage,
   listCategories,
   updateDocument,
 } from "../lib/api";
@@ -23,24 +34,12 @@ import {
 import { usePermissions } from "../lib/permissions";
 import {
   actions,
-  badge,
-  button,
-  buttonPrimary,
   checkbox,
   empty,
-  eyebrow,
-  field,
-  fieldError,
   form,
-  formError,
   formRow,
-  iconButton,
-  iconButtonDanger,
-  input,
   muted,
   page,
-  pageTitle,
-  panel,
   panelTitle,
   table,
   tableWrap,
@@ -57,8 +56,6 @@ const emptyDocument: DocumentInput = {
   sortOrder: 0,
 };
 
-type FieldErrors = Record<string, string | undefined>;
-
 export function DocumentsPage() {
   const permissions = usePermissions();
   const canManage = permissions.has("documents.manage");
@@ -68,7 +65,11 @@ export function DocumentsPage() {
   const [docDraft, setDocDraft] = useState<DocumentInput>(emptyDocument);
   const [docId, setDocId] = useState<string | null>(null);
   const [docOpen, setDocOpen] = useState(false);
-  const [docErrors, setDocErrors] = useState<FieldErrors>({});
+  const {
+    errors: docErrors,
+    apply: applyDocErrors,
+    clear: clearDocErrors,
+  } = useFieldErrors();
   const [docFormError, setDocFormError] = useState<string | null>(null);
   const [savingDoc, setSavingDoc] = useState(false);
 
@@ -81,7 +82,8 @@ export function DocumentsPage() {
       setError(null);
       setCategories(await listCategories());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setCategories((current) => current ?? []);
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -93,18 +95,18 @@ export function DocumentsPage() {
     setDocOpen(false);
     setDocDraft(emptyDocument);
     setDocId(null);
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
   };
 
   const submitDocument = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
 
     const parsed = documentInputSchema.safeParse(docDraft);
     if (!parsed.success) {
-      setDocErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      applyDocErrors(parsed.error);
       return;
     }
 
@@ -115,7 +117,7 @@ export function DocumentsPage() {
       closeDocument();
       await refresh();
     } catch (cause) {
-      setDocFormError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setDocFormError(errorMessage(cause, "Mentési hiba"));
     } finally {
       setSavingDoc(false);
     }
@@ -131,7 +133,7 @@ export function DocumentsPage() {
       protected: document.protected,
       sortOrder: document.sortOrder,
     });
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
     setDocOpen(true);
   };
@@ -142,7 +144,7 @@ export function DocumentsPage() {
       await deleteDocument(document.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -167,7 +169,7 @@ export function DocumentsPage() {
       closeCategory();
       await refresh();
     } catch (cause) {
-      setCategoryError(cause instanceof Error ? cause.message : "Mentési hiba");
+      setCategoryError(errorMessage(cause, "Mentési hiba"));
     }
   };
 
@@ -177,7 +179,7 @@ export function DocumentsPage() {
       await deleteCategory(entry.id);
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -185,29 +187,26 @@ export function DocumentsPage() {
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Közzététel</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Dokumentumok</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            {categories ? `${categories.length} kategória · ${allDocuments} dokumentum` : "Betöltés…"}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Közzététel"
+        title="Dokumentumok"
+        subtitle={categories ? `${categories.length} kategória · ${allDocuments} dokumentum` : "Betöltés…"}
+      >
         {canManage ? (
           <div className="flex flex-wrap items-center gap-2">
-            <button className={button} type="button" onClick={() => setCategoryOpen(true)}>
+            <Button type="button" onClick={() => setCategoryOpen(true)}>
               <FolderPlus className="size-4" aria-hidden /> Új kategória
-            </button>
-            <button className={buttonPrimary} type="button" onClick={() => { setDocDraft(emptyDocument); setDocId(null); setDocOpen(true); }}>
+            </Button>
+            <Button variant="primary" type="button" onClick={() => { setDocDraft(emptyDocument); setDocId(null); setDocOpen(true); }}>
               <Plus className="size-4" aria-hidden /> Új dokumentum
-            </button>
+            </Button>
           </div>
         ) : null}
-      </header>
+      </PageHeader>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      <FormError>{error}</FormError>
 
-      <section className={panel}>
+      <Panel>
         <h2 className={panelTitle}>Dokumentumtár</h2>
 
         {categories === null ? (
@@ -223,9 +222,9 @@ export function DocumentsPage() {
                     {entry.title} <span className={muted}>({entry.docs.length})</span>
                   </h3>
                   {canManage ? (
-                    <button className={iconButtonDanger} type="button" title="Kategória törlése" onClick={() => void removeCategory(entry)}>
+                    <Button variant="iconDanger" type="button" title="Kategória törlése" onClick={() => void removeCategory(entry)}>
                       <Trash2 className="size-3.5" aria-hidden />
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
 
@@ -251,18 +250,18 @@ export function DocumentsPage() {
                                   {document.file}
                                 </a>
                               ) : (
-                                <span className={badge}>Védett</span>
+                                <Badge>Védett</Badge>
                               )}
                             </td>
                             <td className={td}>
                               {canManage ? (
                                 <div className={actions}>
-                                  <button className={iconButton} type="button" title="Szerkesztés" onClick={() => startEdit(document)}>
+                                  <Button variant="icon" type="button" title="Szerkesztés" onClick={() => startEdit(document)}>
                                     <Pencil className="size-3.5" aria-hidden />
-                                  </button>
-                                  <button className={iconButtonDanger} type="button" title="Törlés" onClick={() => void removeDocument(document)}>
+                                  </Button>
+                                  <Button variant="iconDanger" type="button" title="Törlés" onClick={() => void removeDocument(document)}>
                                     <Trash2 className="size-3.5" aria-hidden />
-                                  </button>
+                                  </Button>
                                 </div>
                               ) : null}
                             </td>
@@ -276,101 +275,96 @@ export function DocumentsPage() {
             ))}
           </div>
         )}
-      </section>
+      </Panel>
 
       <Dialog open={docOpen} title={docId ? "Dokumentum szerkesztése" : "Új dokumentum"} onClose={closeDocument}>
         <form className={form} onSubmit={submitDocument} noValidate>
-          {docFormError ? <p className={formError}>{docFormError}</p> : null}
+          <FormError>{docFormError}</FormError>
 
-          <label className={field}>
-            <span>Kategória</span>
-            <select
-              className={input}
+          <Field label="Kategória" error={docErrors.categoryId} errorId="document-category-error">
+            <Select
               value={docDraft.categoryId}
+              aria-invalid={Boolean(docErrors.categoryId)}
+              aria-describedby={docErrors.categoryId ? "document-category-error" : undefined}
               onChange={(event) => setDocDraft((current) => ({ ...current, categoryId: event.target.value }))}
             >
               <option value="">Válassz kategóriát…</option>
               {categories?.map((entry) => (
                 <option key={entry.id} value={entry.id}>{entry.title}</option>
               ))}
-            </select>
-            {docErrors.categoryId ? <p className={fieldError}>{docErrors.categoryId}</p> : null}
-          </label>
+            </Select>
+          </Field>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Cím</span>
-              <input
-                className={input}
+            <Field label="Cím" error={docErrors.title} errorId="document-title-error">
+              <Input
                 value={docDraft.title}
+                aria-invalid={Boolean(docErrors.title)}
+                aria-describedby={docErrors.title ? "document-title-error" : undefined}
                 onChange={(event) => {
                   const title = event.target.value;
                   setDocDraft((current) => ({ ...current, title, slug: current.slug === "" ? slugify(title) : current.slug }));
                 }}
               />
-              {docErrors.title ? <p className={fieldError}>{docErrors.title}</p> : null}
-            </label>
-            <label className={field}>
-              <span>Slug</span>
-              <input className={input} value={docDraft.slug} onChange={(event) => setDocDraft((current) => ({ ...current, slug: event.target.value }))} />
-              {docErrors.slug ? <p className={fieldError}>{docErrors.slug}</p> : null}
-            </label>
+            </Field>
+            <Field label="Slug" error={docErrors.slug} errorId="document-slug-error">
+              <Input
+                value={docDraft.slug}
+                aria-invalid={Boolean(docErrors.slug)}
+                aria-describedby={docErrors.slug ? "document-slug-error" : undefined}
+                onChange={(event) => setDocDraft((current) => ({ ...current, slug: event.target.value }))}
+              />
+            </Field>
           </div>
 
-          <div className={field}>
-            <span>Dokumentum</span>
+          <Field as="div" label="Dokumentum">
             <DocumentField
               value={docDraft.file}
               onChange={(file) => setDocDraft((current) => ({ ...current, file, protected: file ? false : true }))}
             />
-          </div>
+          </Field>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Sorrend</span>
-              <input
-                className={input}
+            <Field label="Sorrend">
+              <Input
                 type="number"
                 min={0}
                 value={docDraft.sortOrder}
                 onChange={(event) => setDocDraft((current) => ({ ...current, sortOrder: Number(event.target.value) || 0 }))}
               />
-            </label>
+            </Field>
             <label className={`${checkbox} self-end`}>
-              <input type="checkbox" checked={docDraft.protected} onChange={(event) => setDocDraft((current) => ({ ...current, protected: event.target.checked }))} />
+              <input type="checkbox" checked={docDraft.protected} onChange={(event) => setDocDraft((current) => ({ ...current, protected: event.target.checked, file: event.target.checked ? null : current.file }))} />
               Védett
             </label>
           </div>
 
-          <button className={buttonPrimary} type="submit" disabled={savingDoc}>
+          <Button variant="primary" type="submit" disabled={savingDoc}>
             {savingDoc ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
             {docId ? "Mentés" : "Dokumentum létrehozása"}
-          </button>
+          </Button>
         </form>
       </Dialog>
 
       <Dialog open={categoryOpen} title="Új kategória" onClose={closeCategory}>
         <form className={form} onSubmit={submitCategory} noValidate>
-          {categoryError ? <p className={formError}>{categoryError}</p> : null}
+          <FormError>{categoryError}</FormError>
 
-          <label className={field}>
-            <span>Cím</span>
-            <input
-              className={input}
+          <Field label="Cím">
+            <Input
               value={category.title}
               onChange={(event) => {
                 const title = event.target.value;
                 setCategory((current) => ({ ...current, title, slug: current.slug === "" ? slugify(title) : current.slug }));
               }}
             />
-          </label>
-          <label className={field}>
-            <span>Slug</span>
-            <input className={input} value={category.slug} onChange={(event) => setCategory((current) => ({ ...current, slug: event.target.value }))} />
-          </label>
-          <button className={buttonPrimary} type="submit">
+          </Field>
+          <Field label="Slug">
+            <Input value={category.slug} onChange={(event) => setCategory((current) => ({ ...current, slug: event.target.value }))} />
+          </Field>
+          <Button variant="primary" type="submit">
             <FolderPlus className="size-4" aria-hidden /> Kategória létrehozása
-          </button>
+          </Button>
         </form>
       </Dialog>
     </div>

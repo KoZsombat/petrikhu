@@ -1,0 +1,182 @@
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+x-admin-build: &admin-build
+  context: .
+  dockerfile: apps/admin/Dockerfile
+
+x-web-build: &web-build
+  context: .
+  dockerfile: apps/web/Dockerfile
+
+services:
+  db:
+    profiles: ["dev"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["dev"]
+    build: *api-build
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://app:app@db:5432/app
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      BETTER_AUTH_URL: http://localhost:3001
+      ADMIN_ORIGIN: http://localhost:3002,http://localhost:5173
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@petrik.hu}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-PetrikAdmin2026!}
+      ADMIN_RESET_PASSWORD: ${ADMIN_RESET_PASSWORD:-false}
+      TRUST_PROXY: "false"
+      PUBLIC_SITE_URL: http://localhost:3003
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      PORT: 3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  admin:
+    profiles: ["dev"]
+    build:
+      <<: *admin-build
+      args:
+        VITE_API_URL: http://localhost:3001
+        VITE_WEB_URL: http://localhost:3003
+    ports:
+      - "3002:80"
+    depends_on:
+      - api
+
+  web:
+    profiles: ["dev"]
+    build:
+      <<: *web-build
+      args:
+        PUBLIC_SITE_URL: http://localhost:3003
+    environment:
+      API_INTERNAL_URL: http://api:3001
+      PUBLIC_SITE_URL: http://localhost:3003
+      HOST: 0.0.0.0
+      PORT: 4321
+    ports:
+      - "3003:4321"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  db-prod:
+    profiles: ["prod"]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: ["db"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?} -d ${POSTGRES_DB:?}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api-prod:
+    profiles: ["prod"]
+    build: *api-build
+    pull_policy: build
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: ["api"]
+    expose:
+      - "3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+      BETTER_AUTH_URL: ${SITE_ORIGIN:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      PUBLIC_SITE_URL: ${SITE_ORIGIN:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      ADMIN_RESET_PASSWORD: ${ADMIN_RESET_PASSWORD:-false}
+      TRUST_PROXY: "true"
+    depends_on:
+      db-prod:
+        condition: service_healthy
+
+  admin-prod:
+    profiles: ["prod"]
+    build:
+      <<: *admin-build
+      args:
+        VITE_API_URL: ${ADMIN_ORIGIN:?}
+        VITE_WEB_URL: ${SITE_ORIGIN:?}
+    pull_policy: build
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: ["admin"]
+    expose:
+      - "80"
+    depends_on:
+      web-prod:
+        condition: service_started
+
+  web-prod:
+    profiles: ["prod"]
+    build:
+      <<: *web-build
+      args:
+        PUBLIC_SITE_URL: ${SITE_ORIGIN:?}
+    pull_policy: build
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: ["web"]
+    expose:
+      - "4321"
+    environment:
+      PUBLIC_SITE_URL: ${SITE_ORIGIN:?}
+      API_INTERNAL_URL: http://api:3001
+      HOST: 0.0.0.0
+      PORT: 4321
+    depends_on:
+      api-prod:
+        condition: service_healthy
+
+  tunnel:
+    profiles: ["prod"]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN - the token from the tunnel's install command}
+    depends_on:
+      - web-prod
+      - admin-prod
+    restart: unless-stopped
+
+volumes:
+  pgdata:

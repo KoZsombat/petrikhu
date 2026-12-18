@@ -7,10 +7,12 @@ import RichTextSection from "../components/ui/RichTextSection.astro";
 import VideoEmbed from "../components/ui/VideoEmbed.astro";
 
 export const prerender = true;
+const title = "Környezetvédelem és vízügy";
+const description = "Növények, állatok, vizsgálatok, számítások és még sok-sok más.";
 ---
 
-<Layout locale="hu" title={"Környezetvédelem és vízügy"} description={"Növények, állatok, vizsgálatok, számítások és még sok-sok más."} canonicalPath={"/kornyezetvedelem-agazat"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Környezetvédelem és vízügy"}]} title={"Környezetvédelem és vízügy"} intro={"Növények, állatok, vizsgálatok, számítások és még sok-sok más."} />
+<Layout locale="hu" title={title} description={description} canonicalPath={"/kornyezetvedelem-agazat"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Környezetvédelem és vízügy"}]} title={title} intro={description} />
   <RichTextSection html={"A környezetvédelmi technikus képzést neked ajánljuk, ha"} />
   <CardGrid variant={"text"} items={[{"title": "szeretsz a szabadban lenni, mozogni,"}, {"title": "érdekelnek a vadon élő növények és állatok, illetve azok védelme,"}, {"title": "szívesen vizsgálod mikroszkóppal az apró élőlényeket,"}, {"title": "szeretsz vizsgálatokat, méréseket végezni,"}, {"title": "érdekel, mi van a vízben, a levegőben, a talajban és szívesen vizsgálnád ezeket,"}, {"title": "érdekelnek a laboratóriumi műszerek és berendezések,"}, {"title": "nem ijedsz meg a kémiától és egy kis számolástól sem,"}, {"title": "környezetünk megőrzésében aktívan részt szeretnél venni."}]} columns={3} />
   <RichTextSection html={"<p></p><p>Környezetvédelmi technikussá öt éves technikumi képzés után válhattok. A technikumban az érettségire felkészítő tárgyak mellett szakmai tárgyakat is tanultok. Ennek keretében a képzés első két évében a környezetvédelem és vízügy ágazati alapoktatásban vesztek részt, aminek a végén ágazati alapvizsgát tesztek. A tizenegyedik évfolyamtól kezdődően a környezetvédelmi technikus szakmai tárgyait tanuljátok. Megismerkedtek a környezetvédelem alapjaival, a környezet védelmét szolgáló berendezésekkel, a környezet állapotát vizsgáló terepi és laboratóriumi vizsgálatokkal.</p><p>A környezetvédelmi technikus képzés során az alábbi szakmairányokat tudod választani.</p>"} />

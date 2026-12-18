@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+if [ -n "${PETRIK_OWNED_PATHS:-}" ]; then
+  base=${PETRIK_BASE:-origin/main}
+  changed=$(git diff --name-only "$base"...HEAD 2>/dev/null || true)
+  for f in $changed; do
+    case "$f" in
+      docs/*|AGENTS.md|README.md) continue ;;
+    esac
+    ok=0
+    for prefix in $PETRIK_OWNED_PATHS; do
+      case "$f" in
+        "$prefix"*) ok=1 ;;
+      esac
+    done
+    if [ "$ok" -eq 0 ]; then
+      printf 'owned-paths: %s is outside PETRIK_OWNED_PATHS\n' "$f" >&2
+      exit 1
+    fi
+  done
+fi
+
+bun run verify

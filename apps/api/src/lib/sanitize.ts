@@ -1,13 +1,5 @@
 import sanitizeHtml from "sanitize-html";
 
-/**
- * Sanitises editor-authored post HTML before it is stored. The public site renders this value with
- * `set:html`, so anything the editor (or an API client holding `posts.update`) submits is untrusted.
- *
- * The allow-list mirrors what the admin editor and the legacy WordPress import produce:
- * headings, lists, links, images, figures, tables and YouTube iframes. Classes and `data-*`
- * attributes are kept because the gallery block (`data-gallery`) and prose styling depend on them.
- */
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     "p", "br", "hr", "span", "div",

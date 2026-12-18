@@ -2,9 +2,8 @@ FROM oven/bun:1.4 AS deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY apps/api/package.json apps/api/package.json
-COPY apps/admin/package.json apps/admin/package.json
-COPY apps/web/package.json apps/web/package.json
+COPY apps ./apps
+COPY packages ./packages
 
 RUN bun install --frozen-lockfile
 
@@ -12,7 +11,6 @@ FROM oven/bun:1.4
 WORKDIR /app
 
 COPY --from=deps /app ./
-COPY apps/api ./apps/api
 
 WORKDIR /app/apps/api
 ENV NODE_ENV=production

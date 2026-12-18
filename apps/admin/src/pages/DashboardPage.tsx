@@ -1,34 +1,28 @@
 import { BookOpen, Check, FileText, GraduationCap, RotateCcw, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+  Badge,
+  Button,
+  buttonClass,
+  FormError,
+  PageHeader,
+  Panel,
+} from "@petrikhu/ui";
 import { usePermissions } from "../lib/permissions";
-import { listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
-import type { Post } from "../lib/schemas";
+import { errorMessage, listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
+import { STATUS_LABEL, type Post } from "../lib/schemas";
 import {
   actions,
-  badgePending,
-  button,
-  buttonPrimary,
   code,
-  eyebrow,
-  iconButton,
   muted,
   page,
-  pageTitle,
-  panel,
   panelTitle,
   table,
   tableWrap,
   td,
   th,
 } from "../lib/ui";
-
-const STATUS_LABEL: Record<Post["status"], string> = {
-  draft: "Piszkozat",
-  pending: "Jóváhagyásra vár",
-  revision: "Javításra visszaküldve",
-  published: "Publikált",
-};
 
 export function DashboardPage() {
   const permissions = usePermissions();
@@ -59,7 +53,7 @@ export function DashboardPage() {
       setCounts({ ...content, users: users?.length ?? null });
       setPosts(allPosts);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Betöltési hiba");
+      setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
 
@@ -82,7 +76,7 @@ export function DashboardPage() {
       await reviewPost(post.id, decision, note?.trim() || undefined);
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Hiba");
+      setError(errorMessage(cause, "Hiba"));
     }
   };
 
@@ -90,21 +84,13 @@ export function DashboardPage() {
 
   return (
     <div className={page}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className={eyebrow}>Petrik Lajos</span>
-          <h1 className={`mt-1 ${pageTitle}`}>Áttekintés</h1>
-          <p className="mt-1.5 text-[14.5px] text-soft">
-            Hírek, tanárok, dokumentumok és fiókok egy helyen.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Petrik Lajos"
+        title="Áttekintés"
+        subtitle="Hírek, tanárok, dokumentumok és fiókok egy helyen."
+      />
 
-      {error ? (
-        <p className="rounded-lg border border-[#f0d3ce] bg-[#fdf4f2] px-3 py-2 text-[13px] text-[#b42318]">
-          {error}
-        </p>
-      ) : null}
+      <FormError>{error}</FormError>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
         {[
@@ -131,12 +117,12 @@ export function DashboardPage() {
       </section>
 
       {canWritePosts ? (
-        <section className={panel}>
+        <Panel>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className={`${panelTitle} mb-0`}>
               Jóváhagyásra váró hírek <span className={muted}>({pending.length})</span>
             </h2>
-            <Link className={button} to="/posts">
+            <Link className={buttonClass()} to="/posts">
               Összes hír
             </Link>
           </div>
@@ -165,27 +151,27 @@ export function DashboardPage() {
                       </td>
                       <td className={td}>{post.category}</td>
                       <td className={td}>
-                        <span className={badgePending}>{STATUS_LABEL.pending}</span>
+                        <Badge variant="pending">{STATUS_LABEL.pending}</Badge>
                       </td>
                       {canReview ? (
                         <td className={td}>
                           <div className={actions}>
-                            <button
-                              className={iconButton}
+                            <Button
+                              variant="icon"
                               type="button"
                               title="Jóváhagyás"
                               onClick={() => void decide(post, "approve")}
                             >
                               <Check className="size-3.5" aria-hidden />
-                            </button>
-                            <button
-                              className={iconButton}
+                            </Button>
+                            <Button
+                              variant="icon"
                               type="button"
                               title="Visszaküldés"
                               onClick={() => void decide(post, "reject")}
                             >
                               <RotateCcw className="size-3.5" aria-hidden />
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       ) : null}
@@ -195,29 +181,29 @@ export function DashboardPage() {
               </table>
             </div>
           )}
-        </section>
+        </Panel>
       ) : null}
 
-      <section className={panel}>
+      <Panel>
         <h2 className={panelTitle}>Gyors műveletek</h2>
         <div className="flex flex-wrap gap-2.5">
           {canWritePosts ? (
-            <Link className={buttonPrimary} to="/posts">
+            <Link className={buttonClass({ variant: "primary" })} to="/posts">
               Új hír
             </Link>
           ) : null}
           {canManageTeachers ? (
-            <Link className={button} to="/teachers">
+            <Link className={buttonClass()} to="/teachers">
               Tanár hozzáadása
             </Link>
           ) : null}
           {canManageDocuments ? (
-            <Link className={button} to="/documents">
+            <Link className={buttonClass()} to="/documents">
               Dokumentum feltöltése
             </Link>
           ) : null}
           {canManageUsers ? (
-            <Link className={button} to="/users">
+            <Link className={buttonClass()} to="/users">
               Felhasználó létrehozása
             </Link>
           ) : null}
@@ -227,7 +213,7 @@ export function DashboardPage() {
             </p>
           ) : null}
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }
