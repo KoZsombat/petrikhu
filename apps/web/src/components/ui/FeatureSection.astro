@@ -1,4 +1,5 @@
 ---
+import { Button } from "@petrikhu/ui";
 import Container from "./Container.astro";
 import Prose from "./Prose.astro";
 
@@ -36,12 +37,9 @@ const { eyebrow, title, html, image, imageSide = "left", ctaLabel, ctaHref } = A
       {html && <Prose html={html} class="mt-4" />}
       {
         ctaLabel && ctaHref && (
-          <a
-            href={ctaHref}
-            class="mt-6 inline-block rounded-md bg-petrikaccent px-5 py-[11px] text-[15px] font-semibold text-petrikcard hover:bg-petrikaccentdark"
-          >
+          <Button href={ctaHref} variant="accent" className="mt-6">
             {ctaLabel}
-          </a>
+          </Button>
         )
       }
     </div>

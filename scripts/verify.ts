@@ -4,7 +4,7 @@ const docker = process.argv.includes("--docker");
 
 const steps: { name: string; cmd: string[]; env?: Record<string, string> }[] = [
   { name: "lint", cmd: ["bun", "run", "lint"] },
-  { name: "tests", cmd: ["bun", "test"] },
+  { name: "tests", cmd: ["bun", "run", "test"] },
   { name: "secret-scan", cmd: ["bun", "run", "secret-scan"] },
   { name: "typecheck", cmd: ["bun", "run", "typecheck"] },
   { name: "build", cmd: ["bun", "run", "build"] },
@@ -13,11 +13,16 @@ const steps: { name: string; cmd: string[]; env?: Record<string, string> }[] = [
 
 if (docker) {
   steps.push(
-    { name: "compose:local", cmd: ["docker", "compose", "config", "--quiet"] },
+    {
+      name: "compose:dev",
+      cmd: ["bun", "scripts/compose.ts", "config", "--quiet"],
+      env: { APP_ENV: "dev" },
+    },
     {
       name: "compose:prod",
-      cmd: ["docker", "compose", "-f", "compose.prod.yaml", "config", "--quiet"],
+      cmd: ["bun", "scripts/compose.ts", "config", "--quiet"],
       env: {
+        APP_ENV: "prod",
         SITE_ORIGIN: "https://ci.example.com",
         ADMIN_ORIGIN: "https://admin.ci.example.com",
         POSTGRES_USER: "petrik",

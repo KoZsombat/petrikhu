@@ -1,33 +1,35 @@
+import {
+  mediaSchema,
+  myPermissionsSchema,
+  permissionCatalogSchema,
+  permissionInfoSchema,
+  postActionsSchema,
+  postHistoryEntrySchema,
+  postStatusSchema,
+  ROLES,
+  roleSchema,
+  settingsInputSchema as siteSettingsInputSchema,
+  siteSettingsSchema,
+} from "@petrikhu/contracts";
 import { z } from "zod";
+
+export {
+  mediaSchema,
+  myPermissionsSchema,
+  permissionCatalogSchema,
+  permissionInfoSchema,
+  postActionsSchema,
+  postHistoryEntrySchema,
+  postStatusSchema,
+  roleSchema,
+  siteSettingsInputSchema,
+  siteSettingsSchema,
+};
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const slugSchema = (max: number, message?: string) =>
   z.string().trim().min(1, "Slug is required").max(max).regex(SLUG_PATTERN, message);
-
-export const postStatusSchema = z.enum([
-  "draft",
-  "pending",
-  "revision",
-  "published",
-]);
-
-export const postActionsSchema = z.object({
-  edit: z.boolean(),
-  submit: z.boolean(),
-  review: z.boolean(),
-  delete: z.boolean(),
-});
-
-export const postHistoryEntrySchema = z.object({
-  id: z.string(),
-  action: z.string(),
-  fromStatus: z.string().nullable(),
-  toStatus: z.string().nullable(),
-  note: z.string().nullable(),
-  actorName: z.string().nullable(),
-  createdAt: z.string(),
-});
 
 export const postSchema = z.object({
   id: z.string(),
@@ -153,26 +155,9 @@ export const categoryInputSchema = z.object({
   sortOrder: z.number().int().min(0),
 });
 
-export const mediaSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  mime: z.string(),
-  size: z.number(),
-  url: z.string(),
-  createdAt: z.string(),
-});
-
 export const mediaListSchema = z.array(mediaSchema);
 
-export const ROLE_VALUES = [
-  "admin",
-  "editor",
-  "reviewer",
-  "author",
-  "inactive",
-] as const;
-
-export const roleSchema = z.enum(ROLE_VALUES);
+export const ROLE_VALUES = ROLES;
 export type Role = z.infer<typeof roleSchema>;
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -191,28 +176,6 @@ export const userSchema = z.object({
   permissions: z.array(z.string()),
   isSeededAdmin: z.boolean(),
   createdAt: z.string(),
-});
-
-export const permissionInfoSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  group: z.string(),
-});
-
-export const permissionCatalogSchema = z.object({
-  permissions: z.array(permissionInfoSchema),
-});
-
-export const myPermissionsSchema = z.object({
-  permissions: z.array(z.string()),
-});
-
-export const siteSettingsSchema = z.object({
-  students: z.string(),
-});
-
-export const siteSettingsInputSchema = z.object({
-  students: z.string().trim().min(1, "Student count is required").max(32),
 });
 
 export const usersSchema = z.array(userSchema);

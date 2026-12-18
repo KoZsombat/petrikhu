@@ -7,7 +7,7 @@ if [ -n "${PETRIK_OWNED_PATHS:-}" ]; then
   changed=$(git diff --name-only "$base"...HEAD 2>/dev/null || true)
   for f in $changed; do
     case "$f" in
-      docs/*|AGENTS.md|README.md|CREATE.md|deploy.md) continue ;;
+      docs/*|AGENTS.md|README.md) continue ;;
     esac
     ok=0
     for prefix in $PETRIK_OWNED_PATHS; do

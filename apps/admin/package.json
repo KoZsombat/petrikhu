@@ -3,12 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "bun ../../packages/assets/src/sync.ts && vite",
+    "build": "bun ../../packages/assets/src/sync.ts && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "lint": "bun ../../scripts/lint.ts"
   },
   "dependencies": {
+    "@petrikhu/contracts": "workspace:*",
+    "@petrikhu/ui": "workspace:*",
     "@tiptap/core": "^3.33.1",
     "@tiptap/extension-image": "^3.33.1",
     "@tiptap/extension-link": "^3.33.1",
@@ -26,6 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@petrikhu/tsconfig": "workspace:*",
     "@babel/core": "^8.1.2",
     "@rolldown/plugin-babel": "^0.3.1",
     "@tailwindcss/vite": "^4.3.5",

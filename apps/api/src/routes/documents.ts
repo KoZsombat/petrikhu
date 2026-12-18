@@ -10,7 +10,7 @@ import {
   categoryUpdateSchema,
   documentInputSchema,
   documentUpdateSchema,
-} from "../types/docTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
 const toDocument = (

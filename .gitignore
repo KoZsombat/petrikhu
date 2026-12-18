@@ -6,6 +6,8 @@ dist/
 apps/*/dist/
 apps/web/.astro/
 .astro/
+.turbo/
+todos.md
 *.tsbuildinfo
 coverage/
 
@@ -27,3 +29,12 @@ yarn-debug.log*
 
 seed/
 petrik-seed.tgz
+
+apps/admin/public/
+apps/web/public/apple-touch-icon.png
+apps/web/public/favicon-32.png
+apps/web/public/icon-192.png
+apps/web/public/fonts/
+apps/web/public/img/logo-208.png
+apps/web/public/img/logo-416.png
+apps/web/public/img/teacher-placeholder.png

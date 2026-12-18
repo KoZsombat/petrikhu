@@ -1,21 +1,22 @@
 import { BookOpen, Check, FileText, GraduationCap, RotateCcw, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { PageHeader } from "../components/PageHeader";
+import {
+  Badge,
+  Button,
+  buttonClass,
+  FormError,
+  PageHeader,
+  Panel,
+} from "@petrikhu/ui";
 import { usePermissions } from "../lib/permissions";
 import { errorMessage, listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
 import { STATUS_LABEL, type Post } from "../lib/schemas";
 import {
   actions,
-  badgePending,
-  button,
-  buttonPrimary,
   code,
-  formError,
-  iconButton,
   muted,
   page,
-  panel,
   panelTitle,
   table,
   tableWrap,
@@ -89,7 +90,7 @@ export function DashboardPage() {
         subtitle="Hírek, tanárok, dokumentumok és fiókok egy helyen."
       />
 
-      {error ? <p className={formError}>{error}</p> : null}
+      <FormError>{error}</FormError>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
         {[
@@ -116,12 +117,12 @@ export function DashboardPage() {
       </section>
 
       {canWritePosts ? (
-        <section className={panel}>
+        <Panel>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className={`${panelTitle} mb-0`}>
               Jóváhagyásra váró hírek <span className={muted}>({pending.length})</span>
             </h2>
-            <Link className={button} to="/posts">
+            <Link className={buttonClass()} to="/posts">
               Összes hír
             </Link>
           </div>
@@ -150,27 +151,27 @@ export function DashboardPage() {
                       </td>
                       <td className={td}>{post.category}</td>
                       <td className={td}>
-                        <span className={badgePending}>{STATUS_LABEL.pending}</span>
+                        <Badge variant="pending">{STATUS_LABEL.pending}</Badge>
                       </td>
                       {canReview ? (
                         <td className={td}>
                           <div className={actions}>
-                            <button
-                              className={iconButton}
+                            <Button
+                              variant="icon"
                               type="button"
                               title="Jóváhagyás"
                               onClick={() => void decide(post, "approve")}
                             >
                               <Check className="size-3.5" aria-hidden />
-                            </button>
-                            <button
-                              className={iconButton}
+                            </Button>
+                            <Button
+                              variant="icon"
                               type="button"
                               title="Visszaküldés"
                               onClick={() => void decide(post, "reject")}
                             >
                               <RotateCcw className="size-3.5" aria-hidden />
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       ) : null}
@@ -180,29 +181,29 @@ export function DashboardPage() {
               </table>
             </div>
           )}
-        </section>
+        </Panel>
       ) : null}
 
-      <section className={panel}>
+      <Panel>
         <h2 className={panelTitle}>Gyors műveletek</h2>
         <div className="flex flex-wrap gap-2.5">
           {canWritePosts ? (
-            <Link className={buttonPrimary} to="/posts">
+            <Link className={buttonClass({ variant: "primary" })} to="/posts">
               Új hír
             </Link>
           ) : null}
           {canManageTeachers ? (
-            <Link className={button} to="/teachers">
+            <Link className={buttonClass()} to="/teachers">
               Tanár hozzáadása
             </Link>
           ) : null}
           {canManageDocuments ? (
-            <Link className={button} to="/documents">
+            <Link className={buttonClass()} to="/documents">
               Dokumentum feltöltése
             </Link>
           ) : null}
           {canManageUsers ? (
-            <Link className={button} to="/users">
+            <Link className={buttonClass()} to="/users">
               Felhasználó létrehozása
             </Link>
           ) : null}
@@ -212,7 +213,7 @@ export function DashboardPage() {
             </p>
           ) : null}
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

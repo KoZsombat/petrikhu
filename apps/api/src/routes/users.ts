@@ -16,10 +16,11 @@ import {
 import {
   PERMISSION_CATALOG,
   ROLE_PERMISSIONS,
+  createUserSchema,
+  updateUserSchema,
   type Permission,
   type Role,
-} from "../permissions";
-import { createUserSchema, updateUserSchema } from "../types/userTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
 const ADMIN_EMAIL = env.ADMIN_EMAIL.toLowerCase();

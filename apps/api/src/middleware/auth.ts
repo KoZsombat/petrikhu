@@ -9,7 +9,7 @@ import {
   isRole,
   type Permission,
   type Role,
-} from "../permissions";
+} from "@petrikhu/contracts";
 
 export const roleOf = (user: unknown): Role => {
   if (user && typeof user === "object" && "role" in user) {

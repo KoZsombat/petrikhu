@@ -1,10 +1,10 @@
 import { Check, FileText, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Button, buttonClass, Dialog, FormError, Input } from "@petrikhu/ui";
 import { deleteMedia, errorMessage, listMedia, uploadMedia } from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import type { MediaItem } from "../lib/schemas";
-import { buttonPrimary, empty, formError, iconButtonDanger, input, muted } from "../lib/ui";
-import { Dialog } from "./Dialog";
+import { empty, muted } from "../lib/ui";
 
 type Kind = "image" | "document";
 
@@ -144,8 +144,8 @@ export function MediaPickerDialog({
       <div className="flex flex-col gap-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden />
-          <input
-            className={`${input} pl-9`}
+          <Input
+            className="pl-9"
             type="search"
             value={query}
             aria-label={isDocument ? "Dokumentum keresése" : "Kép keresése"}
@@ -155,7 +155,7 @@ export function MediaPickerDialog({
         </div>
         {canUpload ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className={`${buttonPrimary} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-dark`}>
+            <label className={buttonClass({ variant: "primary", className: "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-dark" })}>
               <Upload className="size-4" aria-hidden />
               {uploading
                 ? "Feltöltés…"
@@ -180,7 +180,7 @@ export function MediaPickerDialog({
           </div>
         ) : null}
 
-        {error ? <p className={formError} role="alert">{error}</p> : null}
+        <FormError>{error}</FormError>
 
         {items === null ? (
           <p className={empty}>Betöltés…</p>
@@ -246,8 +246,8 @@ export function MediaPickerDialog({
         {multiple ? (
           <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-3">
             <span className={muted}>{selected.size} kép kiválasztva</span>
-            <button
-              className={buttonPrimary}
+            <Button
+              variant="primary"
               type="button"
               disabled={selected.size === 0}
               onClick={() => {
@@ -256,7 +256,7 @@ export function MediaPickerDialog({
               }}
             >
               Beszúrás ({selected.size})
-            </button>
+            </Button>
           </div>
         ) : null}
 
@@ -267,9 +267,14 @@ export function MediaPickerDialog({
               {items.map((item) => (
                 <div className="flex items-center justify-between gap-3" key={item.id}>
                   <span className={`${muted} truncate`}>{item.name}</span>
-                  <button className={iconButtonDanger} type="button" aria-label={`Törlés: ${item.name}`} onClick={() => void remove(item)}>
+                  <Button
+                    variant="iconDanger"
+                    type="button"
+                    aria-label={`Törlés: ${item.name}`}
+                    onClick={() => void remove(item)}
+                  >
                     <Trash2 className="size-3.5" aria-hidden />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

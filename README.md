@@ -1,23 +1,27 @@
-# Petrikhu maintainer handbook
+# Petrikhu handbook for interns and maintainers
 
-For a new maintainer/intern and their AI agent. Read this and [`AGENTS.md`](AGENTS.md) before touching
-code. `AGENTS.md` owns gates, hard rules and routing; `docs/mistakes.md` owns rule-to-gate replay
-proofs; `scripts/lint.ts` owns machine lint rules; `.agents/skills/*/SKILL.md` are task workflows.
+Read this + [`AGENTS.md`](AGENTS.md). AGENTS owns rules/gates/routing; `docs/mistakes.md` replay
+proofs; `scripts/lint.ts` machine rules; `.agents/skills/*/SKILL.md` workflows. `todos.md` is a local
+gitignored issue ledger (not committed).
 
 ## What this is
 
-Petrik Lajos technical school (Budapest) website: public site, content admin, JSON API, Postgres.
-One Postgres, four local containers (production adds a cloudflared `tunnel`).
+Petrik Lajos technical school (Budapest) site: public site, admin, JSON API, Postgres 17. One
+Postgres + four local containers (`db`, `api`, `admin`, `web`); prod adds cloudflared `tunnel`. Only
+**posts, teachers, documents, post categories, media, site_settings** (public counters) come from DB;
+other public pages are static Astro; no page builder. Bun workspaces (`apps/*`, `packages/*`) +
+Turbo (`turbo.json`); apps never import apps; shared code in `packages/`; tests in `apps/*/tests` or
+`packages/*/tests`.
 
-| App | Stack | What it does |
-| --- | --- | --- |
-| `apps/web` | Astro 7 SSR + selective prerender, Tailwind v4 | Public site: static content pages + DB news/teachers/documents |
-| `apps/admin` | React 19 + Compiler, Vite, React Router, Tailwind v4, TipTap | Admin dashboard (content workflow, media, users, settings) |
-| `apps/api` | Bun, Hono, Zod, Drizzle, better-auth, `zod-to-openapi` | JSON API, auth, permissions, OpenAPI/Swagger at `/docs` |
-| `db` | Postgres 17 | Posts, teachers, documents, categories, media, settings, auth/users |
-
-Only **posts, teachers, documents, post categories, media**, **site_settings** (public counters) come
-from the DB; every other public page is static Astro. No generic page builder.
+| Workspace | Stack + purpose + what you change |
+| --- | --- |
+| `apps/web` | Astro 7 SSR + selective prerender, Tailwind v4. Public site: static content + DB news/teachers/documents; pages, components, layouts, styles |
+| `apps/admin` | React 19 + Compiler, Vite, Router, Tailwind v4, TipTap. Admin SPA: workflow, media, users, settings; pages/components, API client, i18n |
+| `apps/api` | Bun, Hono, Zod, Drizzle, better-auth, `zod-to-openapi`. API/auth/permissions/OpenAPI `/docs`; routes, middleware, lib, DB, seed |
+| `packages/contracts` | `@petrikhu/contracts`: canonical shared schemas, types, permissions/roles, responses, constants |
+| `packages/ui` | `@petrikhu/ui`: shared React primitives + `theme.css` tokens/fonts for admin TSX + Astro web |
+| `packages/tsconfig` | `@petrikhu/tsconfig`: `base.json`/`react.json` TS bases |
+| `packages/assets` | `@petrikhu/assets`: shared fonts, favicons, logos, teacher placeholder; syncs to app `public/` |
 
 ## First-time setup
 
@@ -25,135 +29,229 @@ Bun 1.4+, Node 22+, Docker (local stack).
 
 ```sh
 bun install
-cp .env.example .env     # local dev config; NEVER commit .env or print its values
-bun run setup            # installs .githooks (pre-commit/pre-push) and runs doctor
-docker compose up --build
+bun run setup        # .githooks + doctor
+cp .env.example .env # local config; NEVER commit .env or print values
+bun run compose up -d db
+bun run db:migrate
+bun run dev          # Turbo: API :3001, admin :5173, web :4321
 ```
 
-URLs: web `http://localhost:3003`, admin `http://localhost:3002`, API `http://localhost:3001`
-(`/health`, `/docs`, `/openapi.json`). Admin sign-in: `ADMIN_EMAIL`/`ADMIN_PASSWORD` from `.env`
-(seeded admin has all permissions). Dev servers instead: `docker compose up -d db`,
-`bun run db:migrate`, then `bun run dev:api` (:3001), `bun run dev:admin` (:5173), `bun run dev:web`
-(:4321).
+Full Docker dev stack: `bun run compose up --build -d` (profile `dev`): web `:3003`, admin `:3002`, API
+`:3001` (`/health`, `/docs`, `/openapi.json`). Dev: web `:4321`, admin `:5173`, API `:3001`. Sign in
+with `ADMIN_EMAIL`/`ADMIN_PASSWORD`; seeded admin has all permissions. Single servers: `dev:api`,
+`dev:admin`, `dev:web`. Hooks: pre-commit secret scan + lint + tests; pre-push verify; `setup` sets
+`core.hooksPath=.githooks`. No per-app env files.
 
 ## The commands you must know
 
-```sh
-bun run doctor       # am I set up? read-only health checks
-bun run lint         # repo rules: tokens, styling, imports, no any, allowlisted docs, no comments
-bun test             # unit tests for risky pure logic
-bun run verify       # ALL gates: lint + tests + secrets + typecheck + build + feature-map check
-bun run verify --docker  # also validates local + production compose files
-bun run smoke        # read-only GET checks against a running stack
-bun run db:generate  # after editing apps/api/src/db/schema.ts: writes SQL migration
-bun run db:migrate   # apply migrations
-bun run setup        # install git hooks + doctor
-```
+Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 
-`bun run verify --docker` must exit 0 before you say done (or narrowest gate for a pure rename).
-Pre-commit: secret scan + lint + tests; pre-push: `bun run verify`. Gate contents, comment
-exemptions and replay proofs: `AGENTS.md` Gates, `docs/mistakes.md`.
+| Command | Does |
+| --- | --- |
+| `bun run setup` | Install hooks + doctor |
+| `bun run dev` | Turbo dev: api `:3001`, admin `:5173`, web `:4321` |
+| `dev:api` / `dev:admin` / `dev:web` | One app with root `.env` |
+| `bun run build` | Turbo app builds (sync shared assets first) |
+| `bun run typecheck` | Turbo typecheck (workspaces defining it) |
+| `bun run test` | Turbo tests (`bun test` per workspace) |
+| `bun run lint` | Turbo lint across 7 workspaces (`scripts/lint.ts`) |
+| `bun run verify` | All gates: lint + tests + secret-scan + typecheck + build + feature-map |
+| `bun run verify --docker` | Also validates dev + prod compose profiles (`compose.yaml`) with placeholder env |
+| `bun run doctor` | Read-only setup health checks |
+| `bun run secret-scan` | No tracked secrets/env files/keys/seed snapshots |
+| `bun run smoke` | Read-only GET checks (`WEB_URL` `:3003`, `API_URL` `:3001`, admin derived) |
+| `bun run check:features` | Feature map exists/marker/paths; stale warns (`STRICT=1` fails) |
+| `bun run db:generate` | After editing `apps/api/src/db/schema.ts`: writes migration |
+| `bun run db:migrate` / `bun run db:seed` | Apply migrations / seed (root `.env`) |
+| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.yaml --profile $APP_ENV ...` (`config`/`build`/`ps` too; `down -v` destroys local DB) |
+| `bun run ci` | Alias for `bun run verify` |
+| `bun run --cwd apps/api test` | Package script without Turbo (e.g. `packages/assets sync`) |
+
+Apps: `dev`/`build`/`preview`/`typecheck`/`test`/`lint` (API `start`/`db:*`; web `start`).
+`contracts`/`ui`/`assets`: `typecheck`/`test`/`lint` (`assets` `sync`); `tsconfig`: `test`/`lint`.
+`bun run verify --docker` must exit 0 before done (narrower gate only pure rename). Gates:
+`AGENTS.md`; proofs: `docs/mistakes.md`.
 
 ## Environment variables
 
-Local dev: root `.env` (`.env.example`); prod: `.env.prod` (`.env.prod.example`) via `--env-file
-.env.prod` or Launchpad (prod compose does **not** auto-read it). `dev:*` pass `--env-file=.env`;
-admin Vite/Astro use `envDir: "../../"`. No per-app env files.
+One root `.env` (template `.env.example`) for dev and prod; set `APP_ENV=dev|prod` (default `dev`) to
+pick the `compose.yaml` profile. Root `dev:*` pass `--env-file=.env`; API `dev` reads `../../.env`;
+admin Vite/Astro use `envDir: "../../"`; no per-app env files.
 
 | Variable | Default | Used by |
-| --- | --- | --- |
+| --- | --- |
+| `APP_ENV` | `dev` | selects `compose.yaml` profile `dev|prod` via `bun run compose` (dev injects placeholders; prod requires real values) |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
 | `BETTER_AUTH_SECRET` | — (required, ≥32 chars) | API auth signing |
 | `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth |
 | `PORT` | `3001` | API |
-| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origin(s) allowed for credentialed browser CORS, admin/account mutations and better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site origin is not trusted for browser API calls |
+| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origins: CORS, mutations, better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site not trusted |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@petrik.hu` / dev password | seeded admin (prod refuses dev defaults) |
-| `ADMIN_RESET_PASSWORD` | `false` | reset seeded admin password on next boot (use once) |
-| `TRUST_PROXY` | `false` | trust `cf-connecting-ip`/`x-forwarded-for` for admin/auth rate-limit buckets (only behind a proxy that overwrites those headers) |
+| `ADMIN_RESET_PASSWORD` | `false` | reset seeded admin password next boot (once) |
+| `TRUST_PROXY` | `false` | trust `cf-connecting-ip`/`x-forwarded-for` for admin/auth rate limits (only behind overwriting proxy) |
 | `SEED_DIR` | `apps/api/seed` | optional legacy content seed folder |
 | `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | one-time legacy media/seed backfill |
 | `FILC_API_URL` | `https://filc.petrik.hu/api` | room counts in `/api/stats` |
 | `VITE_API_URL` | `http://localhost:3001` | admin browser → API base |
-| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + workflow email links (Docker: `http://localhost:3003`) |
-| `API_INTERNAL_URL` | `http://localhost:3001` | Astro server-side API reads (Docker: `http://api:3001`) |
-| `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (logged/skipped when unset) |
-| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_*` / `CLOUDFLARE_TUNNEL_TOKEN` | prod compose only | see `deploy.md` |
+| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + email links (Docker `:3003`) |
+| `API_INTERNAL_URL` | `http://localhost:3001` | Astro server API reads (Docker `http://api:3001`) |
+| `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (skipped when unset) |
+| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` profile (`tunnel` prod-only; no published host ports) |
 
-Rate limits, admin-origin and JSON content-type rules: `AGENTS.md` Hard rules (HTTP/CSRF,
-Limits/proxy).
+Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP/CSRF, Limits/proxy).
+
+## If you want to change X, edit Y
+
+| Change | Edit |
+| --- | --- |
+| Public page/copy/menu/translation | `apps/web/src/pages` (EN `pages/en/`), `components/`, `lib/site.ts` (`MENUS`), `lib/i18n.ts` (`TRANSLATIONS`); `.agents/skills/petrik-create/SKILL.md` |
+| Admin UI/i18n/API client | `apps/admin/src/{pages,components,lib}`; shared UI `packages/ui` |
+| API route/auth/upload/workflow/OpenAPI | `apps/api/src/{routes,middleware,lib,validation,openapi}.ts`; mirror OpenAPI |
+| DB tables/migrations | `apps/api/src/db/schema.ts` → `bun run db:generate` → commit `apps/api/drizzle/` SQL+meta |
+| Shared Zod/permissions/responses | `packages/contracts/src/*.ts` (export `index.ts`); `packages/contracts/tests` |
+| Shared primitive/theme/TS/assets | `packages/ui/src/{components,theme.css}`; `packages/tsconfig/*.json`; `packages/assets/public/` → `bun run --cwd packages/assets sync` |
+| Tests/docs/commands/CI | `apps/<app>/tests/` or `packages/<pkg>/tests/`; `docs/feature-map.md`, local gitignored `todos.md`, `docs/mistakes.md`, skills; `package.json`, `turbo.json`, `scripts/`, `.github/workflows/ci.yml`, `AGENTS.md`, `compose.yaml`, `apps/*/Dockerfile` |
+
+## Shared packages workflow
+
+- **Contracts:** edit `packages/contracts/src/*.ts`, export `index.ts`; API imports `@petrikhu/contracts`;
+  admin re-exports via `apps/admin/src/lib/schemas.ts` (migrate mirrors, no duplicates); mirror
+  `apps/api/src/openapi.ts`; update `packages/contracts/tests` + callers/tests; update schemas stay
+  explicit-optional (no `.default()`/`.partial()`).
+- **UI:** primitives (`Badge`, `Button`, `Dialog`, `Field`, `FormError`, `Input`, `PageHeader`, `Panel`,
+  `Select`, `Textarea`) + `cn` in `packages/ui/src`; admin + Astro import `@petrikhu/ui`. Tokens/
+  `@font-face` in `packages/ui/src/theme.css` imported by admin `styles.css` + web
+  `styles/{theme,globals}.css` (`@source` `packages/ui/src`); no app duplicates; `packages/ui/tests`.
+- **Assets:** shared fonts/favicons/logos/placeholder only `packages/assets/public`; app `dev`/`build`
+  (or `bun run --cwd packages/assets sync`) copies to `apps/admin/public` + `apps/web/public`.
+  Generated copies gitignored — never edit/commit; web-only hero/partners/legacy `media/` stay
+  `apps/web/public`.
+- **Config:** extend `base.json`/`react.json`; app-only options stay app. Web pins TS 6 (`astro check`
+  rejects TS 7); others TS 7.
 
 ## Common tasks, step by step
 
 1. **Static page text/links/images:** `apps/web/src/pages/<slug>.astro` (EN `pages/en/`); keep
-   `prerender = true`, no `src/lib/api`; `CREATE.md` components/tokens; `bun run verify` +
-   desktop/390 px check. Menu `site.ts`; pairs `TRANSLATIONS` (`i18n.ts`).
-2. **New public page:** `petrik-web-pages` skill + `CREATE.md`; `pages/<slug>.astro`, `MENUS` if
-   navigable, EN copy + `TRANSLATIONS`; verify + browser.
-3. **News post:** admin `:3002` **Hírek**, never the DB; workflow/audit/`published` per `AGENTS.md`
-   Hard rules (Workflow); uploads 25 MB, admin nginx 26 MB multipart.
+   `prerender = true`, no `src/lib/api`; `.agents/skills/petrik-create/SKILL.md` components/tokens;
+   `bun run verify` + desktop/390 px. Menu `site.ts`; pairs `TRANSLATIONS` (`i18n.ts`).
+2. **New public page:** `petrik-create` (+ `petrik-web-pages` for changes); `pages/<slug>.astro`,
+   `MENUS` if navigable, EN copy + `TRANSLATIONS`; verify + browser.
+3. **News post:** admin `:3002` **Hírek**, never DB; workflow/audit/`published` per AGENTS Workflow;
+   uploads 25 MB, admin nginx 26 MB multipart.
 4. **Teachers/documents/media/categories:** admin **Tanárok**, **Dokumentumok**, **Hírek → + Új
-   kategória**, media picker; rules `AGENTS.md` Hard rules (Uploads).
-5. **API endpoint:** `petrik-api` skill: schema → handler → AGENTS server rules → mirror
-   `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import). Run
-   `bun run --cwd apps/api typecheck && bun run verify`, exercise curl/admin UI, pure-helper tests
-   (`apps/api/tests/` or `tests/`). Keep Origin/JSON checks; add `ADMIN_ORIGIN` to env examples/compose
-   with new origin vars.
-6. **DB schema:** edit `apps/api/src/db/schema.ts`, `bun run db:generate`, commit SQL + meta snapshot
-   in `apps/api/drizzle/`; container migrates on boot; never edit old migrations; seed rules
-   `AGENTS.md` Hard rules (Seed).
-7. **Env var:** update `apps/api/src/env.ts`, `.env.example`, `.env.prod.example`, dev/prod compose,
-   env table above; rules `AGENTS.md` Hard rules (Auth/deploy).
-8. **Roles/permissions:** `apps/api/src/permissions.ts`; keys stable (add, never reuse); rules
-   `AGENTS.md` Hard rules (Users); update `apps/api/tests/permissions` (root
-   `tests/permissions.test.ts`) and `AGENTS.md` if rules change.
-9. **Deploy:** `deploy.md` + `petrik-pre-prod-check` gates (`verify --docker`, smoke, browser), then
-   push deployed branch (Launchpad webhook); invariants `AGENTS.md` Hard rules (Auth/deploy).
-10. **Failed check:** first failing line, fix root cause, rerun same command; never delete/skip a
+   kategória**, media picker; AGENTS Uploads.
+5. **API endpoint:** `petrik-api`: schema `packages/contracts/src/*Types.ts` → handler → AGENTS server
+   rules → mirror `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import). Run
+   `bun run --cwd apps/api typecheck && bun run verify`; curl/admin UI; pure-helper tests
+   (`apps/api/tests/` or `packages/contracts/tests/`). Keep Origin/JSON; add `ADMIN_ORIGIN` to env
+   examples/compose for new origin vars.
+6. **DB schema:** edit `apps/api/src/db/schema.ts`, `bun run db:generate`, commit SQL+meta in
+   `apps/api/drizzle/`; container migrates on boot; never edit old migrations; AGENTS Seed.
+7. **Env var:** `apps/api/src/env.ts`, `.env.example`, `compose.yaml`, env table; AGENTS Auth/deploy.
+8. **Roles/permissions:** `packages/contracts/src/permissions.ts` (catalog + defaults); keys stable
+   (add, never reuse); AGENTS Users; update `packages/contracts/tests/permissions.test.ts`,
+   `apps/api/tests/permissions.test.ts`, admin mirror, AGENTS if rules change.
+9. **Shared primitive/token/asset:** `packages/ui` / `packages/assets`; admin + web consume canonical
+   package; package tests.
+10. **Deploy:** `petrik-pre-prod-check` (`verify --docker`, smoke, browser); set `APP_ENV=prod` in
+    `.env` and `bun run compose up -d --build` (Launchpad webhook push); invariants AGENTS Auth/deploy.
+11. **Failed check:** first failing line, fix root cause, rerun same command; never delete/skip
     test/rule; wrong rule → change rule + docs same diff; doctor `git hooks` fails → `bun run setup`.
+
+## Add-a-feature checklist
+
+- [ ] Read AGENTS + matching skill; name workspace, files, callers, tests.
+- [ ] Shared shape/permission change → `packages/contracts` first + tests.
+- [ ] Code in owning app/package; no app→app imports; shared code in `packages/`.
+- [ ] Reuse shared primitives/tokens/assets; no duplicate schema/component/style/copy; no comments.
+- [ ] Test failing without fix in workspace `tests/`; every code change needs tests + lint + typecheck.
+- [ ] Scoped `bun run --cwd <workspace> lint`/`test`/`typecheck`, then `bun run lint` +
+      `bun run verify --docker`; update docs/feature-map/todos; report exits/unverified.
 
 ## Using an AI agent (copy this prompt)
 
-One small task per branch/worktree:
-
 ```text
-Read AGENTS.md, then the matching skill under .agents/skills/ for this task, then read the files
-you will change and their callers. Only edit the files needed for this task. Do not read .env or
-.env.prod values, do not add dependencies, do not commit unless asked. Make the smallest complete
-change; add/update a unit test if pure logic changes; update docs/feature-map.md if a user-facing
-feature changes. Run `bun run verify` (and the relevant skill checks) and report the exact commands,
-exit codes and anything not verified. Stop and ask before touching auth, permissions, migrations,
-data deletion, production compose or deleting tests.
+Read AGENTS.md, then the matching skill under .agents/skills/. Read files you change and callers.
+Edit only task files; respect workspace boundaries (no app-to-app imports; shared contracts in
+packages/contracts, shared UI/tokens in packages/ui, shared assets only packages/assets then sync);
+no code comments. Do not read .env values, add dependencies or commit unless asked. Make
+smallest complete change; add/update unit test in apps/*/tests or packages/*/tests if logic changes;
+update docs/feature-map.md for user-facing changes. Run workspace lint + test + typecheck and
+`bun run verify --docker`; report exact commands, exit codes and anything not verified. Stop and ask
+before auth, permissions, migrations, data deletion, compose/env topology or deleting tests.
 ```
 
-For the human: exact paths + acceptance criteria; never paste secrets into chat; make the agent drive
-the real app (`verify-petrikhu`) for UI/API claims; review the diff, not the summary.
+Human: exact paths + acceptance criteria; never paste secrets; make the agent drive the real app
+(`verify-petrikhu`) for UI/API claims; review the diff, not the summary.
+
+## Glossary for newcomers
+
+| Term | Meaning |
+| --- | --- |
+| Workspace/app | Folder in root workspaces (`apps/*`, `packages/*`); apps deploy and never import each other |
+| Contract | Shared Zod schema/type/permission/response in `@petrikhu/contracts` |
+| Primitive/token | Shared React component in `@petrikhu/ui` / colour/font variable in `theme.css` |
+| Turbo/asset sync | `dev`/`build`/`typecheck`/`test`/`lint` across workspaces; copying `packages/assets/public` to app `public/` |
+| Migration/seed | SQL+meta in `apps/api/drizzle/` from `schema.ts`; seed tracks admin/content via `content_seed_state` |
+| Compose/better-auth | `compose.yaml` profiles `dev|prod` selected by `APP_ENV` via `bun run compose`; cookie auth with `Origin`+JSON checks |
+| Role/workflow | `admin|editor|reviewer|author|inactive` + keys in `packages/contracts`; news `draft→pending→published`, reject→`revision` |
+| `/api` proxy/media | Frontends proxy `/api/*`; media URLs root-relative `/api/media/{id}` |
+| Doctor/smoke/feature map | Read-only setup check / GET stack check / `docs/feature-map.md` + `synced-at` stale marker |
+| Gates/hooks | Repo checks + git hooks enforcing them |
 
 ## Must never happen
 
-- Commit `.env`, `.env.prod`, `apps/api/seed/` or `petrik-seed.tgz`; paste env values into prompts,
-  issues or logs; `docker compose down -v` on a cared-about DB; hand-edit committed migrations;
-  force-push shared branches.
-- Break `AGENTS.md` Hard rules: unsanitised `contentHtml`/DB HTML, trusted declared MIME, UI-only
-  authorization, skipped permission/ownership/workflow, over-permission grants, self role/permission
-  edits, published `api`/`db`, skipped origin/JSON checks, `TRUST_PROXY` without proxy, dev secrets
-  in prod, prod env changes without compose/`env.ts`/docs, raw colours/new fonts outside `theme.css`,
-  `rounded-lg` cards, `py-*` sections, second styling system, page builder, public sign-up.
-- Add dependencies without asking; weaken lint/tests/secret scan/hooks; add code comments instead of
-  names/types/tests/docs; delete `AGENTS.md` rules without a gate; leave stale docs; ship with
-  `bun run verify` failing.
+- Commit `.env`, `apps/api/seed/` or `petrik-seed.tgz`; paste env values in prompts/issues/logs;
+  `bun run compose down -v` on a cared-about DB; hand-edit committed migrations; force-push shared
+  branches.
+- Import one app from another (or apps from packages); duplicate shared schemas/primitives/tokens/
+  styles/assets; edit generated `apps/*/public` copies; add a second styling system/page builder.
+- Break AGENTS Hard rules: unsanitised `contentHtml`/DB HTML, trusted declared MIME, UI-only auth,
+  skipped permission/ownership/workflow, over-permission grants, self role/permission edits,
+  published `api`/`db`, skipped origin/JSON checks, `TRUST_PROXY` without proxy, dev secrets in prod,
+  prod env without compose/`env.ts`/docs, raw colours/new fonts outside `packages/ui/src/theme.css`, `rounded-lg`
+  cards, `py-*` sections, public sign-up.
+- Add deps without asking; weaken lint/tests/secret scan/hooks; add comments instead of
+  names/types/tests/docs; add `TODO`/`FIXME`/`HACK`/`any`; delete AGENTS rules without a gate; leave
+  stale docs; ship with `bun run verify` failing.
 
 ## Definition of done
 
-- [ ] Change matches the request, no extra scope.
-- [ ] `bun run verify --docker` exits 0 after the last edit (or failing step reported, not hidden).
-- [ ] Changed pure logic has a test that fails if broken.
-- [ ] User-facing flow driven per `verify-petrikhu` or browser; API/SEO via `bun run smoke` or curl.
-- [ ] `AGENTS.md` (and `CREATE.md`/`README.md` if rules changed), `docs/feature-map.md`, `todos.md`
-      match the change.
-- [ ] No `.env*`, secrets, seed snapshots or build output in the diff.
+- [ ] Change matches request, no extra scope.
+- [ ] Stays in owning workspace/package; shared contracts/UI/tokens/assets edited canonically; no
+      app→app imports, duplicates or generated copies.
+- [ ] `bun run verify --docker` exits 0 after last edit (or failing step reported).
+- [ ] Every code change has tests + lint + typecheck; changed pure logic test fails if broken.
+- [ ] User-facing flow driven per `verify-petrikhu`/browser; API/SEO via `bun run smoke`/curl.
+- [ ] AGENTS + README/skills if rules changed, feature-map, local gitignored todos match change.
+- [ ] No `.env*`, secrets, seed snapshots, generated asset copies or build output in diff.
+
+## Compose, deploy and troubleshooting
+
+- `compose.yaml` has profiles `dev` (`db`, `api`, `admin`, `web`; published localhost ports 5432/3001/
+  3002/3003) and `prod` (`db-prod`, `api-prod`, `admin-prod`, `web-prod`, `tunnel` with internal
+  aliases; no published host ports; `tunnel` only in prod). `bun run compose up|down|logs` reads
+  `APP_ENV` (default `dev`; dev injects placeholder env, prod requires real values).
+- Deployment is a Launchpad compose project: hostnames `petrik.zsombor.dev` (web + `/api` proxy; tunnel
+  target `http://web:4321`) and `petrik-admin.zsombor.dev` (admin + `/api` proxy; tunnel target
+  `http://admin:80`), via panel Traefik + Cloudflare tunnel or stack `tunnel` (never both); admin
+  behind Cloudflare Access. Prod requires real https `SITE_ORIGIN`/`ADMIN_ORIGIN`, URL-safe
+  `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
+  `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
+  copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI
+  mirrors verify + dev/prod profile config + dev image build; `verify --docker` checks both profiles.
+- Troubleshooting: `502` site -> `web` listens `4321`, health `/`; no news -> `API_INTERNAL_URL=
+  http://api:3001` + `api` health; `/api` 500 -> entry `node server.mjs` (not `dist/server/entry.mjs`);
+  admin invalid origin/403 -> `ADMIN_ORIGIN` exact scheme+host (no slash) + request `Origin` allowed
+  (public origin rejected for admin writes); JSON 415 -> `Content-Type: application/json`; admin 401
+  -> `ADMIN_ORIGIN` + `VITE_API_URL` + nginx `/api/` proxy; API exits -> dev `BETTER_AUTH_SECRET`/
+  `ADMIN_PASSWORD` still defaults; 429 -> `TRUST_PROXY=true` behind proxy overwriting client IP;
+  tunnel `failed to authenticate` -> rotate `CLOUDFLARE_TUNNEL_TOKEN`; missing `${VAR:?}` -> fill env;
+  web exit 132 -> CPU lacks AVX2; root `overrides` pins `@astrojs/compiler-binding` 0.5.2 (drop once
+  upstream fixes); missing `@petrikhu/*` -> root build context copies `apps/` + `packages/`; shared
+  assets missing -> sync from `packages/assets/public`.
 
 ## Where to look next
 
-`AGENTS.md` (agent manual) · `CREATE.md` (page contract) · `deploy.md` (Launchpad runbook) ·
-`docs/feature-map.md` (features→files→evidence) · `todos.md` (open issues) · `docs/mistakes.md`
-(mistakes→gates) · `.agents/skills/*/SKILL.md` (task workflows).
+`AGENTS.md` · `docs/feature-map.md` · local gitignored `todos.md` · `docs/mistakes.md` ·
+`.agents/skills/*/SKILL.md` (`petrik-create` for new pages).

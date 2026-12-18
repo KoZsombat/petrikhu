@@ -4,7 +4,7 @@ import { NavLink, Navigate, Outlet, useNavigate } from "react-router";
 import { authClient } from "../lib/auth-client";
 import { getMyPermissions } from "../lib/api";
 import { PermissionsContext } from "../lib/permissions";
-import { button } from "../lib/ui";
+import { Button } from "@petrikhu/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const NAV = [
@@ -95,8 +95,7 @@ export function ProtectedLayout() {
             <div className="ml-auto flex items-center gap-3">
               <LanguageSwitch />
               <span className="text-xs text-faint">{session.user.email}</span>
-              <button
-                className={button}
+              <Button
                 type="button"
                 onClick={async () => {
                   await authClient.signOut();
@@ -104,7 +103,7 @@ export function ProtectedLayout() {
                 }}
               >
                 <LogOut className="size-4" aria-hidden /> Kilépés
-              </button>
+              </Button>
             </div>
           </div>
 

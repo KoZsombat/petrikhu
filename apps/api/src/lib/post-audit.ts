@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { postAuditLog } from "../db/schema";
-import type { PostStatus } from "../types/postTypes";
+import type { PostStatus } from "@petrikhu/contracts";
 
 type PostAuditAction =
   | "created"

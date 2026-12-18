@@ -1,14 +1,12 @@
 import { LogIn } from "lucide-react";
 import { useRef } from "react";
+import { Button, Field, FormError, Input } from "@petrikhu/ui";
 import {
-  FieldError,
-  SubmitButton,
   useFieldErrors,
   useFormSubmit,
 } from "../components/auth-ui";
 import { authClient } from "../lib/auth-client";
 import { loginSchema } from "../lib/schemas";
-import { field, form, formError, input } from "../lib/ui";
 
 export function LoginPage() {
   const { errors, apply, clear } = useFieldErrors();
@@ -48,18 +46,12 @@ export function LoginPage() {
           Adminisztrációs felület. Új fiókot csak adminisztrátor hozhat létre.
         </p>
 
-        <form className={form} onSubmit={onSubmit} noValidate>
-          {submitError ? (
-            <p className={formError} role="alert">
-              {submitError}
-            </p>
-          ) : null}
+        <form className="flex flex-col gap-3.5" onSubmit={onSubmit} noValidate>
+          <FormError>{submitError}</FormError>
 
-          <label className={field}>
-            <span>E-mail</span>
-            <input
+          <Field label="E-mail" error={errors.email} errorId="login-email-error">
+            <Input
               ref={emailRef}
-              className={input}
               name="email"
               type="email"
               autoComplete="username"
@@ -68,14 +60,11 @@ export function LoginPage() {
               aria-invalid={errors.email ? true : undefined}
               aria-describedby={errors.email ? "login-email-error" : undefined}
             />
-            <FieldError id="login-email-error" message={errors.email} />
-          </label>
+          </Field>
 
-          <label className={field}>
-            <span>Jelszó</span>
-            <input
+          <Field label="Jelszó" error={errors.password} errorId="login-password-error">
+            <Input
               ref={passwordRef}
-              className={input}
               name="password"
               type="password"
               autoComplete="current-password"
@@ -83,12 +72,11 @@ export function LoginPage() {
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? "login-password-error" : undefined}
             />
-            <FieldError id="login-password-error" message={errors.password} />
-          </label>
+          </Field>
 
-          <SubmitButton pending={pending}>
+          <Button variant="primary" block type="submit" disabled={pending}>
             <LogIn className="size-4" aria-hidden /> Belépés
-          </SubmitButton>
+          </Button>
         </form>
 
         <p className="mt-4 border-t border-line-soft pt-4 text-[12.5px] leading-relaxed text-faint">

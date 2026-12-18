@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { siteSettings, teachers } from "../db/schema";
 import { getFilcRoomCounts } from "../lib/filc";
-import { DEFAULT_STUDENT_COUNT } from "../types/settingsTypes";
+import { DEFAULT_STUDENT_COUNT } from "@petrikhu/contracts";
 
 export const registerStatsRoutes = (app: Hono) => {
   app.get("/api/stats", async (c) => {

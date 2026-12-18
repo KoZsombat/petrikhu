@@ -12,10 +12,22 @@ import {
 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { FieldError, useFieldErrors } from "../components/auth-ui";
-import { Dialog } from "../components/Dialog";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  FieldError,
+  FormError,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  Textarea,
+} from "@petrikhu/ui";
+import type { BadgeVariant } from "@petrikhu/ui";
+import { useFieldErrors } from "../components/auth-ui";
 import { ImageField } from "../components/ImageField";
-import { PageHeader } from "../components/PageHeader";
 import { RichTextEditor } from "../components/RichTextEditor";
 import { usePermissions } from "../lib/permissions";
 import { POST_TEMPLATES } from "../lib/postTemplates";
@@ -42,29 +54,17 @@ import {
 } from "../lib/schemas";
 import {
   actions,
-  badge,
-  badgeLive,
-  badgePending,
-  badgeRevision,
-  button,
-  buttonPrimary,
   code,
   empty,
   field,
   form,
-  formError,
   formRow,
-  iconButton,
-  iconButtonDanger,
-  input,
   muted,
   page as pageClass,
-  panel,
   panelTitle,
   table,
   tableWrap,
   td,
-  textarea,
   th,
 } from "../lib/ui";
 
@@ -90,11 +90,11 @@ const AUDIT_LABEL: Record<string, string> = {
   deleted: "Törölve",
 };
 
-const STATUS_BADGE: Record<Post["status"], string> = {
-  draft: badge,
-  pending: badgePending,
-  revision: badgeRevision,
-  published: badgeLive,
+const STATUS_BADGE: Record<Post["status"], BadgeVariant> = {
+  draft: "neutral",
+  pending: "pending",
+  revision: "revision",
+  published: "live",
 };
 
 const formatDate = (value: string | null) =>
@@ -379,59 +379,59 @@ export function PostsPage() {
   const renderActions = (post: Post) => (
     <div className={actions}>
       {post.actions.edit ? (
-        <button
-          className={iconButton}
+        <Button
+          variant="icon"
           type="button"
           title="Szerkesztés"
           disabled={busyId === post.id}
           onClick={() => void startEdit(post)}
         >
           <Pencil className="size-3.5" aria-hidden />
-        </button>
+        </Button>
       ) : null}
       {post.actions.submit ? (
-        <button
-          className={iconButton}
+        <Button
+          variant="icon"
           type="button"
           title="Beküldés jóváhagyásra"
           disabled={busyId === post.id}
           onClick={() => void submitForReview(post)}
         >
           <Send className="size-3.5" aria-hidden />
-        </button>
+        </Button>
       ) : null}
       {post.actions.review ? (
         <>
-          <button
-            className={iconButton}
+          <Button
+            variant="icon"
             type="button"
             title="Jóváhagyás és publikálás"
             disabled={busyId === post.id}
             onClick={() => openReview(post, "approve")}
           >
             <Check className="size-3.5" aria-hidden />
-          </button>
-          <button
-            className={iconButton}
+          </Button>
+          <Button
+            variant="icon"
             type="button"
             title="Visszaküldés javításra"
             disabled={busyId === post.id}
             onClick={() => openReview(post, "reject")}
           >
             <RotateCcw className="size-3.5" aria-hidden />
-          </button>
+          </Button>
         </>
       ) : null}
       {post.actions.delete ? (
-        <button
-          className={iconButtonDanger}
+        <Button
+          variant="iconDanger"
           type="button"
           title="Törlés"
           disabled={busyId === post.id}
           onClick={() => void remove(post)}
         >
           <Trash2 className="size-3.5" aria-hidden />
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -448,18 +448,18 @@ export function PostsPage() {
         }
       >
         <div className="flex flex-wrap items-center gap-2">
-          <button className={button} type="button" onClick={() => void refresh()}>
+          <Button type="button" onClick={() => void refresh()}>
             <RefreshCw className="size-4" aria-hidden /> Frissítés
-          </button>
+          </Button>
           {canCreate ? (
-            <button className={buttonPrimary} type="button" onClick={openCreate}>
+            <Button variant="primary" type="button" onClick={openCreate}>
               <Plus className="size-4" aria-hidden /> Új hír
-            </button>
+            </Button>
           ) : null}
         </div>
       </PageHeader>
 
-      {loadError ? <p className={formError}>{loadError}</p> : null}
+      <FormError>{loadError}</FormError>
 
       {!canReview && canCreate ? (
         <p className={muted}>
@@ -472,8 +472,7 @@ export function PostsPage() {
         <span className={muted}>Keresés</span>
         <span className="flex items-center gap-2">
           <Search className="size-3.5 text-faint" aria-hidden />
-          <input
-            className={input}
+          <Input
             type="search"
             value={query}
             placeholder="Cím / slug / kategória / szerző"
@@ -486,7 +485,7 @@ export function PostsPage() {
       </label>
 
       {canReview ? (
-        <section className={panel}>
+        <Panel>
           <h2 className={panelTitle}>Jóváhagyási sor</h2>
           {queue.length === 0 ? (
             <p className={empty}>Nincs jóváhagyásra váró hír.</p>
@@ -519,10 +518,10 @@ export function PostsPage() {
               </table>
             </div>
           )}
-        </section>
+        </Panel>
       ) : null}
 
-      <section className={panel}>
+      <Panel>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className={`${panelTitle} mb-0`}>{canReview ? "Összes hír" : "Saját hírek"}</h2>
         </div>
@@ -559,7 +558,7 @@ export function PostsPage() {
                     <td className={td}>{post.authorName ?? "—"}</td>
                     <td className={td}>{post.category}</td>
                     <td className={td}>
-                      <span className={STATUS_BADGE[post.status]}>{STATUS_LABEL[post.status]}</span>
+                      <Badge variant={STATUS_BADGE[post.status]}>{STATUS_LABEL[post.status]}</Badge>
                     </td>
                     <td className={td}>{formatDate(post.publishedAt ?? post.createdAt)}</td>
                     <td className={td}>{renderActions(post)}</td>
@@ -576,16 +575,16 @@ export function PostsPage() {
               {tablePosts.length} találat · {currentPage}/{totalPages}. oldal
             </span>
             <div className="flex items-center gap-2">
-              <button className={button} type="button" disabled={currentPage <= 1} onClick={() => setPage((v) => Math.max(1, v - 1))}>
+              <Button type="button" disabled={currentPage <= 1} onClick={() => setPage((v) => Math.max(1, v - 1))}>
                 Előző
-              </button>
-              <button className={button} type="button" disabled={currentPage >= totalPages} onClick={() => setPage((v) => Math.min(totalPages, v + 1))}>
+              </Button>
+              <Button type="button" disabled={currentPage >= totalPages} onClick={() => setPage((v) => Math.min(totalPages, v + 1))}>
                 Következő
-              </button>
+              </Button>
             </div>
           </div>
         ) : null}
-      </section>
+      </Panel>
 
       <Dialog
         open={formOpen}
@@ -596,31 +595,28 @@ export function PostsPage() {
         }}
       >
         <form className={form} onSubmit={handleSubmit} noValidate>
-          {submitError ? <p className={formError}>{submitError}</p> : null}
+          <FormError>{submitError}</FormError>
 
           {editing?.status === "revision" ? (
-            <div className={formError}>
+            <FormError>
               <strong>Javításra visszaküldve.</strong>
               {editing.reviewNote ? <> Indoklás: {editing.reviewNote}</> : null} Javítás után a lista
               nézetben küldheted be újra.
-            </div>
+            </FormError>
           ) : null}
 
           {!editing ? (
-            <label className={field}>
-              <span>Sablon</span>
-              <select className={input} value={templateId} onChange={(event) => applyTemplate(event.target.value)}>
+            <Field label="Sablon">
+              <Select value={templateId} onChange={(event) => applyTemplate(event.target.value)}>
                 {POST_TEMPLATES.map((template) => (
                   <option key={template.id} value={template.id}>{template.label}</option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
           ) : null}
 
-          <label className={field}>
-            <span>Cím</span>
-            <input
-              className={input}
+          <Field label="Cím" error={fieldErrors.title}>
+            <Input
               value={draft.title}
               onChange={(event) => {
                 const title = event.target.value;
@@ -631,22 +627,18 @@ export function PostsPage() {
                 }));
               }}
             />
-            <FieldError message={fieldErrors.title} />
-          </label>
+          </Field>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Slug</span>
-              <input
-                className={input}
+            <Field label="Slug" error={fieldErrors.slug}>
+              <Input
                 value={draft.slug}
                 onChange={(event) => {
                   setSlugEdited(true);
                   setDraft((current) => ({ ...current, slug: event.target.value }));
                 }}
               />
-              <FieldError message={fieldErrors.slug} />
-            </label>
+            </Field>
             <div className={field}>
               <div className="flex items-center justify-between gap-2">
                 <span>Kategória</span>
@@ -656,8 +648,7 @@ export function PostsPage() {
                   </button>
                 ) : null}
               </div>
-              <select
-                className={input}
+              <Select
                 value={draft.category}
                 onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}
               >
@@ -667,27 +658,23 @@ export function PostsPage() {
                 {categories.map((entry) => (
                   <option key={entry.id} value={entry.title}>{entry.title}</option>
                 ))}
-              </select>
+              </Select>
               <FieldError message={fieldErrors.category} />
             </div>
           </div>
 
-          <label className={field}>
-            <span>Kivonat</span>
-            <input
-              className={input}
+          <Field label="Kivonat">
+            <Input
               value={draft.excerpt}
               onChange={(event) => setDraft((current) => ({ ...current, excerpt: event.target.value }))}
             />
-          </label>
+          </Field>
 
-          <div className={field}>
-            <span>Borítókép</span>
+          <Field as="div" label="Borítókép">
             <ImageField value={draft.image} onChange={(image) => setDraft((current) => ({ ...current, image }))} />
-          </div>
+          </Field>
 
-          <div className={field}>
-            <span>Tartalom</span>
+          <Field as="div" label="Tartalom" error={fieldErrors.content}>
             <RichTextEditor
               key={`${editing?.id ?? "new"}-${editorKey}`}
               initialContent={contentHtml}
@@ -696,12 +683,10 @@ export function PostsPage() {
                 setPlainText(text);
               }}
             />
-            <FieldError message={fieldErrors.content} />
-          </div>
+          </Field>
 
           {editing && history.length > 0 ? (
-            <div className={field}>
-              <span>Előzmények</span>
+            <Field as="div" label="Előzmények">
               <ul className="flex flex-col gap-1.5 text-[12.5px] text-soft">
                 {history.map((entry) => (
                   <li key={entry.id}>
@@ -711,7 +696,7 @@ export function PostsPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Field>
           ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -720,10 +705,10 @@ export function PostsPage() {
                 ? "A mentés nem változtatja meg a hír állapotát."
                 : "Az új hír piszkozatként jön létre; beküldés után jóváhagyásra vár."}
             </p>
-            <button className={buttonPrimary} type="submit" disabled={saving}>
+            <Button variant="primary" type="submit" disabled={saving}>
               {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
               {editing ? "Mentés" : "Piszkozat létrehozása"}
-            </button>
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -734,22 +719,20 @@ export function PostsPage() {
         onClose={() => setReview(null)}
       >
         <form className={form} onSubmit={submitReview} noValidate>
-          {reviewError ? <p className={formError}>{reviewError}</p> : null}
+          <FormError>{reviewError}</FormError>
 
           <p className="text-[13.5px] text-soft">
             {review?.post.title}
             <span className={code}> · {review?.post.authorName ?? "ismeretlen szerző"}</span>
           </p>
 
-          <label className={field}>
-            <span>{review?.decision === "approve" ? "Megjegyzés (nem kötelező)" : "Indoklás (kötelező)"}</span>
-            <textarea
-              className={textarea}
+          <Field label={review?.decision === "approve" ? "Megjegyzés (nem kötelező)" : "Indoklás (kötelező)"}>
+            <Textarea
               rows={4}
               value={reviewNote}
               onChange={(event) => setReviewNote(event.target.value)}
             />
-          </label>
+          </Field>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className={muted}>
@@ -757,7 +740,7 @@ export function PostsPage() {
                 ? "Jóváhagyás után a hír azonnal publikálásra kerül."
                 : "A szerző az indoklást látja, javíthat és újraküldheti a hírt."}
             </p>
-            <button className={buttonPrimary} type="submit" disabled={reviewSaving}>
+            <Button variant="primary" type="submit" disabled={reviewSaving}>
               {reviewSaving ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
               ) : review?.decision === "approve" ? (
@@ -766,7 +749,7 @@ export function PostsPage() {
                 <History className="size-4" aria-hidden />
               )}
               {review?.decision === "approve" ? "Jóváhagyás" : "Visszaküldés"}
-            </button>
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -777,12 +760,10 @@ export function PostsPage() {
         onClose={() => setCategoryOpen(false)}
       >
         <form className={form} onSubmit={submitCategory} noValidate>
-          {categoryError ? <p className={formError}>{categoryError}</p> : null}
+          <FormError>{categoryError}</FormError>
 
-          <label className={field}>
-            <span>Név</span>
-            <input
-              className={input}
+          <Field label="Név">
+            <Input
               value={categoryDraft.title}
               onChange={(event) => {
                 const title = event.target.value;
@@ -793,36 +774,32 @@ export function PostsPage() {
                 }));
               }}
             />
-          </label>
+          </Field>
 
           <div className={formRow}>
-            <label className={field}>
-              <span>Slug</span>
-              <input
-                className={input}
+            <Field label="Slug">
+              <Input
                 value={categoryDraft.slug}
                 onChange={(event) => {
                   setCategorySlugEdited(true);
                   setCategoryDraft((current) => ({ ...current, slug: event.target.value }));
                 }}
               />
-            </label>
-            <label className={field}>
-              <span>Sorrend</span>
-              <input
-                className={input}
+            </Field>
+            <Field label="Sorrend">
+              <Input
                 type="number"
                 min={0}
                 value={categoryDraft.sortOrder}
                 onChange={(event) => setCategoryDraft((current) => ({ ...current, sortOrder: Number(event.target.value) || 0 }))}
               />
-            </label>
+            </Field>
           </div>
 
-          <button className={buttonPrimary} type="submit" disabled={categorySaving}>
+          <Button variant="primary" type="submit" disabled={categorySaving}>
             {categorySaving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
             Kategória létrehozása
-          </button>
+          </Button>
         </form>
       </Dialog>
     </div>

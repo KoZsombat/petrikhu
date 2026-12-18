@@ -1,18 +1,24 @@
 {
   "name": "petrikhu",
   "private": true,
+  "packageManager": "bun@1.4.5",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "overrides": {
     "@astrojs/compiler-binding": "0.5.2"
   },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
   "scripts": {
-    "dev": "bun --env-file=.env run --filter '*' dev",
-    "build": "bun run --filter '*' build",
-    "typecheck": "bun run --filter '*' typecheck",
-    "lint": "bun scripts/lint.ts",
-    "test": "bun test",
+    "compose": "bun scripts/compose.ts",
+    "dev": "bun --env-file=.env run turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
     "secret-scan": "bun scripts/secret-scan.ts",
     "doctor": "bun scripts/doctor.ts",
     "verify": "bun scripts/verify.ts",
@@ -22,8 +28,8 @@
     "ci": "bun run verify",
     "db:generate": "bun run --cwd apps/api db:generate",
     "db:migrate": "bun --env-file=.env run --cwd apps/api db:migrate",
-    "docker:up": "docker compose up --build",
-    "docker:down": "docker compose down -v",
+    "docker:up": "bun scripts/compose.ts up --build",
+    "docker:down": "bun scripts/compose.ts down -v",
     "dev:api": "bun --env-file=.env run --cwd apps/api dev",
     "dev:admin": "bun --env-file=.env run --cwd apps/admin dev",
     "dev:web": "bun --env-file=.env run --cwd apps/web dev",

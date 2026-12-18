@@ -1,9 +1,18 @@
 import { Check, KeyRound, Loader2, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { FieldError, useFieldErrors } from "../components/auth-ui";
-import { Dialog } from "../components/Dialog";
-import { PageHeader } from "../components/PageHeader";
+import {
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  FormError,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+} from "@petrikhu/ui";
+import { useFieldErrors } from "../components/auth-ui";
 import { PermissionPicker } from "../components/PermissionPicker";
 import { authClient } from "../lib/auth-client";
 import {
@@ -26,21 +35,12 @@ import {
 } from "../lib/schemas";
 import {
   actions,
-  badgePending,
-  buttonPrimary,
   code,
   empty,
-  field,
   form,
-  formError,
-  iconButton,
-  iconButtonDanger,
-  input,
   muted,
   page,
-  panel,
   panelTitle,
-  select,
   table,
   tableWrap,
   td,
@@ -102,10 +102,10 @@ export function UsersPage() {
   if (!canView) {
     return (
       <div className={page}>
-        <section className={panel}>
+        <Panel>
           <h2 className={panelTitle}>Nincs jogosultság</h2>
           <p className={muted}>A felhasználók kezeléséhez `users.view` jogosultság szükséges.</p>
-        </section>
+        </Panel>
       </div>
     );
   }
@@ -204,15 +204,15 @@ export function UsersPage() {
         subtitle="Fiókok és jogosultságok kezelése."
       >
         {canManage ? (
-          <button className={buttonPrimary} type="button" onClick={() => setFormOpen(true)}>
+          <Button variant="primary" type="button" onClick={() => setFormOpen(true)}>
             <Plus className="size-4" aria-hidden /> Új felhasználó
-          </button>
+          </Button>
         ) : null}
       </PageHeader>
 
-      {error ? <p className={formError} role="alert">{error}</p> : null}
+      <FormError>{error}</FormError>
 
-      <section className={panel}>
+      <Panel>
         <h2 className={panelTitle}>Fiókok</h2>
 
         {users === null ? (
@@ -236,14 +236,13 @@ export function UsersPage() {
                     <td className={td}>
                       <strong>{entry.name}</strong>
                       {entry.isSeededAdmin ? (
-                        <div><span className={badgePending}>Rendszer-admin</span></div>
+                        <div><Badge variant="pending">Rendszer-admin</Badge></div>
                       ) : null}
                     </td>
                     <td className={td}>{entry.email}</td>
                     <td className={td}>
                       {canManage && !entry.isSeededAdmin && entry.id !== currentId ? (
-                        <select
-                          className={select}
+                        <Select
                           value={entry.role}
                           aria-label={`Szerepkör — ${entry.email}`}
                           onChange={(event) => void changeRole(entry, event.target.value as Role)}
@@ -253,7 +252,7 @@ export function UsersPage() {
                               {ROLE_LABELS[role]}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       ) : (
                         <span className={code}>{ROLE_LABELS[entry.role]}</span>
                       )}
@@ -265,24 +264,24 @@ export function UsersPage() {
                     <td className={td}>
                       <div className={actions}>
                         {canGrant ? (
-                          <button className={iconButton} type="button" title="Jogosultságok" onClick={() => openGrants(entry)}>
+                          <Button variant="icon" type="button" title="Jogosultságok" onClick={() => openGrants(entry)}>
                             <ShieldCheck className="size-3.5" aria-hidden />
-                          </button>
+                          </Button>
                         ) : null}
                         {canManage ? (
                           <>
-                            <button className={iconButton} type="button" title="Jelszó visszaállítása" onClick={() => void resetPassword(entry)}>
+                            <Button variant="icon" type="button" title="Jelszó visszaállítása" onClick={() => void resetPassword(entry)}>
                               <KeyRound className="size-3.5" aria-hidden />
-                            </button>
-                            <button
-                              className={iconButtonDanger}
+                            </Button>
+                            <Button
+                              variant="iconDanger"
                               type="button"
                               title="Törlés"
                               disabled={entry.isSeededAdmin || entry.id === currentId}
                               onClick={() => void remove(entry)}
                             >
                               <Trash2 className="size-3.5" aria-hidden />
-                            </button>
+                            </Button>
                           </>
                         ) : null}
                       </div>
@@ -293,7 +292,7 @@ export function UsersPage() {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
 
       <Dialog
         open={formOpen}
@@ -306,50 +305,39 @@ export function UsersPage() {
         }}
       >
         <form className={form} onSubmit={submit} noValidate>
-          {submitError ? <p className={formError} role="alert">{submitError}</p> : null}
+          <FormError>{submitError}</FormError>
 
-          <label className={field}>
-            <span>Név</span>
-            <input
-              className={input}
+          <Field label="Név" error={fieldErrors.name} errorId="user-name-error">
+            <Input
               value={draft.name}
               aria-invalid={Boolean(fieldErrors.name)}
               aria-describedby={fieldErrors.name ? "user-name-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
             />
-            <FieldError id="user-name-error" message={fieldErrors.name} />
-          </label>
+          </Field>
 
-          <label className={field}>
-            <span>E-mail</span>
-            <input
-              className={input}
+          <Field label="E-mail" error={fieldErrors.email} errorId="user-email-error">
+            <Input
               type="email"
               value={draft.email}
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? "user-email-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value }))}
             />
-            <FieldError id="user-email-error" message={fieldErrors.email} />
-          </label>
+          </Field>
 
-          <label className={field}>
-            <span>Jelszó</span>
-            <input
-              className={input}
+          <Field label="Jelszó" error={fieldErrors.password} errorId="user-password-error">
+            <Input
               type="password"
               value={draft.password}
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? "user-password-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, password: event.target.value }))}
             />
-            <FieldError id="user-password-error" message={fieldErrors.password} />
-          </label>
+          </Field>
 
-          <label className={field}>
-            <span>Szerepkör</span>
-            <select
-              className={select}
+          <Field label="Szerepkör">
+            <Select
               value={draft.role}
               onChange={(event) => setDraft((c) => ({ ...c, role: event.target.value as Role }))}
             >
@@ -358,25 +346,24 @@ export function UsersPage() {
                   {ROLE_LABELS[role]}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className={muted}>
               A szerepkör alapértelmezett jogosultságait a lenti lista egészíti ki.
             </p>
-          </label>
+          </Field>
 
-          <div className={field}>
-            <span>További jogosultságok</span>
+          <Field as="div" label="További jogosultságok">
             <PermissionPicker
               catalog={catalog}
               value={draft.permissions}
               onChange={(next) => setDraft((c) => ({ ...c, permissions: next }))}
             />
-          </div>
+          </Field>
 
-          <button className={buttonPrimary} type="submit" disabled={saving}>
+          <Button variant="primary" type="submit" disabled={saving}>
             {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
             Felhasználó létrehozása
-          </button>
+          </Button>
         </form>
       </Dialog>
 
@@ -390,7 +377,7 @@ export function UsersPage() {
             A fiók a szerepkör alapértelmezett jogosultságai mellett a kijelölt további jogosultságokkal rendelkezik. A módosítás a következő kérésnél érvényes.
           </p>
 
-          {grantError ? <p className={formError} role="alert">{grantError}</p> : null}
+          <FormError>{grantError}</FormError>
 
           <PermissionPicker
             catalog={catalog}
@@ -398,10 +385,10 @@ export function UsersPage() {
             onChange={(next) => setGrantSelection(new Set(next))}
           />
 
-          <button className={buttonPrimary} type="button" disabled={grantSaving || catalog === null} onClick={() => void saveGrants()}>
+          <Button variant="primary" type="button" disabled={grantSaving || catalog === null} onClick={() => void saveGrants()}>
             {grantSaving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ShieldCheck className="size-4" aria-hidden />}
             Jogosultságok mentése
-          </button>
+          </Button>
         </div>
       </Dialog>
     </div>

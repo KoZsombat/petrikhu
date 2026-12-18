@@ -1,36 +1,18 @@
 
-export interface PostSummary {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  category: string;
-  image: string | null;
-  gallery: string[];
-  publishedAt: string;
-  updatedAt: string;
-}
+import type {
+  Document,
+  DocumentCategory,
+  PostCategory,
+  PublicPost,
+  PublicPostSummary,
+  PublicTeacher,
+  SiteStats,
+} from "@petrikhu/contracts";
 
-export interface Post extends PostSummary {
-  content: string;
-  contentHtml: string | null;
-}
-
-export interface PostCategory {
-  id: string;
-  slug: string;
-  title: string;
-  sortOrder: number;
-}
-
-export interface Teacher {
-  id: string;
-  name: string;
-  role: string;
-  email: string | null;
-  room: string | null;
-  photo: string | null;
-}
+export type PostSummary = PublicPostSummary;
+export type Post = PublicPost;
+export type { PostCategory, SiteStats };
+export type Teacher = PublicTeacher;
 
 const API_URL =
   import.meta.env.API_INTERNAL_URL ??
@@ -71,13 +53,6 @@ export async function getTeachers(): Promise<Teacher[]> {
   return get<Teacher[]>("/api/teachers");
 }
 
-export interface SiteStats {
-  teachers: number;
-  students: string;
-  classrooms: number | null;
-  labs: number | null;
-}
-
 export async function getStats(): Promise<SiteStats | null> {
   try {
     return await get<SiteStats>("/api/stats");
@@ -86,22 +61,17 @@ export async function getStats(): Promise<SiteStats | null> {
   }
 }
 
-export interface LibraryDoc {
-  slug: string;
-  title: string;
-  file: string | null;
-  protected?: boolean;
-}
+export type LibraryDoc = Pick<Document, "slug" | "title" | "file"> & {
+  protected?: Document["protected"];
+};
 
-export interface LibraryCategory {
-  slug: string;
-  title: string;
+export type LibraryCategory = Pick<DocumentCategory, "slug" | "title"> & {
   docs: LibraryDoc[];
-}
+};
 
-export interface Library {
+export type Library = {
   categories: LibraryCategory[];
-}
+};
 
 export function getDocuments(): Promise<Library> {
   return get<Library>("/api/documents", { categories: [] }, "documents");

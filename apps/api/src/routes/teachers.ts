@@ -5,7 +5,7 @@ import { teachers } from "../db/schema";
 import { requirePermission } from "../middleware/auth";
 import { deleteOr404 } from "../lib/http";
 import { relativizeMedia } from "../lib/media-url";
-import { teacherInputSchema, teacherUpdateSchema } from "../types/teacherTypes";
+import { teacherInputSchema, teacherUpdateSchema } from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
 const toPublicTeacher = (teacher: typeof teachers.$inferSelect) => ({

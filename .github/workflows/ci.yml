@@ -20,7 +20,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -29,7 +29,7 @@ jobs:
         run: bun run lint
 
       - name: Unit tests
-        run: bun test
+        run: bun run test
 
       - name: Secret scan
         run: bun run secret-scan
@@ -52,12 +52,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate compose file
-        run: docker compose config --quiet
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
 
-      - name: Validate production compose file
-        run: docker compose -f compose.prod.yaml config --quiet
+      - name: Validate dev compose
+        run: bun scripts/compose.ts config --quiet
         env:
+          APP_ENV: dev
+
+      - name: Validate prod compose
+        run: bun scripts/compose.ts config --quiet
+        env:
+          APP_ENV: prod
           SITE_ORIGIN: https://ci.example.com
           ADMIN_ORIGIN: https://admin.ci.example.com
           POSTGRES_USER: petrik
@@ -69,4 +76,4 @@ jobs:
           CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder
 
       - name: Build images
-        run: docker compose build
+        run: docker compose -f compose.yaml --profile dev build

@@ -348,7 +348,8 @@ function main() {
   }
 
   const appSource = listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx)$/.test(name));
-  for (const file of appSource) {
+  const packageSource = listFiles("packages", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx)$/.test(name));
+  for (const file of [...appSource, ...packageSource]) {
     scanText(
       file,
       /(?::\s*any\b|\bas\s+any\b|<any>|\bany\[\])/g,
@@ -409,7 +410,31 @@ function main() {
     }
   }
 
-  for (const file of listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|astro|css)$/.test(name))) {
+  const packageCode = listFiles("packages", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|astro|css)$/.test(name));
+  for (const file of packageCode) {
+    const text = readFileSync(join(ROOT, file), "utf8");
+    const imports = /(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+    let m: RegExpExecArray | null;
+    while ((m = imports.exec(text))) {
+      const spec = m[1];
+      if (!spec.startsWith(".")) continue;
+      const resolved = posix.normalize(posix.join(posix.dirname(file), spec));
+      if (/^apps\//.test(resolved) || !resolved.startsWith("packages/")) {
+        findings.push({
+          rule: "boundary/package",
+          file,
+          line: lineAt(text, m.index),
+          message: `import "${spec}" escapes the package boundary`,
+          fix: "import a workspace dependency by package name or keep shared code inside packages/<name>",
+        });
+      }
+    }
+  }
+
+  for (const file of [
+    ...listFiles("apps", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|astro|css)$/.test(name)),
+    ...listFiles("packages", (rel, name) => /\/src\//.test(rel) && /\.(ts|tsx|css)$/.test(name)),
+  ]) {
     scanText(
       file,
       /\b(?:TODO|FIXME|HACK)\b/g,
@@ -424,8 +449,7 @@ function main() {
     ".github/workflows/ci.yml",
     ".gitignore",
     ".dockerignore",
-    "compose.prod.yaml",
-    "docker-compose.yml",
+    "compose.yaml",
     "apps/admin/nginx.conf",
     "apps/web/Dockerfile",
     "apps/admin/Dockerfile",
@@ -433,7 +457,7 @@ function main() {
   ].filter(existsSync);
   const commentFiles = [
     ...listFiles("apps", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs|css|astro|html)$/.test(name)),
-    ...listFiles("tests", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(name)),
+    ...listFiles("packages", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs|css|astro|html)$/.test(name)),
     ...listFiles("scripts", (_rel, name) => /\.(ts|js|mjs|sh)$/.test(name)),
     ...listFiles(".githooks", () => true),
     ...configFiles,
@@ -443,8 +467,6 @@ function main() {
   const allowRoot = [
     "README.md",
     "AGENTS.md",
-    "CREATE.md",
-    "deploy.md",
     "todos.md",
     "THIRD_PARTY_NOTICES.md",
   ];
@@ -453,6 +475,7 @@ function main() {
     const allowed =
       allowRoot.includes(file) ||
       file.startsWith("docs/") ||
+      /^packages\/[^/]+\/README\.md$/.test(file) ||
       /^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(file);
     if (!allowed) {
       findings.push({

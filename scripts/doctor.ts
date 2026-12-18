@@ -31,13 +31,15 @@ try {
 
 const required = [
   "AGENTS.md",
-  "CREATE.md",
   "README.md",
-  "deploy.md",
+  "compose.yaml",
   "docs/feature-map.md",
+  "scripts/compose.ts",
   "scripts/lint.ts",
   "scripts/verify.ts",
   "scripts/secret-scan.ts",
+  "turbo.json",
+  ".agents/skills/petrik-create/SKILL.md",
   ".agents/skills/petrik-web-pages/SKILL.md",
   ".agents/skills/verify-petrikhu/SKILL.md",
   ".githooks/pre-commit",
@@ -49,6 +51,14 @@ for (const path of required) check(`file ${path}`, existsSync(path));
 for (const app of ["api", "admin", "web"]) {
   check(`app ${app}`, existsSync(`apps/${app}/package.json`) && existsSync(`apps/${app}/src`));
 }
+for (const pkg of ["contracts", "ui", "tsconfig", "assets"]) {
+  check(
+    `package ${pkg}`,
+    existsSync(`packages/${pkg}/package.json`) &&
+      (existsSync(`packages/${pkg}/src`) || existsSync(`packages/${pkg}/base.json`)),
+  );
+}
+check("turbo", existsSync("node_modules/.bin/turbo"), "turbo installed via bun install");
 check("env template", existsSync(".env.example"), "root .env.example (never commit .env)");
 
 const failed = checks.filter((c) => !c.ok);

@@ -1,4 +1,5 @@
 ---
+import { Badge } from "@petrikhu/ui";
 import Layout from "../../layouts/Layout.astro";
 import PostContent from "../../components/ui/PostContent.astro";
 import Prose from "../../components/ui/Prose.astro";
@@ -65,9 +66,9 @@ const coverRepeatsBody =
         <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs font-semibold uppercase tracking-[0.12em] text-petrikfaint">
           <time datetime={post.publishedAt}>{longDate(post.publishedAt)}</time>
           {post.category && (
-            <span class="rounded-full bg-petriktint px-2.5 py-0.5 text-petrikaccentdark">
+            <Badge variant="category">
               {post.category}
-            </span>
+            </Badge>
           )}
         </p>
 

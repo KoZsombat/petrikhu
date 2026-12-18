@@ -10,17 +10,18 @@ don't substitute for HTTP/auth/rendered pages.
 
 ## Launch
 
-Ports/setup: `README.md`; both modes need root `.env` (never print values).
+Ports/setup: `README.md`; root `.env` (never print values). `APP_ENV=dev` (default) selects compose
+profile `dev`.
 
-- **Docker:** `docker compose up --build -d`; ready when `curl -s http://localhost:3001/health`
-  returns `{"ok":true}` and `curl -s -o /dev/null -w '%{http_code}' http://localhost:3003/` prints
-  `200`.
-- **Dev:** `docker compose up -d db`, `bun run db:migrate`, then `dev:api` (:3001), `dev:admin`
-  (:5173), `dev:web` (:4321) in separate terminals; ready on same `/health`; use
-  `WEB_URL=http://localhost:4321`, admin `:5173`.
+- **Docker:** `bun run compose up --build -d` (root workspace context; images copy apps + packages +
+  lock); ready when `curl -s http://localhost:3001/health` returns `{"ok":true}` and
+  `curl -s -o /dev/null -w '%{http_code}' http://localhost:3003/` prints `200`.
+- **Dev:** `bun run compose up -d db`, `bun run db:migrate`, then root `bun run dev` (Turbo starts
+  API `:3001`, admin `:5173`, web `:4321`) or `bun run dev:api`, `dev:admin`, `dev:web` separately;
+  ready on same `/health`; use `WEB_URL=http://localhost:4321`, admin `:5173`.
 
-Teardown: `docker compose down` keeps DB volume; `down -v` only throwaway DB. Kill dev servers by
-job/PID, never process name.
+Teardown: `bun run compose down` keeps DB volume; `bun run compose down -v` only throwaway DB. Kill
+dev servers by job/PID, never process name.
 
 ## Doctor (read-only)
 
@@ -30,8 +31,10 @@ curl -sS http://localhost:3001/health
 curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:3003/ http://localhost:3003/hirek
 ```
 
-All must pass before driving. API down means dynamic pages (`/`, `/hirek`, `/tanari-kar`,
-`/dokumentumtar`, `/kereses`) cannot be verified — say so, don't guess.
+All must pass before driving. Doctor checks Bun/Node, lockfile, git hooks, required files,
+apps/packages (`contracts`, `ui`, `tsconfig`, `assets`), Turbo and root env template. API down means
+dynamic pages (`/`, `/hirek`, `/tanari-kar`, `/dokumentumtar`, `/kereses`) cannot be verified — say
+so, don't guess.
 
 ## Drive
 
@@ -41,6 +44,7 @@ All must pass before driving. API down means dynamic pages (`/`, `/hirek`, `/tan
 - Admin flows (sign-in, users/roles, post workflow, uploads): `http://localhost:3002` (dev `:5173`;
   credentials from `.env` without echoing). `apps/admin/src/pages/` (`LoginPage`, `PostsPage`,
   `UsersPage`, `SettingsPage`). DevTools MCP `lighthouse_audit`/snapshot/trace when available.
+  Shared primitives come from `packages/ui`, shared contracts from `packages/contracts`.
 - Feature journeys: `docs/feature-map.md`.
 
 ## Evidence
@@ -51,6 +55,7 @@ enough; no load-testing shared services.
 
 ## Cleanup
 
-Stop what you started (`docker compose down`, dev jobs via handles); keep evidence; never delete
-`pgdata` or files you did not create. Helpers: `smoke`->`scripts/smoke.ts` · `doctor`->
-`scripts/doctor.ts` · `verify` -> lint/tests/secret-scan/typecheck/build/feature-map.
+Stop what you started (`bun run compose down`, dev jobs via handles); keep evidence; never delete
+`pgdata` or files you did not create. Helpers: `smoke` -> `scripts/smoke.ts` · `doctor` ->
+`scripts/doctor.ts` · `verify` -> Turbo lint/tests + secret-scan/typecheck/build/feature-map (dev+prod
+compose profiles with `--docker`) · `compose` -> `scripts/compose.ts`.

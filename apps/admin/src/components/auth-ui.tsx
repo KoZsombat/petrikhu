@@ -1,29 +1,9 @@
-import { Loader2 } from "lucide-react";
-import type { ReactNode, SubmitEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useState } from "react";
 import { z } from "zod";
 import { errorMessage } from "../lib/api";
-import { buttonBlock, buttonPrimary, fieldError } from "../lib/ui";
 
 type FieldErrors = Record<string, string | undefined>;
-
-export function FieldError({ message, id }: { message?: string; id?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className={fieldError} role="alert">
-      {message}
-    </p>
-  );
-}
-
-export function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
-  return (
-    <button className={`${buttonPrimary} ${buttonBlock}`} type="submit" disabled={pending}>
-      {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-      {children}
-    </button>
-  );
-}
 
 export function useFieldErrors() {
   const [errors, setErrors] = useState<FieldErrors>({});

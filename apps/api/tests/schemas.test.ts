@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   categoryUpdateSchema,
   documentUpdateSchema,
-} from "../src/types/docTypes";
-import { postInputSchema, postUpdateSchema } from "../src/types/postTypes";
-import { teacherInputSchema, teacherUpdateSchema } from "../src/types/teacherTypes";
+  postInputSchema,
+  postUpdateSchema,
+  teacherInputSchema,
+  teacherUpdateSchema,
+} from "@petrikhu/contracts";
 
 describe("update schemas do not inject create defaults", () => {
   test.each([

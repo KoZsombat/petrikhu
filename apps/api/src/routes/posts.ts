@@ -11,15 +11,15 @@ import {
 import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
 import { sanitizePostHtml } from "../lib/sanitize";
 import { actorFrom, requireActor } from "../middleware/auth";
-import type { Permission } from "../permissions";
 import {
   adminPostListQuerySchema,
   postInputSchema,
   postListQuerySchema,
   postReviewSchema,
   postUpdateSchema,
+  type Permission,
   type PostStatus,
-} from "../types/postTypes";
+} from "@petrikhu/contracts";
 import { validateJson, validateQuery } from "../validation";
 
 type Actor = {

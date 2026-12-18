@@ -15,7 +15,7 @@ import {
   siteSettings,
   teachers,
 } from "./schema";
-import { DEFAULT_STUDENT_COUNT } from "../types/settingsTypes";
+import { DEFAULT_STUDENT_COUNT } from "@petrikhu/contracts";
 import { seedMedia, seedTeacherPhotos } from "./seed-media";
 import { seedLegacyGalleries } from "./seed-galleries";
 import { seedLegacyCategories } from "./seed-legacy-categories";

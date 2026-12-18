@@ -3,4 +3,4 @@ set -eu
 cd "$(git rev-parse --show-toplevel)"
 bun scripts/secret-scan.ts --staged
 bun run lint
-bun test
+bun run test

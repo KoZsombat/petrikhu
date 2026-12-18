@@ -3,26 +3,44 @@ import {
   OpenAPIRegistry,
   OpenApiGeneratorV31,
 } from "@asteasolutions/zod-to-openapi";
-import { z } from "zod";
-import { env } from "./env";
-import { postCategoryInputSchema, postCategoryUpdateSchema } from "./types/categoryTypes";
-import {
-  categoryInputSchema,
-  categoryUpdateSchema,
-  documentInputSchema,
-  documentUpdateSchema,
-} from "./types/docTypes";
 import {
   adminPostListQuerySchema,
+  adminUserSchema,
+  categoryInputSchema,
+  categoryUpdateSchema,
+  createUserSchema,
+  documentCategorySchema,
+  documentInputSchema,
+  documentSchema,
+  documentUpdateSchema,
+  librarySchema,
+  mediaSchema,
+  myPermissionsSchema,
+  permissionCatalogSchema,
+  permissionInfoSchema,
+  postCategoryInputSchema,
+  postCategorySchema,
+  postCategoryUpdateSchema,
+  postHistoryEntrySchema,
   postInputSchema,
   postListQuerySchema,
+  postListSchema,
   postReviewSchema,
-  postStatusSchema,
+  postSchema,
+  postSummarySchema,
   postUpdateSchema,
-} from "./types/postTypes";
-import { teacherInputSchema, teacherUpdateSchema } from "./types/teacherTypes";
-import { settingsInputSchema } from "./types/settingsTypes";
-import { createUserSchema, updateUserSchema } from "./types/userTypes";
+  publicPostSchema,
+  publicTeacherSchema,
+  settingsInputSchema,
+  siteSettingsSchema,
+  siteStatsSchema,
+  teacherInputSchema,
+  teacherSchema,
+  teacherUpdateSchema,
+  updateUserSchema,
+} from "@petrikhu/contracts";
+import { z } from "zod";
+import { env } from "./env";
 
 const registry = new OpenAPIRegistry();
 
@@ -56,177 +74,36 @@ const route = (
 const IdParams = z.object({ id: z.string() });
 const SlugParams = z.object({ slug: z.string() });
 
-const PostActionsSchema = z.object({
-  edit: z.boolean(),
-  submit: z.boolean(),
-  review: z.boolean(),
-  delete: z.boolean(),
-});
-
-const PostHistoryEntrySchema = z.object({
-  id: z.string(),
-  action: z.string(),
-  fromStatus: z.string().nullable(),
-  toStatus: z.string().nullable(),
-  note: z.string().nullable(),
-  actorName: z.string().nullable(),
-  createdAt: z.string(),
-});
-
-const PostSummarySchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  slug: z.string(),
-  excerpt: z.string(),
-  category: z.string(),
-  image: z.string().nullable(),
-  gallery: z.array(z.string()),
-  published: z.boolean(),
-  status: postStatusSchema,
-  reviewNote: z.string().nullable(),
-  authorId: z.string(),
-  authorName: z.string().nullable(),
-  submittedAt: z.string().nullable(),
-  reviewedAt: z.string().nullable(),
-  publishedAt: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  actions: PostActionsSchema,
-});
-
-const PostSchema = PostSummarySchema.extend({
-  content: z.string(),
-  contentHtml: z.string().nullable(),
-  reviewerName: z.string().nullable(),
-  history: z.array(PostHistoryEntrySchema),
-});
-
-const PublicPostSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  slug: z.string(),
-  excerpt: z.string(),
-  content: z.string(),
-  contentHtml: z.string().nullable(),
-  category: z.string(),
-  image: z.string().nullable(),
-  gallery: z.array(z.string()),
-  publishedAt: z.string(),
-  updatedAt: z.string(),
-});
-
-const PublicPostSummarySchema = PublicPostSchema.omit({
-  content: true,
-  contentHtml: true,
-});
-
-const PostListSchema = z.object({
-  posts: z.array(PublicPostSummarySchema),
-  total: z.number().int(),
-});
-
-const TeacherSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  role: z.string(),
-  email: z.string().nullable(),
-  room: z.string().nullable(),
-  photo: z.string().nullable(),
-  sortOrder: z.number().int(),
-  published: z.boolean(),
-});
-const PublicTeacherSchema = TeacherSchema.omit({ sortOrder: true, published: true });
-
-const DocumentSchema = z.object({
-  id: z.string(),
-  categoryId: z.string(),
-  slug: z.string(),
-  title: z.string(),
-  file: z.string().nullable(),
-  protected: z.boolean(),
-  sortOrder: z.number().int(),
-});
-const DocumentCategorySchema = z.object({
-  id: z.string(),
-  slug: z.string(),
-  title: z.string(),
-  sortOrder: z.number().int(),
-  docs: z.array(DocumentSchema),
-});
-const LibrarySchema = z.object({ categories: z.array(DocumentCategorySchema) });
-
-const PostCategorySchema = z.object({
-  id: z.string(),
-  slug: z.string(),
-  title: z.string(),
-  sortOrder: z.number().int(),
-});
-
-const MediaItemSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  mime: z.string(),
-  size: z.number(),
-  url: z.string(),
-  createdAt: z.string(),
-});
-
-const AdminUserSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  email: z.string(),
-  permissions: z.array(z.string()),
-  isSeededAdmin: z.boolean(),
-  createdAt: z.string(),
-});
-const PermissionInfoSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  group: z.string(),
-});
-const PermissionCatalogSchema = z.object({
-  permissions: z.array(PermissionInfoSchema),
-});
-const MyPermissionsSchema = z.object({ permissions: z.array(z.string()) });
-
-const SiteStatsSchema = z.object({
-  teachers: z.number().int(),
-  students: z.string(),
-  classrooms: z.number().int().nullable(),
-  labs: z.number().int().nullable(),
-});
-const SiteSettingsSchema = z.object({ students: z.string() });
-
 const components = {
-  Post: PostSchema,
-  PostSummary: PostSummarySchema,
-  PublicPost: PublicPostSchema,
-  PostHistoryEntry: PostHistoryEntrySchema,
-  PostList: PostListSchema,
+  Post: postSchema,
+  PostSummary: postSummarySchema,
+  PublicPost: publicPostSchema,
+  PostHistoryEntry: postHistoryEntrySchema,
+  PostList: postListSchema,
   PostInput: postInputSchema,
   PostUpdate: postUpdateSchema,
   PostReview: postReviewSchema,
-  Teacher: TeacherSchema,
-  PublicTeacher: PublicTeacherSchema,
+  Teacher: teacherSchema,
+  PublicTeacher: publicTeacherSchema,
   TeacherInput: teacherInputSchema,
   TeacherUpdate: teacherUpdateSchema,
-  Document: DocumentSchema,
-  DocumentCategory: DocumentCategorySchema,
-  DocumentLibrary: LibrarySchema,
+  Document: documentSchema,
+  DocumentCategory: documentCategorySchema,
+  DocumentLibrary: librarySchema,
   DocumentInput: documentInputSchema,
   DocumentUpdate: documentUpdateSchema,
   DocumentCategoryInput: categoryInputSchema,
   DocumentCategoryUpdate: categoryUpdateSchema,
-  PostCategory: PostCategorySchema,
+  PostCategory: postCategorySchema,
   PostCategoryInput: postCategoryInputSchema,
   PostCategoryUpdate: postCategoryUpdateSchema,
-  MediaItem: MediaItemSchema,
-  AdminUser: AdminUserSchema,
+  MediaItem: mediaSchema,
+  AdminUser: adminUserSchema,
   CreateUser: createUserSchema,
   UpdateUser: updateUserSchema,
-  PermissionInfo: PermissionInfoSchema,
-  PermissionCatalog: PermissionCatalogSchema,
-  MyPermissions: MyPermissionsSchema,
+  PermissionInfo: permissionInfoSchema,
+  PermissionCatalog: permissionCatalogSchema,
+  MyPermissions: myPermissionsSchema,
 };
 
 for (const [name, schema] of Object.entries(components)) {
@@ -242,30 +119,30 @@ registry.registerComponent("securitySchemes", "cookieAuth", {
 
 route("get", "/api/posts", ["Posts"], "List published posts", {
   request: { query: postListQuerySchema },
-  responses: { 200: ok("Published posts", PostListSchema) },
+  responses: { 200: ok("Published posts", postListSchema) },
 });
 route("get", "/api/posts/{slug}", ["Posts"], "Get a published post by slug", {
   request: { params: SlugParams },
   responses: {
-    200: ok("Post", PublicPostSchema),
+    200: ok("Post", publicPostSchema),
     404: ErrorResponse,
   },
 });
 route("get", "/api/admin/posts", ["Admin posts"], "List posts; authors only see their own", {
   security,
   request: { query: adminPostListQuerySchema },
-  responses: { 200: ok("Posts", z.array(PostSummarySchema)) },
+  responses: { 200: ok("Posts", z.array(postSummarySchema)) },
 });
 route("get", "/api/admin/posts/{id}", ["Admin posts"], "Get one post with full content", {
   security,
   request: { params: IdParams },
-  responses: { 200: ok("Post", PostSchema), 404: ErrorResponse },
+  responses: { 200: ok("Post", postSchema), 404: ErrorResponse },
 });
 route("post", "/api/admin/posts", ["Admin posts"], "Create a draft", {
   security,
   request: { body: JsonBody(postInputSchema) },
   responses: {
-    201: ok("Created post", PostSchema),
+    201: ok("Created post", postSchema),
     409: ErrorResponse,
   },
 });
@@ -273,7 +150,7 @@ route("put", "/api/admin/posts/{id}", ["Admin posts"], "Update a post", {
   security,
   request: { params: IdParams, body: JsonBody(postUpdateSchema) },
   responses: {
-    200: ok("Updated post", PostSchema),
+    200: ok("Updated post", postSchema),
     403: ErrorResponse,
     404: ErrorResponse,
     409: ErrorResponse,
@@ -299,7 +176,7 @@ route(
     security,
     request: { params: IdParams },
     responses: {
-      200: ok("Submitted post", PostSchema),
+      200: ok("Submitted post", postSchema),
       403: ErrorResponse,
       404: ErrorResponse,
       409: ErrorResponse,
@@ -315,7 +192,7 @@ route(
     security,
     request: { params: IdParams, body: JsonBody(postReviewSchema) },
     responses: {
-      200: ok("Reviewed post", PostSchema),
+      200: ok("Reviewed post", postSchema),
       400: ErrorResponse,
       403: ErrorResponse,
       404: ErrorResponse,
@@ -325,22 +202,22 @@ route(
 );
 
 route("get", "/api/teachers", ["Teachers"], "List published teachers", {
-  responses: { 200: ok("Teachers", z.array(PublicTeacherSchema)) },
+  responses: { 200: ok("Teachers", z.array(publicTeacherSchema)) },
 });
 route("get", "/api/admin/teachers", ["Admin teachers"], "List all teachers", {
   security,
-  responses: { 200: ok("Teachers", z.array(TeacherSchema)) },
+  responses: { 200: ok("Teachers", z.array(teacherSchema)) },
 });
 route("post", "/api/admin/teachers", ["Admin teachers"], "Create a teacher", {
   security,
   request: { body: JsonBody(teacherInputSchema) },
-  responses: { 201: ok("Created teacher", TeacherSchema), 409: ErrorResponse },
+  responses: { 201: ok("Created teacher", teacherSchema), 409: ErrorResponse },
 });
 route("put", "/api/admin/teachers/{id}", ["Admin teachers"], "Update a teacher", {
   security,
   request: { params: IdParams, body: JsonBody(teacherUpdateSchema) },
   responses: {
-    200: ok("Updated teacher", TeacherSchema),
+    200: ok("Updated teacher", teacherSchema),
     404: ErrorResponse,
     409: ErrorResponse,
   },
@@ -352,22 +229,22 @@ route("delete", "/api/admin/teachers/{id}", ["Admin teachers"], "Delete a teache
 });
 
 route("get", "/api/documents", ["Documents"], "List the document library", {
-  responses: { 200: ok("Document library", LibrarySchema) },
+  responses: { 200: ok("Document library", librarySchema) },
 });
 route("get", "/api/admin/documents", ["Admin documents"], "List all documents", {
   security,
-  responses: { 200: ok("Documents", z.array(DocumentSchema)) },
+  responses: { 200: ok("Documents", z.array(documentSchema)) },
 });
 route("post", "/api/admin/documents", ["Admin documents"], "Create a document", {
   security,
   request: { body: JsonBody(documentInputSchema) },
-  responses: { 201: ok("Created document", DocumentSchema), 409: ErrorResponse },
+  responses: { 201: ok("Created document", documentSchema), 409: ErrorResponse },
 });
 route("put", "/api/admin/documents/{id}", ["Admin documents"], "Update a document", {
   security,
   request: { params: IdParams, body: JsonBody(documentUpdateSchema) },
   responses: {
-    200: ok("Updated document", DocumentSchema),
+    200: ok("Updated document", documentSchema),
     404: ErrorResponse,
     409: ErrorResponse,
   },
@@ -384,7 +261,7 @@ route(
   "List document categories",
   {
     security,
-    responses: { 200: ok("Categories", z.array(DocumentCategorySchema)) },
+    responses: { 200: ok("Categories", z.array(documentCategorySchema)) },
   },
 );
 route(
@@ -395,7 +272,7 @@ route(
   {
     security,
     request: { body: JsonBody(categoryInputSchema) },
-    responses: { 201: ok("Created category", DocumentCategorySchema) },
+    responses: { 201: ok("Created category", documentCategorySchema) },
   },
 );
 route(
@@ -406,7 +283,7 @@ route(
   {
     security,
     request: { params: IdParams, body: JsonBody(categoryUpdateSchema) },
-    responses: { 200: ok("Updated category", DocumentCategorySchema) },
+    responses: { 200: ok("Updated category", documentCategorySchema) },
   },
 );
 route(
@@ -422,17 +299,17 @@ route(
 );
 
 route("get", "/api/post-categories", ["Categories"], "List post categories", {
-  responses: { 200: ok("Categories", z.array(PostCategorySchema)) },
+  responses: { 200: ok("Categories", z.array(postCategorySchema)) },
 });
 route("post", "/api/admin/post-categories", ["Admin categories"], "Create a post category", {
   security,
   request: { body: JsonBody(postCategoryInputSchema) },
-  responses: { 201: ok("Created category", PostCategorySchema), 409: ErrorResponse },
+  responses: { 201: ok("Created category", postCategorySchema), 409: ErrorResponse },
 });
 route("put", "/api/admin/post-categories/{id}", ["Admin categories"], "Rename a post category", {
   security,
   request: { params: IdParams, body: JsonBody(postCategoryUpdateSchema) },
-  responses: { 200: ok("Updated category", PostCategorySchema) },
+  responses: { 200: ok("Updated category", postCategorySchema) },
 });
 route(
   "delete",
@@ -456,7 +333,7 @@ route("get", "/api/admin/media", ["Media"], "List media", {
       q: z.string().optional(),
     }),
   },
-  responses: { 200: ok("Media items", z.array(MediaItemSchema)) },
+  responses: { 200: ok("Media items", z.array(mediaSchema)) },
 });
 route("post", "/api/admin/media", ["Media"], "Upload an image or document", {
   security,
@@ -470,7 +347,7 @@ route("post", "/api/admin/media", ["Media"], "Upload an image or document", {
       },
     },
   },
-  responses: { 201: ok("Created media", MediaItemSchema) },
+  responses: { 201: ok("Created media", mediaSchema) },
 });
 route("delete", "/api/admin/media/{id}", ["Media"], "Delete media", {
   security,
@@ -490,25 +367,25 @@ route("get", "/api/media/{id}", ["Media"], "Read public media bytes", {
 
 route("get", "/api/me/permissions", ["Access"], "Effective permissions of the signed-in user", {
   security,
-  responses: { 200: ok("Permissions", MyPermissionsSchema) },
+  responses: { 200: ok("Permissions", myPermissionsSchema) },
 });
 route("get", "/api/admin/permissions", ["Access"], "Permission catalog", {
   security,
-  responses: { 200: ok("Catalog", PermissionCatalogSchema) },
+  responses: { 200: ok("Catalog", permissionCatalogSchema) },
 });
 route("get", "/api/admin/users", ["Access"], "List accounts and their permissions", {
   security,
-  responses: { 200: ok("Users", z.array(AdminUserSchema)) },
+  responses: { 200: ok("Users", z.array(adminUserSchema)) },
 });
 route("post", "/api/admin/users", ["Access"], "Create an account with permissions", {
   security,
   request: { body: JsonBody(createUserSchema) },
-  responses: { 201: ok("Created user", AdminUserSchema), 409: ErrorResponse },
+  responses: { 201: ok("Created user", adminUserSchema), 409: ErrorResponse },
 });
 route("put", "/api/admin/users/{id}", ["Access"], "Update an account's profile, password or permissions", {
   security,
   request: { params: IdParams, body: JsonBody(updateUserSchema) },
-  responses: { 200: ok("Updated user", AdminUserSchema) },
+  responses: { 200: ok("Updated user", adminUserSchema) },
 });
 route("delete", "/api/admin/users/{id}", ["Access"], "Delete an account", {
   security,
@@ -517,16 +394,16 @@ route("delete", "/api/admin/users/{id}", ["Access"], "Delete an account", {
 });
 
 route("get", "/api/stats", ["Public"], "Public site counters", {
-  responses: { 200: ok("Counters", SiteStatsSchema) },
+  responses: { 200: ok("Counters", siteStatsSchema) },
 });
 route("get", "/api/admin/settings", ["Admin settings"], "Read editable site settings", {
   security,
-  responses: { 200: ok("Settings", SiteSettingsSchema) },
+  responses: { 200: ok("Settings", siteSettingsSchema) },
 });
 route("put", "/api/admin/settings", ["Admin settings"], "Update editable site settings", {
   security,
   request: { body: JsonBody(settingsInputSchema) },
-  responses: { 200: ok("Settings", SiteSettingsSchema) },
+  responses: { 200: ok("Settings", siteSettingsSchema) },
 });
 
 route("get", "/health", ["System"], "Liveness check", {
