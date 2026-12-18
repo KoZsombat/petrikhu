@@ -104,7 +104,7 @@ Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP
 
 | Change | Edit |
 | --- | --- |
-| Public page/copy/menu/translation | `apps/web/src/pages` (EN `pages/en/`), `components/`, `lib/site.ts` (`MENUS`), `lib/i18n.ts` (`TRANSLATIONS`); `.agents/skills/petrik-create/SKILL.md` |
+| Public page/copy/menu/translation | `apps/web/src/pages` (EN `pages/en/`), `components/`, `lib/site.ts` (`MENUS`), `lib/i18n.ts` (`TRANSLATIONS`); `.agents/skills/create-petrikhu-web-page/SKILL.md` |
 | Admin UI/i18n/API client | `apps/admin/src/{pages,components,lib}`; shared UI `packages/ui` |
 | API route/auth/upload/workflow/OpenAPI | `apps/api/src/{routes,middleware,lib,validation,openapi}.ts`; mirror OpenAPI |
 | DB tables/migrations | `apps/api/src/db/schema.ts` → `bun run db:generate` → commit `apps/api/drizzle/` SQL+meta |
@@ -132,15 +132,16 @@ Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP
 ## Common tasks, step by step
 
 1. **Static page text/links/images:** `apps/web/src/pages/<slug>.astro` (EN `pages/en/`); keep
-   `prerender = true`, no `src/lib/api`; `.agents/skills/petrik-create/SKILL.md` components/tokens;
-   `bun run verify` + desktop/390 px. Menu `site.ts`; pairs `TRANSLATIONS` (`i18n.ts`).
-2. **New public page:** `petrik-create` (+ `petrik-web-pages` for changes); `pages/<slug>.astro`,
-   `MENUS` if navigable, EN copy + `TRANSLATIONS`; verify + browser.
+   `prerender = true`, no `src/lib/api`; `.agents/skills/create-petrikhu-web-page/SKILL.md`
+   components/tokens; `bun run verify` + desktop/390 px. Menu `site.ts`; pairs `TRANSLATIONS`
+   (`i18n.ts`).
+2. **New/existing public page:** `create-petrikhu-web-page`; `pages/<slug>.astro`, `MENUS` if
+   navigable, EN copy + `TRANSLATIONS`; verify + browser.
 3. **News post:** admin `:3002` **Hírek**, never DB; workflow/audit/`published` per AGENTS Workflow;
    uploads 25 MB, admin nginx 26 MB multipart.
 4. **Teachers/documents/media/categories:** admin **Tanárok**, **Dokumentumok**, **Hírek → + Új
    kategória**, media picker; AGENTS Uploads.
-5. **API endpoint:** `petrik-api`: schema `packages/contracts/src/*Types.ts` → handler → AGENTS server
+5. **API endpoint:** `edit-petrikhu-api`: schema `packages/contracts/src/*Types.ts` → handler → AGENTS server
    rules → mirror `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import). Run
    `bun run --cwd apps/api typecheck && bun run verify`; curl/admin UI; pure-helper tests
    (`apps/api/tests/` or `packages/contracts/tests/`). Keep Origin/JSON; add `ADMIN_ORIGIN` to env
@@ -153,7 +154,7 @@ Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP
    `apps/api/tests/permissions.test.ts`, admin mirror, AGENTS if rules change.
 9. **Shared primitive/token/asset:** `packages/ui` / `packages/assets`; admin + web consume canonical
    package; package tests.
-10. **Deploy:** `petrik-pre-prod-check` (`verify --docker`, smoke, browser); set `APP_ENV=prod` in
+10. **Deploy:** `check-petrikhu-pre-prod` (`verify --docker`, smoke, browser); set `APP_ENV=prod` in
     `.env` and `bun run compose up -d --build` (Launchpad webhook push); invariants AGENTS Auth/deploy.
 11. **Failed check:** first failing line, fix root cause, rerun same command; never delete/skip
     test/rule; wrong rule → change rule + docs same diff; doctor `git hooks` fails → `bun run setup`.
@@ -182,7 +183,7 @@ before auth, permissions, migrations, data deletion, compose/env topology or del
 ```
 
 Human: exact paths + acceptance criteria; never paste secrets; make the agent drive the real app
-(`verify-petrikhu`) for UI/API claims; review the diff, not the summary.
+(`verify-petrikhu-live-stack`) for UI/API claims; review the diff, not the summary.
 
 ## Glossary for newcomers
 
@@ -222,7 +223,7 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
       app→app imports, duplicates or generated copies.
 - [ ] `bun run verify --docker` exits 0 after last edit (or failing step reported).
 - [ ] Every code change has tests + lint + typecheck; changed pure logic test fails if broken.
-- [ ] User-facing flow driven per `verify-petrikhu`/browser; API/SEO via `bun run smoke`/curl.
+- [ ] User-facing flow driven per `verify-petrikhu-live-stack`/browser; API/SEO via `bun run smoke`/curl.
 - [ ] AGENTS + README/skills if rules changed, feature-map, local gitignored todos match change.
 - [ ] No `.env*`, secrets, seed snapshots, generated asset copies or build output in diff.
 
@@ -251,7 +252,24 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
   upstream fixes); missing `@petrikhu/*` -> root build context copies `apps/` + `packages/`; shared
   assets missing -> sync from `packages/assets/public`.
 
+## Skills (`.agents/skills/<name>/SKILL.md`)
+
+| Skill | What it does |
+| --- | --- |
+| `create-petrikhu-web-page` | Create/change Astro pages + components, shared UI, routes/SEO/a11y |
+| `edit-petrikhu-api` | Change/review Hono API routes, schemas, permissions, uploads, OpenAPI |
+| `edit-petrikhu-admin` | Change/review React admin pages/components/forms/i18n/API client |
+| `edit-petrikhu-shared-packages` | Safely change contracts/ui/tsconfig/assets packages + sync |
+| `edit-petrikhu-database-seed` | Drizzle schema/migrations/seed/content_seed_state/backfill |
+| `add-petrikhu-tests-lint-gates` | Add tests, lint rules/hooks/CI/verify/doctor/Turbo gates |
+| `review-petrikhu-changes` | Review changes across trust boundaries, workflow, frontend contracts |
+| `check-petrikhu-pre-prod` | Pre-deploy gates: verify/--docker, smoke, browser |
+| `verify-petrikhu-live-stack` | Launch, doctor and drive live stack with evidence |
+| `audit-petrikhu-security` | Read-only trust-boundary security audit |
+| `audit-petrikhu-a11y-seo` | Accessibility + SEO audit for Astro web + React admin |
+| `simplify-petrikhu-code` | Ponytail smallest safe reduction with measured proof |
+
 ## Where to look next
 
 `AGENTS.md` · `docs/feature-map.md` · local gitignored `todos.md` · `docs/mistakes.md` ·
-`.agents/skills/*/SKILL.md` (`petrik-create` for new pages).
+`.agents/skills/<name>/SKILL.md` (full list above).

@@ -1,9 +1,9 @@
 ---
-name: verify-petrikhu
+name: verify-petrikhu-live-stack
 description: Launch, doctor and drive the petrikhu stack (web :3003, admin :3002, API :3001) to prove behavior with evidence. Use when verifying a petrikhu change end to end.
 ---
 
-# verify-petrikhu
+# Verify the petrikhu live stack
 
 Drive the real app like a user. `bun run smoke` (`scripts/smoke.ts`) is the GET driver; unit tests
 don't substitute for HTTP/auth/rendered pages.

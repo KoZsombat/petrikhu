@@ -1,23 +1,28 @@
 ---
-name: petrik-create
-description: Create or change Astro pages and components in apps/web following the petrikhu page contract. Use for new pages, sections, styling, routes, SEO, accessibility and shared @petrikhu/ui usage.
+name: create-petrikhu-web-page
+description: Create or change Astro pages and components in apps/web following the petrikhu page contract. Use for new pages, existing pages, sections, styling, routes, SEO, accessibility and shared @petrikhu/ui usage.
 ---
 
-# Creating public pages in apps/web
+# Creating and changing public pages in apps/web
 
-Read `AGENTS.md`, then this skill, `apps/web/src/layouts`, existing `apps/web/src/components`,
-`scripts/lint.ts`, and the shared package files below. Not: API/schema (`petrik-api`), admin UI
-(`petrik-admin`). No code comments, `any`, `TODO`/`FIXME`/`HACK`.
+Read `AGENTS.md`, this skill, `apps/web/src/layouts`, existing `apps/web/src/components`,
+`scripts/lint.ts`, and the shared package files below. Not: API/schema (`edit-petrikhu-api`), admin
+UI (`edit-petrikhu-admin`). No code comments, `any`, `TODO`/`FIXME`/`HACK`.
 
 ## Before writing
 
-1. Read `apps/web/src/layouts/Layout.astro`, nearby pages/components, `apps/web/src/lib/{site,i18n,
-   api,seo,news}.ts`, `scripts/lint.ts`, shared primitives in `packages/ui/src/components` + exports
-   `packages/ui/src/index.ts`, tokens/fonts in `packages/ui/src/theme.css`, shared schemas/types in
-   `packages/contracts/src`. Done when you know rendering mode, reusable primitive/component and the
-   files for routes/translations/data.
+1. Read `apps/web/src/layouts/Layout.astro`, nearby pages/components,
+   `apps/web/src/lib/{site,i18n,api,seo,news}.ts`, `scripts/lint.ts`, shared primitives in
+   `packages/ui/src/components` + exports `packages/ui/src/index.ts`, tokens/fonts in
+   `packages/ui/src/theme.css`, shared schemas/types in `packages/contracts/src`. Done when you know
+   rendering mode, component set, reusable primitive/component, chrome/translations, lint rules and
+   files for routes/data.
 2. Decide static vs DB page (see routes below). Static pages: `export const prerender = true` and
    never import `src/lib/api`. Dynamic pages/endpoints are listed; don't invent a generic renderer.
+3. For existing pages/components: edit the owning file under `apps/web/src/pages`/`components`;
+   keep its static/dynamic mode and reuse existing patterns/components (`PageHero` wraps shared
+   `PageHeader` from `@petrikhu/ui`; shared `Button`/`Badge`/`Input`/`Panel`). Add/update
+   `apps/web/tests` when pure helpers/i18n/format change.
 
 ## Page anatomy
 
@@ -54,8 +59,8 @@ Raw hex only `packages/ui/src/theme.css` + lint-exempt `Hero.astro`/`Layout.astr
 `bg-petrikcream|bg-petrikbg` (hero exempt), no `py-*` section padding (rhythm in
 `apps/web/src/styles/globals.css`); cards use `rounded-xl border border-petrikline bg-petrikcard`
 (never `rounded-lg`). Fonts: `font-display` (Newsreader) headings, `font-body` (Archivo) else; eyebrow
-`petrik-eyebrow`; container `Container` (1240 px). Prose/globals live in `apps/web/src/styles/
-globals.css`.
+`petrik-eyebrow`; container `Container` (1240 px). Prose/globals live in
+`apps/web/src/styles/globals.css`.
 
 ## Shared React primitives (`@petrikhu/ui`)
 
@@ -112,13 +117,13 @@ links degrade gracefully. Never call the API from browser or static pages.
 
 ## Verify and finish
 
-- Static page change: `bun run verify` + browser desktop/390 px. New page/content: `petrik-web-pages`
-  + this skill; add/update tests in `apps/web/tests` for pure logic/i18n/format changes.
+- Static page change: `bun run verify` + browser desktop/390 px. New page/content: this skill;
+  add/update tests in `apps/web/tests` for pure logic/i18n/format changes.
 - Run `bun run --cwd apps/web lint`, `test`, `typecheck`, `build`; drive desktop + 390 px via
-  `verify-petrikhu`/browser (one `h1`, focus, language switch, media URLs, reduced motion); then
-  root `bun run verify --docker`. Report commands, exit codes and checks not performed.
+  `verify-petrikhu-live-stack`/browser (one `h1`, focus, language switch, `/api/media/...`, reduced
+  motion); then root `bun run verify --docker`. State if no browser run was possible.
 - Update `docs/feature-map.md` for user-facing features + local gitignored `todos.md` when finding/
-  fixing issues.
+  fixing issues. Report files changed, commands with exit codes, checks not performed.
 
 ## What not to do
 

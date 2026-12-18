@@ -1,13 +1,13 @@
 ---
-name: petrik-api
+name: edit-petrikhu-api
 description: Change or review the petrikhu Hono API in apps/api. Use for routes, Zod schemas, permissions, sanitisation, uploads, workflow, migrations or OpenAPI.
 ---
 
-# petrikhu API changes
+# Editing the petrikhu API
 
 `AGENTS.md` owns hard rules/gates/workspace boundaries; this skill is the execution sequence for
-`apps/api` + shared contracts. Not: public markup (`petrik-web-pages`), admin UI (`petrik-admin`).
-No code comments.
+`apps/api` + shared contracts. Not: public markup (`create-petrikhu-web-page`), admin UI
+(`edit-petrikhu-admin`). No code comments.
 
 ## Inputs
 

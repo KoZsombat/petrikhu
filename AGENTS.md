@@ -2,8 +2,8 @@
 
 Read this + matching `.agents/skills/<name>/SKILL.md` before editing. `README.md` = setup/workspace
 map/commands/env/recipes; `docs/`, local gitignored `todos.md` = facts/gaps; skills = workflows
-(`.agents/skills/petrik-create/SKILL.md` = public page + shared UI contract). Never invent
-pages/deps/config; update owning doc, never duplicate.
+(`.agents/skills/create-petrikhu-web-page/SKILL.md` = public page + shared UI contract). Never
+invent pages/deps/config; update owning doc, never duplicate.
 
 ## Repo
 
@@ -33,7 +33,8 @@ lint + typecheck. Never skip/delete gates/tests.
 
 - `lint` (Turbo `scripts/lint.ts` per workspace): **comments banned** in app/package code, tests,
   scripts, hooks + committed configs (exempt: shebangs, `.env*.example`, committed SQL migrations;
-  explain via names/types/tests/docs); tokens/no raw hex + section/card (`petrik-create`); no `any` in
+  explain via names/types/tests/docs); tokens/no raw hex + section/card
+  (`create-petrikhu-web-page`); no `any` in
   apps/packages; import boundaries (cross-app, import direction, package escapes); no TODO/FIXME/HACK;
   Markdown allowlist (`README/AGENTS/THIRD_PARTY_NOTICES`, `docs/`, `packages/*/README.md`,
   `.agents/skills/*/SKILL.md`; local gitignored `todos.md`).
@@ -49,7 +50,8 @@ lint + typecheck. Never skip/delete gates/tests.
 - `check:features`: map exists + valid marker/paths/stale; maps app paths + workspace platform paths
   (`packages/*`, `turbo.json`, `package.json`); stale warns, `STRICT=1` fails.
 - Skills/review: authority, workflow, CSRF, seed, a11y, deploy, workspace boundaries, shared
-  contracts/UI/assets, no duplicates. Replay proofs: `docs/mistakes.md`.
+  contracts/UI/assets, no duplicates; `review-petrikhu-changes`, `audit-petrikhu-security`,
+  `audit-petrikhu-a11y-seo`, `simplify-petrikhu-code`. Replay proofs: `docs/mistakes.md`.
 
 ## Hard rules
 
@@ -110,22 +112,27 @@ lint + typecheck. Never skip/delete gates/tests.
   `Panel`) used by admin + Astro; admin app recipes `apps/admin/src/lib/ui.ts`, chrome
   `apps/admin/src/lib/i18n.tsx`, `MediaPickerDialog` keyboard + race guard, field errors `role="alert"`
   + aria-describedby. No duplicate primitive/second styling system.
-- **Docs:** update this file for commands/architecture/contracts/workspace; `petrik-create` for page
-  rules/shared UI/components/assets; `README.md` for steps/workspace map/recipes/compose; feature map
-  for user-facing + workspace platform paths; local gitignored `todos.md` for fixes/findings; skills
-  when workflow paths/gates change.
+- **Docs:** update this file for commands/architecture/contracts/workspace;
+  `create-petrikhu-web-page` for page rules/shared UI/components/assets; `README.md` for
+  steps/workspace map/recipes/compose; feature map for user-facing + workspace platform paths; local
+  gitignored `todos.md` for fixes/findings; skills when workflow paths/gates change.
 
 ## Routing
 
 | Task | Read first | Done when |
 | --- | --- | --- |
-| shared contract/UI/token/tsconfig/asset | Workspace rule + `packages/*` tests | package tests+lint (+typecheck where defined); consuming apps typecheck/build |
-| public page/component/style/chrome | `petrik-create` (+ `petrik-web-pages` for changes) | workspace lint+test+typecheck+build; desktop+390 px driven |
-| API route/schema/permission/upload/workflow/migration/OpenAPI | `petrik-api` | lint+test+typecheck+verify; branches exercised |
-| admin page/form/dialog/i18n/media | `petrik-admin` | admin lint+test+typecheck+build; flow driven; 403 respected |
-| review diff/PR | `petrik-code-review` | each seam verdict+evidence; unverified listed |
-| pre-deploy | `petrik-pre-prod-check` | `verify --docker` (dev+prod profiles) + live smoke/browser |
-| launch/prove stack | `verify-petrikhu` + `docs/feature-map.md` | launch, doctor, drive feature, evidence, cleanup |
+| shared contract/UI/token/tsconfig/asset | `edit-petrikhu-shared-packages` + Workspace rule | package tests+lint (+typecheck where defined); consuming apps typecheck/build |
+| public page/component/style/chrome | `create-petrikhu-web-page` | workspace lint+test+typecheck+build; desktop+390 px driven |
+| API route/schema/permission/upload/workflow/OpenAPI | `edit-petrikhu-api` | lint+test+typecheck+verify; branches exercised |
+| admin page/form/dialog/i18n/media | `edit-petrikhu-admin` | admin lint+test+typecheck+build; flow driven; 403 respected |
+| DB schema/migrations/seed/backfill | `edit-petrikhu-database-seed` | migration SQL+meta; seed tests; lint+test+typecheck+verify |
+| tests/lint rule/hooks/CI/verify/doctor | `add-petrikhu-tests-lint-gates` | failing replay proof + lint/tests/typecheck/verify |
+| review diff/PR | `review-petrikhu-changes` | each seam verdict+evidence; unverified listed |
+| security/trust-boundary audit | `audit-petrikhu-security` | findings severity+file:line+input+fix+test; no live probe |
+| accessibility/SEO audit | `audit-petrikhu-a11y-seo` | findings + browser/smoke evidence; verified/unverified |
+| simplify/delete dead code | `simplify-petrikhu-code` | measured baseline→result; gates pass; behavior/docs kept |
+| pre-deploy | `check-petrikhu-pre-prod` | `verify --docker` (dev+prod profiles) + live smoke/browser |
+| launch/prove stack | `verify-petrikhu-live-stack` + `docs/feature-map.md` | launch, doctor, drive feature, evidence, cleanup |
 
 ## Workflow
 
@@ -135,7 +142,7 @@ lint + typecheck. Never skip/delete gates/tests.
 3. Tests for changed pure logic (`apps/*/tests/`, `packages/*/tests/`); every code change needs tests +
    lint + typecheck; prove tests fail without fix.
 4. Run scoped `bun run --cwd <workspace> lint/test/typecheck`, then `bun run verify --docker`; drive
-   UI/API/SEO claims (`verify-petrikhu`, smoke, browser).
+   UI/API/SEO claims (`verify-petrikhu-live-stack`, smoke, browser).
 5. Update owning docs + feature map + local gitignored `todos.md` in same diff.
 
 **Ask first:** auth/permission model changes, data deletion/cascades, migrations on existing data, new

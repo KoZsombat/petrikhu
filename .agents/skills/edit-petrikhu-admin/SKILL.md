@@ -1,13 +1,14 @@
 ---
-name: petrik-admin
+name: edit-petrikhu-admin
 description: Change or review the petrikhu React admin in apps/admin. Use for admin pages, components, dialogs, forms, i18n strings, permissions UI or the admin API client.
 ---
 
-# petrikhu admin changes
+# Editing the petrikhu admin
 
 `AGENTS.md` owns the hard rules and gates/workspace boundaries; this skill is the execution sequence
 for `apps/admin` (consuming shared `@petrikhu/ui`, `@petrikhu/contracts`, `@petrikhu/assets`). Does
-not do: API server rules (`petrik-api`), public pages (`petrik-web-pages`). No code comments.
+not do: API server rules (`edit-petrikhu-api`), public pages (`create-petrikhu-web-page`). No code
+comments.
 
 ## Inputs
 
@@ -45,8 +46,8 @@ not do: API server rules (`petrik-api`), public pages (`petrik-web-pages`). No c
    shared schema/limits locally — migrate local mirrors when touched; tests in
    `apps/admin/tests/` and `packages/contracts/tests/`. Run `bun run --cwd apps/admin lint`,
    `test`, `typecheck`, `build` all exit 0; drive changed flow against local API
-   (`verify-petrikhu`), HU/EN switch and keyboard-only dialog/menu; state if runtime testing was not
-   possible. Before finishing, `bun run verify --docker` exits 0.
+   (`verify-petrikhu-live-stack`), HU/EN switch and keyboard-only dialog/menu; state if runtime
+   testing was not possible. Before finishing, `bun run verify --docker` exits 0.
 5. Deployment config: `apps/admin/index.html` `lang="hu"`; `apps/admin/nginx.conf` security headers
    (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, CSP `frame-ancestors
    'none'`), single immutable Cache-Control `/assets/`, long cache `/fonts/`+`/img/`,

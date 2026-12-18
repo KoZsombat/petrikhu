@@ -1,13 +1,14 @@
 ---
-name: petrik-code-review
+name: review-petrikhu-changes
 description: Review a petrikhu change against its trust boundaries, workflow and frontend contracts. Use for diff/PR reviews or before committing risky petrikhu changes.
 ---
 
-# petrikhu code review
+# Reviewing petrikhu changes
 
 Review connected code, not only the diff. `AGENTS.md` owns gates/hard rules/workspace boundaries
-(step 2 checklist); `petrik-create` skill owns page + shared UI reference; conventions in
-`petrik-api`, `petrik-admin`, `petrik-web-pages`. No style nits no gate enforces.
+(step 2 checklist); `create-petrikhu-web-page` skill owns page + shared UI reference; conventions in
+`edit-petrikhu-api`, `edit-petrikhu-admin`, `create-petrikhu-web-page`. No style nits no gate
+enforces.
 
 ## Inputs
 
@@ -33,14 +34,16 @@ Review connected code, not only the diff. `AGENTS.md` owns gates/hard rules/work
    /public` then synced. Done when no field, envelope, permission key, primitive or asset changed on
    one side only.
 4. Check frontend rules on changed markup/styles: lint tokens/section/card; `AGENTS.md` Frontend
-   contracts, `petrik-create` accessibility baseline; shared theme tokens in
+   contracts, `create-petrikhu-web-page` accessibility baseline; shared theme tokens in
    `packages/ui/src/theme.css`; admin app classes `lib/ui.ts`. Done when each touched rule is
    verified in code.
 5. Findings: severity, `file:line`, concrete failure input/actor, smallest fix. List unverified checks
    and name verification run (`bun run --cwd <workspace> lint/test/typecheck`, `bun run verify
    --docker` dev+prod profiles, smoke/browser or "not run"). Unit tests live in `apps/*/tests` and
    `packages/*/tests`; pure libs/helpers/contracts/UI only — routes/auth/DB flows still lack a DB
-   integration harness. Update `docs/feature-map.md`; local gitignored `todos.md` when tracking gaps.
+   integration harness. Use `audit-petrikhu-security`/`audit-petrikhu-a11y-seo` for focused audits,
+   `simplify-petrikhu-code` for reductions; update `docs/feature-map.md`; local gitignored
+   `todos.md` when tracking gaps.
 
 ## Output
 
