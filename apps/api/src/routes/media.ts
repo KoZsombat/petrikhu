@@ -6,6 +6,21 @@ import { mediaPath } from "../lib/media-url";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
 
+const toMediaItem = (row: {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  createdAt: Date;
+}) => ({
+  id: row.id,
+  name: row.name,
+  mime: row.mime,
+  size: row.size,
+  url: mediaPath(row.id),
+  createdAt: row.createdAt.toISOString(),
+});
+
 const MAX_BYTES = 25 * 1024 * 1024;
 const MIME_TYPES: Record<string, true> = {
   "image/jpeg": true,
@@ -80,16 +95,7 @@ export const registerMediaRoutes = (app: Hono) => {
 
       c.header("x-total-count", String(totalRows[0]?.total ?? 0));
 
-      return c.json(
-        rows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          mime: row.mime,
-          size: row.size,
-          url: mediaPath(row.id),
-          createdAt: row.createdAt.toISOString(),
-        })),
-      );
+      return c.json(rows.map(toMediaItem));
     },
   );
 
@@ -142,17 +148,7 @@ export const registerMediaRoutes = (app: Hono) => {
         })
         .returning();
 
-      return c.json(
-        {
-          id: created.id,
-          name: created.name,
-          mime: created.mime,
-          size: created.size,
-          url: mediaPath(created.id),
-          createdAt: created.createdAt.toISOString(),
-        },
-        201,
-      );
+      return c.json(toMediaItem(created), 201);
     },
   );
 

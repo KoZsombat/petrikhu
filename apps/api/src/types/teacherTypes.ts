@@ -19,6 +19,3 @@ export const teacherUpdateSchema = z.object({
   sortOrder: z.number().int().min(0).optional(),
   published: z.boolean().optional(),
 });
-
-export type TeacherInput = z.infer<typeof teacherInputSchema>;
-export type TeacherUpdate = z.infer<typeof teacherUpdateSchema>;

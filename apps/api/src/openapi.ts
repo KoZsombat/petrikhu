@@ -17,6 +17,7 @@ import {
   postInputSchema,
   postListQuerySchema,
   postReviewSchema,
+  postStatusSchema,
   postUpdateSchema,
 } from "./types/postTypes";
 import { teacherInputSchema, teacherUpdateSchema } from "./types/teacherTypes";
@@ -26,6 +27,10 @@ import { createUserSchema, updateUserSchema } from "./types/userTypes";
 const registry = new OpenAPIRegistry();
 
 const Json = (schema: z.ZodTypeAny) => ({
+  content: { "application/json": { schema } },
+});
+const JsonBody = (schema: z.ZodTypeAny) => ({
+  required: true,
   content: { "application/json": { schema } },
 });
 const ErrorResponse = {
@@ -63,7 +68,7 @@ const PostSummarySchema = z.object({
   image: z.string().nullable(),
   gallery: z.array(z.string()),
   published: z.boolean(),
-  status: z.enum(["draft", "pending", "revision", "published"]),
+  status: postStatusSchema,
   reviewNote: z.string().nullable(),
   authorId: z.string(),
   authorName: z.string().nullable(),
@@ -258,7 +263,7 @@ registry.registerPath({
   tags: ["Admin posts"],
   summary: "Create a draft",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: postInputSchema } } } },
+  request: { body: JsonBody(postInputSchema) },
   responses: {
     201: { description: "Created post", ...Json(PostSchema) },
     409: ErrorResponse,
@@ -270,10 +275,7 @@ registry.registerPath({
   tags: ["Admin posts"],
   summary: "Update a post",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: postUpdateSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(postUpdateSchema) },
   responses: {
     200: { description: "Updated post", ...Json(PostSchema) },
     403: ErrorResponse,
@@ -310,10 +312,7 @@ registry.registerPath({
   tags: ["Admin posts"],
   summary: "Approve (publish) or reject (return for revision) a pending post",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: postReviewSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(postReviewSchema) },
   responses: {
     200: { description: "Reviewed post", ...Json(PostSchema) },
     400: ErrorResponse,
@@ -344,7 +343,7 @@ registry.registerPath({
   tags: ["Admin teachers"],
   summary: "Create a teacher",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: teacherInputSchema } } } },
+  request: { body: JsonBody(teacherInputSchema) },
   responses: { 201: { description: "Created teacher", ...Json(TeacherSchema) }, 409: ErrorResponse },
 });
 registry.registerPath({
@@ -353,10 +352,7 @@ registry.registerPath({
   tags: ["Admin teachers"],
   summary: "Update a teacher",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: teacherUpdateSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(teacherUpdateSchema) },
   responses: {
     200: { description: "Updated teacher", ...Json(TeacherSchema) },
     404: ErrorResponse,
@@ -394,7 +390,7 @@ registry.registerPath({
   tags: ["Admin documents"],
   summary: "Create a document",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: documentInputSchema } } } },
+  request: { body: JsonBody(documentInputSchema) },
   responses: { 201: { description: "Created document", ...Json(DocumentSchema) }, 409: ErrorResponse },
 });
 registry.registerPath({
@@ -403,10 +399,7 @@ registry.registerPath({
   tags: ["Admin documents"],
   summary: "Update a document",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: documentUpdateSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(documentUpdateSchema) },
   responses: {
     200: { description: "Updated document", ...Json(DocumentSchema) },
     404: ErrorResponse,
@@ -436,7 +429,7 @@ registry.registerPath({
   tags: ["Admin documents"],
   summary: "Create a document category",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: categoryInputSchema } } } },
+  request: { body: JsonBody(categoryInputSchema) },
   responses: { 201: { description: "Created category", ...Json(DocumentCategorySchema) } },
 });
 registry.registerPath({
@@ -445,10 +438,7 @@ registry.registerPath({
   tags: ["Admin documents"],
   summary: "Update a document category",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: categoryUpdateSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(categoryUpdateSchema) },
   responses: { 200: { description: "Updated category", ...Json(DocumentCategorySchema) } },
 });
 registry.registerPath({
@@ -474,7 +464,7 @@ registry.registerPath({
   tags: ["Admin categories"],
   summary: "Create a post category",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: postCategoryInputSchema } } } },
+  request: { body: JsonBody(postCategoryInputSchema) },
   responses: { 201: { description: "Created category", ...Json(PostCategorySchema) }, 409: ErrorResponse },
 });
 registry.registerPath({
@@ -483,10 +473,7 @@ registry.registerPath({
   tags: ["Admin categories"],
   summary: "Rename a post category",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: postCategoryUpdateSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(postCategoryUpdateSchema) },
   responses: { 200: { description: "Updated category", ...Json(PostCategorySchema) } },
 });
 registry.registerPath({
@@ -587,7 +574,7 @@ registry.registerPath({
   tags: ["Access"],
   summary: "Create an account with permissions",
   security,
-  request: { body: { required: true, content: { "application/json": { schema: createUserSchema } } } },
+  request: { body: JsonBody(createUserSchema) },
   responses: { 201: { description: "Created user", ...Json(AdminUserSchema) }, 409: ErrorResponse },
 });
 registry.registerPath({
@@ -596,10 +583,7 @@ registry.registerPath({
   tags: ["Access"],
   summary: "Update an account's profile, password or permissions",
   security,
-  request: {
-    params: IdParams,
-    body: { required: true, content: { "application/json": { schema: updateUserSchema } } },
-  },
+  request: { params: IdParams, body: JsonBody(updateUserSchema) },
   responses: { 200: { description: "Updated user", ...Json(AdminUserSchema) } },
 });
 registry.registerPath({
@@ -633,9 +617,7 @@ registry.registerPath({
   tags: ["Admin settings"],
   summary: "Update editable site settings",
   security,
-  request: {
-    body: { required: true, content: { "application/json": { schema: settingsInputSchema } } },
-  },
+  request: { body: JsonBody(settingsInputSchema) },
   responses: { 200: { description: "Settings", ...Json(SiteSettingsSchema) } },
 });
 

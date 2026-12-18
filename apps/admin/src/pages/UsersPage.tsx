@@ -1,7 +1,7 @@
 import { Check, KeyRound, Loader2, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { PermissionPicker } from "../components/PermissionPicker";
 import { authClient } from "../lib/auth-client";
@@ -30,7 +30,6 @@ import {
   empty,
   eyebrow,
   field,
-  fieldError,
   form,
   formError,
   iconButton,
@@ -55,7 +54,6 @@ const emptyDraft: CreateUserInput = {
   role: "author",
   permissions: [],
 };
-type FieldErrors = Record<string, string | undefined>;
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("hu-HU", { dateStyle: "medium" }).format(new Date(value));
@@ -74,7 +72,7 @@ export function UsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<CreateUserInput>(emptyDraft);
   const [formOpen, setFormOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { errors: fieldErrors, apply, clear } = useFieldErrors();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -117,11 +115,11 @@ export function UsersPage() {
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
-    setFieldErrors({});
+    clear();
 
     const parsed = createUserSchema.safeParse(draft);
     if (!parsed.success) {
-      setFieldErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      apply(parsed.error);
       return;
     }
 
@@ -308,7 +306,7 @@ export function UsersPage() {
         onClose={() => {
           setFormOpen(false);
           setDraft(emptyDraft);
-          setFieldErrors({});
+          clear();
           setSubmitError(null);
         }}
       >
@@ -324,7 +322,7 @@ export function UsersPage() {
               aria-describedby={fieldErrors.name ? "user-name-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
             />
-            {fieldErrors.name ? <p id="user-name-error" className={fieldError}>{fieldErrors.name}</p> : null}
+            <FieldError id="user-name-error" message={fieldErrors.name} />
           </label>
 
           <label className={field}>
@@ -337,7 +335,7 @@ export function UsersPage() {
               aria-describedby={fieldErrors.email ? "user-email-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value }))}
             />
-            {fieldErrors.email ? <p id="user-email-error" className={fieldError}>{fieldErrors.email}</p> : null}
+            <FieldError id="user-email-error" message={fieldErrors.email} />
           </label>
 
           <label className={field}>
@@ -350,7 +348,7 @@ export function UsersPage() {
               aria-describedby={fieldErrors.password ? "user-password-error" : undefined}
               onChange={(event) => setDraft((c) => ({ ...c, password: event.target.value }))}
             />
-            {fieldErrors.password ? <p id="user-password-error" className={fieldError}>{fieldErrors.password}</p> : null}
+            <FieldError id="user-password-error" message={fieldErrors.password} />
           </label>
 
           <label className={field}>

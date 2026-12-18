@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { ImageField } from "../components/ImageField";
 import { RichTextEditor } from "../components/RichTextEditor";
@@ -32,6 +32,7 @@ import {
 import {
   postCategoryInputSchema,
   postInputSchema,
+  STATUS_LABEL,
   slugify,
   type Post,
   type PostCategory,
@@ -49,7 +50,6 @@ import {
   empty,
   eyebrow,
   field,
-  fieldError,
   form,
   formError,
   formRow,
@@ -78,15 +78,7 @@ type Draft = {
 };
 
 const emptyDraft: Draft = { title: "", slug: "", excerpt: "", category: "Hírek", image: null, gallery: [] };
-type FieldErrors = Record<string, string | undefined>;
 type ReviewDecision = "approve" | "reject";
-
-const STATUS_LABEL: Record<Post["status"], string> = {
-  draft: "Piszkozat",
-  pending: "Jóváhagyásra vár",
-  revision: "Javításra visszaküldve",
-  published: "Publikált",
-};
 
 const AUDIT_LABEL: Record<string, string> = {
   created: "Létrehozva",
@@ -160,7 +152,7 @@ export function PostsPage() {
   const [editing, setEditing] = useState<Post | null>(null);
   const [history, setHistory] = useState<Post["history"]>([]);
   const [slugEdited, setSlugEdited] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { errors: fieldErrors, apply: applyFieldErrors, clear: clearFieldErrors } = useFieldErrors();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -199,7 +191,7 @@ export function PostsPage() {
     setHistory([]);
     setTemplateId("blank");
     setSlugEdited(false);
-    setFieldErrors({});
+    clearFieldErrors();
     setSubmitError(null);
     setEditorKey((value) => value + 1);
   };
@@ -264,13 +256,13 @@ export function PostsPage() {
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
-    setFieldErrors({});
+    clearFieldErrors();
 
     const content = plainText.trim();
     const parsed = postInputSchema.safeParse({ ...draft, content, contentHtml });
 
     if (!parsed.success) {
-      setFieldErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      applyFieldErrors(parsed.error);
       return;
     }
 
@@ -305,7 +297,7 @@ export function PostsPage() {
       });
       setContentHtml(contentToHtml(full));
       setPlainText(full.content ?? "");
-      setFieldErrors({});
+      clearFieldErrors();
       setSubmitError(null);
       setEditorKey((value) => value + 1);
       setFormOpen(true);
@@ -642,7 +634,7 @@ export function PostsPage() {
                 }));
               }}
             />
-            {fieldErrors.title ? <p className={fieldError}>{fieldErrors.title}</p> : null}
+            <FieldError message={fieldErrors.title} />
           </label>
 
           <div className={formRow}>
@@ -656,7 +648,7 @@ export function PostsPage() {
                   setDraft((current) => ({ ...current, slug: event.target.value }));
                 }}
               />
-              {fieldErrors.slug ? <p className={fieldError}>{fieldErrors.slug}</p> : null}
+              <FieldError message={fieldErrors.slug} />
             </label>
             <div className={field}>
               <div className="flex items-center justify-between gap-2">
@@ -679,7 +671,7 @@ export function PostsPage() {
                   <option key={entry.id} value={entry.title}>{entry.title}</option>
                 ))}
               </select>
-              {fieldErrors.category ? <p className={fieldError}>{fieldErrors.category}</p> : null}
+              <FieldError message={fieldErrors.category} />
             </div>
           </div>
 
@@ -707,7 +699,7 @@ export function PostsPage() {
                 setPlainText(text);
               }}
             />
-            {fieldErrors.content ? <p className={fieldError}>{fieldErrors.content}</p> : null}
+            <FieldError message={fieldErrors.content} />
           </div>
 
           {editing && history.length > 0 ? (

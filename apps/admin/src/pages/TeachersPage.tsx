@@ -1,7 +1,7 @@
 import { Check, Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { ImageField } from "../components/ImageField";
 import { createTeacher, deleteTeacher, listTeachers, updateTeacher } from "../lib/api";
@@ -17,7 +17,6 @@ import {
   empty,
   eyebrow,
   field,
-  fieldError,
   form,
   formError,
   formRow,
@@ -44,8 +43,6 @@ const emptyDraft: TeacherInput = {
   published: true,
 };
 
-type FieldErrors = Record<string, string | undefined>;
-
 export function TeachersPage() {
   const permissions = usePermissions();
   const canManage = permissions.has("teachers.manage");
@@ -55,7 +52,7 @@ export function TeachersPage() {
   const [draft, setDraft] = useState<TeacherInput>(emptyDraft);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { errors: fieldErrors, apply, clear } = useFieldErrors();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -77,18 +74,18 @@ export function TeachersPage() {
     setFormOpen(false);
     setDraft(emptyDraft);
     setEditingId(null);
-    setFieldErrors({});
+    clear();
     setSubmitError(null);
   };
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
-    setFieldErrors({});
+    clear();
 
     const parsed = teacherInputSchema.safeParse(draft);
     if (!parsed.success) {
-      setFieldErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      apply(parsed.error);
       return;
     }
 
@@ -116,7 +113,7 @@ export function TeachersPage() {
       sortOrder: teacher.sortOrder,
       published: teacher.published,
     });
-    setFieldErrors({});
+    clear();
     setSubmitError(null);
     setFormOpen(true);
   };
@@ -241,7 +238,7 @@ export function TeachersPage() {
                 aria-describedby={fieldErrors.name ? "teacher-name-error" : undefined}
                 onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
               />
-              {fieldErrors.name ? <p id="teacher-name-error" className={fieldError}>{fieldErrors.name}</p> : null}
+              <FieldError id="teacher-name-error" message={fieldErrors.name} />
             </label>
             <label className={field}>
               <span>Munkakör / tantárgy</span>

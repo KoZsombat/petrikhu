@@ -302,10 +302,6 @@ export function translator(locale: Locale) {
 
 export type T = ReturnType<typeof translator>;
 
-export const homeOf = (locale: Locale) => (locale === "en" ? "/en" : "/");
-
-export const pageHref = (locale: Locale, slug: string) => (locale === "en" ? `/en/${slug}` : `/${slug}`);
-
 export const TRANSLATIONS: { hu: string; en: string }[] = [
   { hu: "bemutatkozas", en: "about-us" },
   { hu: "nyolcadikos", en: "admissions" },

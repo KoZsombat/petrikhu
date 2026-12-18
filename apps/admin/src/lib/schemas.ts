@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const slugSchema = (max: number, message?: string) =>
+  z.string().trim().min(1, "Slug is required").max(max).regex(SLUG_PATTERN, message);
+
 export const postStatusSchema = z.enum([
   "draft",
   "pending",
@@ -60,26 +65,13 @@ export const postCategorySchema = z.object({
 export const postCategoriesSchema = z.array(postCategorySchema);
 export const postCategoryInputSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(100),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(100),
   sortOrder: z.number().int().min(0),
 });
 
 export const postInputSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      "Use lowercase letters, numbers and dashes",
-    ),
+  slug: slugSchema(200, "Use lowercase letters, numbers and dashes"),
   excerpt: z.string().trim().max(500),
   content: z.string().trim().min(1, "Content is required"),
   contentHtml: z.string().nullable().optional(),
@@ -90,16 +82,7 @@ export const postInputSchema = z.object({
 
 export const postUpdateSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200).optional(),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      "Use lowercase letters, numbers and dashes",
-    )
-    .optional(),
+  slug: slugSchema(200, "Use lowercase letters, numbers and dashes").optional(),
   excerpt: z.string().trim().max(500).optional(),
   content: z.string().trim().min(1, "Content is required").optional(),
   contentHtml: z.string().nullable().optional(),
@@ -131,15 +114,7 @@ export const teacherInputSchema = z.object({
   published: z.boolean(),
 });
 
-export const teacherUpdateSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(200).optional(),
-  role: z.string().trim().max(300).optional(),
-  email: z.string().trim().max(200).nullable().optional(),
-  room: z.string().trim().max(200).nullable().optional(),
-  photo: z.string().trim().max(1000).nullable().optional(),
-  sortOrder: z.number().int().min(0).optional(),
-  published: z.boolean().optional(),
-});
+export const teacherUpdateSchema = teacherInputSchema.partial();
 
 export const documentSchema = z.object({
   id: z.string(),
@@ -163,40 +138,17 @@ export const categoriesSchema = z.array(categorySchema);
 
 export const documentInputSchema = z.object({
   categoryId: z.string().min(1, "Category is required"),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(200),
   title: z.string().trim().min(1, "Title is required").max(300),
   file: z.string().trim().max(1000).nullable(),
   protected: z.boolean(),
   sortOrder: z.number().int().min(0),
 });
 
-export const documentUpdateSchema = z.object({
-  categoryId: z.string().min(1, "Category is required").optional(),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .optional(),
-  title: z.string().trim().min(1, "Title is required").max(300).optional(),
-  file: z.string().trim().max(1000).nullable().optional(),
-  protected: z.boolean().optional(),
-  sortOrder: z.number().int().min(0).optional(),
-});
+export const documentUpdateSchema = documentInputSchema.partial();
 
 export const categoryInputSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Slug is required")
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: slugSchema(200),
   title: z.string().trim().min(1, "Title is required").max(300),
   sortOrder: z.number().int().min(0),
 });
@@ -288,7 +240,6 @@ export type TeacherInput = z.infer<typeof teacherInputSchema>;
 export type Document = z.infer<typeof documentSchema>;
 export type DocumentInput = z.infer<typeof documentInputSchema>;
 export type Category = z.infer<typeof categorySchema>;
-export type CategoryInput = z.infer<typeof categoryInputSchema>;
 export type AdminUser = z.infer<typeof userSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type PermissionInfo = z.infer<typeof permissionInfoSchema>;
@@ -301,7 +252,13 @@ export type UpdateUserInput = {
   role?: Role;
   permissions?: string[];
 };
-export type LoginInput = z.infer<typeof loginSchema>;
+
+export const STATUS_LABEL: Record<Post["status"], string> = {
+  draft: "Piszkozat",
+  pending: "Jóváhagyásra vár",
+  revision: "Javításra visszaküldve",
+  published: "Publikált",
+};
 
 export const slugify = (value: string) =>
   value

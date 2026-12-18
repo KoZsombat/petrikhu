@@ -10,6 +10,7 @@ import {
   requireAuth,
   requirePermission,
   roleOf,
+  sessionActor,
 } from "../middleware/auth";
 import {
   PERMISSION_CATALOG,
@@ -47,16 +48,7 @@ const extraPermissionsByUser = async () => {
   return map;
 };
 
-const actorContext = async (request: Request) => {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session) return null;
-  const role = roleOf(session.user);
-  return {
-    userId: session.user.id,
-    role,
-    permissions: await permissionsForUser(session.user.id, role),
-  };
-};
+const actorContext = (request: Request) => sessionActor(request.headers);
 
 const exceedsActor = (
   actor: Set<Permission>,
@@ -70,18 +62,11 @@ const exceedsActor = (
 
 export const registerUserRoutes = (app: Hono) => {
   app.get("/api/me/permissions", requireAuth, async (c) => {
-    const session = await auth.api.getSession({
-      headers: c.req.raw.headers,
-    });
+    const actor = await sessionActor(c.req.raw.headers);
 
-    if (!session) return c.json({ error: "Unauthorized" }, 401);
+    if (!actor) return c.json({ error: "Unauthorized" }, 401);
 
-    const permissions = await permissionsForUser(
-      session.user.id,
-      roleOf(session.user),
-    );
-
-    return c.json({ permissions: [...permissions] });
+    return c.json({ permissions: [...actor.permissions] });
   });
 
   app.get(

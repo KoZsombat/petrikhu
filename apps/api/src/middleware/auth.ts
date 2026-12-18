@@ -38,6 +38,28 @@ export const permissionsForUser = async (
   );
 };
 
+export type SessionActor = {
+  userId: string;
+  name: string;
+  role: Role;
+  permissions: Set<Permission>;
+};
+
+export const sessionActor = async (
+  headers: Headers,
+): Promise<SessionActor | null> => {
+  const session = await auth.api.getSession({ headers });
+  if (!session) return null;
+
+  const role = roleOf(session.user);
+  return {
+    userId: session.user.id,
+    name: session.user.name,
+    role,
+    permissions: await permissionsForUser(session.user.id, role),
+  };
+};
+
 export const requireAuth = createMiddleware(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
@@ -50,18 +72,13 @@ export const requireAuth = createMiddleware(async (c, next) => {
 
 export const requirePermission = (...required: Permission[]) =>
   createMiddleware(async (c, next) => {
-    const session = await auth.api.getSession({ headers: c.req.raw.headers });
+    const actor = await sessionActor(c.req.raw.headers);
 
-    if (!session) {
+    if (!actor) {
       return c.json({ error: "Unauthorized" }, 401);
     }
 
-    const permissions = await permissionsForUser(
-      session.user.id,
-      roleOf(session.user),
-    );
-
-    if (!required.every((permission) => permissions.has(permission))) {
+    if (!required.every((permission) => actor.permissions.has(permission))) {
       return c.json(
         { error: `Forbidden: missing ${required.join(", ")}` },
         403,

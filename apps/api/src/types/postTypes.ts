@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+const postSlugSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes");
+
 export const postStatusSchema = z.enum([
   "draft",
   "pending",
@@ -9,11 +15,7 @@ export const postStatusSchema = z.enum([
 
 export const postInputSchema = z.object({
   title: z.string().min(1).max(200),
-  slug: z
-    .string()
-    .min(1)
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes"),
+  slug: postSlugSchema,
   excerpt: z.string().max(500).default(""),
   content: z.string().min(1),
   contentHtml: z.string().nullable().default(null),
@@ -24,12 +26,7 @@ export const postInputSchema = z.object({
 
 export const postUpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  slug: z
-    .string()
-    .min(1)
-    .max(200)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes")
-    .optional(),
+  slug: postSlugSchema.optional(),
   excerpt: z.string().max(500).optional(),
   content: z.string().min(1).optional(),
   contentHtml: z.string().nullable().optional(),
@@ -64,9 +61,4 @@ export const postReviewSchema = z
     }
   });
 
-export type PostInput = z.infer<typeof postInputSchema>;
-export type PostUpdate = z.infer<typeof postUpdateSchema>;
-export type PostListQuery = z.infer<typeof postListQuerySchema>;
-export type AdminPostListQuery = z.infer<typeof adminPostListQuerySchema>;
-export type PostReview = z.infer<typeof postReviewSchema>;
 export type PostStatus = z.infer<typeof postStatusSchema>;

@@ -1,6 +1,5 @@
 import { and, arrayContains, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { auth } from "../auth";
 import { db } from "../db";
 import { postAuditLog, posts, user } from "../db/schema";
 import { logPostEvent } from "../lib/post-audit";
@@ -11,7 +10,7 @@ import {
 } from "../lib/notify";
 import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
 import { sanitizePostHtml } from "../lib/sanitize";
-import { permissionsForUser, roleOf } from "../middleware/auth";
+import { sessionActor } from "../middleware/auth";
 import type { Permission } from "../permissions";
 import {
   adminPostListQuerySchema,
@@ -32,6 +31,36 @@ type Actor = {
 type PostRow = typeof posts.$inferSelect;
 
 const iso = (value: Date | null) => value?.toISOString() ?? null;
+
+const publicPostBase = (post: PostRow) => ({
+  id: post.id,
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  category: post.category,
+  image: relativizeMedia(post.image),
+  gallery: relativizeMediaList(post.gallery),
+  publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
+  updatedAt: post.updatedAt.toISOString(),
+});
+
+const toPublicPost = (post: PostRow) => {
+  const { id, title, slug, excerpt, category, image, gallery, publishedAt, updatedAt } =
+    publicPostBase(post);
+  return {
+    id,
+    title,
+    slug,
+    excerpt,
+    content: relativizeMedia(post.content) ?? post.content,
+    contentHtml: relativizeMedia(post.contentHtml),
+    category,
+    image,
+    gallery,
+    publishedAt,
+    updatedAt,
+  };
+};
 
 const canEdit = (actor: Actor, post: PostRow): boolean =>
   (actor.permissions.has("posts.review") && post.status === "pending") ||
@@ -100,17 +129,7 @@ const toPost = (
   history,
 });
 
-const actorFor = async (request: Request): Promise<Actor | null> => {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session) return null;
-
-  const role = roleOf(session.user);
-  return {
-    userId: session.user.id,
-    name: session.user.name,
-    permissions: await permissionsForUser(session.user.id, role),
-  };
-};
+const actorFor = (request: Request) => sessionActor(request.headers);
 
 const authorOf = async (post: PostRow) => {
   const [row] = await db
@@ -174,17 +193,7 @@ export const registerPostRoutes = (app: Hono) => {
     ]);
 
     return c.json({
-      posts: rows.map((post) => ({
-        id: post.id,
-        title: post.title,
-        slug: post.slug,
-        excerpt: post.excerpt,
-        category: post.category,
-        image: relativizeMedia(post.image),
-        gallery: relativizeMediaList(post.gallery),
-        publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
-        updatedAt: post.updatedAt.toISOString(),
-      })),
+      posts: rows.map(publicPostBase),
       total: totalRows[0]?.total ?? 0,
     });
   });
@@ -210,19 +219,7 @@ export const registerPostRoutes = (app: Hono) => {
 
     if (!post) return c.json({ error: "Post not found" }, 404);
 
-    return c.json({
-      id: post.id,
-      title: post.title,
-      slug: post.slug,
-      excerpt: post.excerpt,
-      content: relativizeMedia(post.content) ?? post.content,
-      contentHtml: relativizeMedia(post.contentHtml),
-      category: post.category,
-      image: relativizeMedia(post.image),
-      gallery: relativizeMediaList(post.gallery),
-      publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
-      updatedAt: post.updatedAt.toISOString(),
-    });
+    return c.json(toPublicPost(post));
   });
 
   app.get(

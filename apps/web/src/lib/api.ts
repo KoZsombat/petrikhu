@@ -37,10 +37,11 @@ const API_URL =
   process.env.API_INTERNAL_URL ??
   "http://localhost:3001";
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, notFound?: T, label = path): Promise<T> {
   const response = await fetch(`${API_URL}${path}`);
+  if (response.status === 404 && notFound !== undefined) return notFound;
   if (!response.ok) {
-    throw new Error(`API ${path}: ${response.status}`);
+    throw new Error(`API ${label}: ${response.status}`);
   }
   return response.json() as Promise<T>;
 }
@@ -62,11 +63,8 @@ export async function getPostCategories(): Promise<PostCategory[]> {
   return get<PostCategory[]>("/api/post-categories");
 }
 
-export async function getPost(slug: string): Promise<Post | null> {
-  const response = await fetch(`${API_URL}/api/posts/${encodeURIComponent(slug)}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`API post ${slug}: ${response.status}`);
-  return response.json() as Promise<Post>;
+export function getPost(slug: string): Promise<Post | null> {
+  return get<Post | null>(`/api/posts/${encodeURIComponent(slug)}`, null, `post ${slug}`);
 }
 
 export async function getTeachers(): Promise<Teacher[]> {
@@ -105,9 +103,6 @@ export interface Library {
   categories: LibraryCategory[];
 }
 
-export async function getDocuments(): Promise<Library> {
-  const response = await fetch(`${API_URL}/api/documents`);
-  if (response.status === 404) return { categories: [] };
-  if (!response.ok) throw new Error(`API documents: ${response.status}`);
-  return response.json() as Promise<Library>;
+export function getDocuments(): Promise<Library> {
+  return get<Library>("/api/documents", { categories: [] }, "documents");
 }

@@ -1,18 +1,8 @@
 import type { APIRoute } from "astro";
 import { getPosts } from "../lib/api";
-import { SITE_URL } from "../lib/seo";
+import { absoluteUrl, escapeXml } from "../lib/seo";
 
 export const prerender = false;
-
-const escapeXml = (value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-
-const absolute = (path: string) => `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 
 const staticPaths = () =>
   Object.keys(import.meta.glob("./**/*.astro"))
@@ -30,7 +20,7 @@ const urlEntry = (
   loc: string,
   options: { lastmod?: string; changefreq?: string; priority?: string } = {},
 ) => `  <url>
-    <loc>${escapeXml(absolute(loc))}</loc>${
+    <loc>${escapeXml(absoluteUrl(loc))}</loc>${
       options.lastmod ? `\n    <lastmod>${options.lastmod}</lastmod>` : ""
     }${options.changefreq ? `\n    <changefreq>${options.changefreq}</changefreq>` : ""}${
       options.priority ? `\n    <priority>${options.priority}</priority>` : ""

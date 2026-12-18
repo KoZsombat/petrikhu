@@ -1,7 +1,7 @@
 import { Check, FolderPlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { FieldError, useFieldErrors } from "../components/auth-ui";
 import { Dialog } from "../components/Dialog";
 import { DocumentField } from "../components/DocumentField";
 import {
@@ -30,7 +30,6 @@ import {
   empty,
   eyebrow,
   field,
-  fieldError,
   form,
   formError,
   formRow,
@@ -57,8 +56,6 @@ const emptyDocument: DocumentInput = {
   sortOrder: 0,
 };
 
-type FieldErrors = Record<string, string | undefined>;
-
 export function DocumentsPage() {
   const permissions = usePermissions();
   const canManage = permissions.has("documents.manage");
@@ -68,7 +65,11 @@ export function DocumentsPage() {
   const [docDraft, setDocDraft] = useState<DocumentInput>(emptyDocument);
   const [docId, setDocId] = useState<string | null>(null);
   const [docOpen, setDocOpen] = useState(false);
-  const [docErrors, setDocErrors] = useState<FieldErrors>({});
+  const {
+    errors: docErrors,
+    apply: applyDocErrors,
+    clear: clearDocErrors,
+  } = useFieldErrors();
   const [docFormError, setDocFormError] = useState<string | null>(null);
   const [savingDoc, setSavingDoc] = useState(false);
 
@@ -94,18 +95,18 @@ export function DocumentsPage() {
     setDocOpen(false);
     setDocDraft(emptyDocument);
     setDocId(null);
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
   };
 
   const submitDocument = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
 
     const parsed = documentInputSchema.safeParse(docDraft);
     if (!parsed.success) {
-      setDocErrors(z.flattenError(parsed.error).fieldErrors as FieldErrors);
+      applyDocErrors(parsed.error);
       return;
     }
 
@@ -132,7 +133,7 @@ export function DocumentsPage() {
       protected: document.protected,
       sortOrder: document.sortOrder,
     });
-    setDocErrors({});
+    clearDocErrors();
     setDocFormError(null);
     setDocOpen(true);
   };
@@ -297,7 +298,7 @@ export function DocumentsPage() {
                 <option key={entry.id} value={entry.id}>{entry.title}</option>
               ))}
             </select>
-            {docErrors.categoryId ? <p id="document-category-error" className={fieldError}>{docErrors.categoryId}</p> : null}
+            <FieldError id="document-category-error" message={docErrors.categoryId} />
           </label>
 
           <div className={formRow}>
@@ -313,7 +314,7 @@ export function DocumentsPage() {
                   setDocDraft((current) => ({ ...current, title, slug: current.slug === "" ? slugify(title) : current.slug }));
                 }}
               />
-              {docErrors.title ? <p id="document-title-error" className={fieldError}>{docErrors.title}</p> : null}
+              <FieldError id="document-title-error" message={docErrors.title} />
             </label>
             <label className={field}>
               <span>Slug</span>
@@ -324,7 +325,7 @@ export function DocumentsPage() {
                 aria-describedby={docErrors.slug ? "document-slug-error" : undefined}
                 onChange={(event) => setDocDraft((current) => ({ ...current, slug: event.target.value }))}
               />
-              {docErrors.slug ? <p id="document-slug-error" className={fieldError}>{docErrors.slug}</p> : null}
+              <FieldError id="document-slug-error" message={docErrors.slug} />
             </label>
           </div>
 

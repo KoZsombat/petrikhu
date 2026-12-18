@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { usePermissions } from "../lib/permissions";
 import { listPosts, listUsers, publicCounts, reviewPost } from "../lib/api";
-import type { Post } from "../lib/schemas";
+import { STATUS_LABEL, type Post } from "../lib/schemas";
 import {
   actions,
   badgePending,
@@ -22,13 +22,6 @@ import {
   td,
   th,
 } from "../lib/ui";
-
-const STATUS_LABEL: Record<Post["status"], string> = {
-  draft: "Piszkozat",
-  pending: "Jóváhagyásra vár",
-  revision: "Javításra visszaküldve",
-  published: "Publikált",
-};
 
 export function DashboardPage() {
   const permissions = usePermissions();

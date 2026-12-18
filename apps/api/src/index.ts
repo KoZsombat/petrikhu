@@ -17,6 +17,7 @@ import { registerSettingsRoutes } from "./routes/settings";
 import { registerStatsRoutes } from "./routes/stats";
 import { registerTeacherRoutes } from "./routes/teachers";
 import { registerUserRoutes } from "./routes/users";
+import { isJsonContentType, mediaType } from "./validation";
 
 const app = new Hono();
 
@@ -70,15 +71,11 @@ const requireApprovedOrigin = async (
     if (!origin) {
       return c.json({ error: "Forbidden origin" }, 403);
     }
-    const contentType = (c.req.header("content-type") ?? "")
-      .split(";")[0]
-      .trim()
-      .toLowerCase();
+    const contentType = mediaType(c.req.header("content-type"));
     if (
       contentType &&
-      contentType !== "application/json" &&
       contentType !== "multipart/form-data" &&
-      !(contentType.startsWith("application/") && contentType.endsWith("+json"))
+      !isJsonContentType(contentType)
     ) {
       return c.json(
         { error: "Content-Type must be application/json or multipart/form-data" },
