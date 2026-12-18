@@ -80,6 +80,12 @@ export function ProtectedLayout() {
   return (
     <PermissionsContext.Provider value={permissions}>
       <div className="flex min-h-screen flex-col">
+        <a
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-ink focus:shadow"
+          href="#main"
+        >
+          Ugrás a tartalomra
+        </a>
         <header className="sticky top-0 z-50 border-b border-line bg-surface">
           <div className="mx-auto flex w-full max-w-[1240px] items-center gap-6 px-6 py-3">
             <a className="flex items-center gap-2.5" href="/">
@@ -127,7 +133,11 @@ export function ProtectedLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-6 py-8 pb-16">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1240px] flex-1 px-6 py-8 pb-16 focus:outline-none"
+        >
           <Outlet />
         </main>
       </div>

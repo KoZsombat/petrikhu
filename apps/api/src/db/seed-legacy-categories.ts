@@ -3,9 +3,9 @@
  *
  * The content snapshot kept one primary category per post (`posts.category`), but the old category
  * archives used every assigned term. Re-fetch the memberships from the legacy site and store the
- * terms that are not primary anywhere in `posts.extraCategories`, so `/hirek?kategoria=` and the
- * dedicated category pages list the same posts the old archives did. Runs on every seed, is
- * idempotent, and skips silently when the legacy site or its REST API is unreachable.
+ * secondary terms in `posts.extraCategories`, so `/hirek?kategoria=` and the dedicated category
+ * pages list the same posts the old archives did. Runs once with the content seed and skips
+ * silently when the legacy site or its REST API is unreachable.
  */
 import { sql } from "drizzle-orm";
 import { db } from "./index";
@@ -59,11 +59,12 @@ export async function seedLegacyCategories() {
     if (memberships.size === 0) throw new Error("no post memberships");
 
     const rows = await db
-      .select({ slug: posts.slug, category: posts.category })
+      .select({
+        slug: posts.slug,
+        category: posts.category,
+        extraCategories: posts.extraCategories,
+      })
       .from(posts);
-
-    /* Terms that are a primary category somewhere keep their current list counts. */
-    const primary = new Set(rows.map((row) => row.category));
 
     const updates = rows.flatMap((row) => {
       const ids = memberships.get(row.slug);
@@ -71,10 +72,15 @@ export async function seedLegacyCategories() {
 
       const extras = [...new Set(ids.map((id) => nameById.get(id)))]
         .filter((name): name is string => Boolean(name))
-        .filter((name) => name !== row.category && !primary.has(name))
+        .filter((name) => name !== row.category)
         .sort((a, b) => a.localeCompare(b, "hu"));
 
-      return extras.length > 0 ? [{ slug: row.slug, extras }] : [];
+      const current = row.extraCategories ?? [];
+      const unchanged =
+        current.length === extras.length &&
+        current.every((value, index) => value === extras[index]);
+
+      return unchanged ? [] : [{ slug: row.slug, extras }];
     });
 
     for (let index = 0; index < updates.length; index += 100) {

@@ -6,7 +6,11 @@ interface Props {
   label?: string;
 }
 
-const { current, total, hrefFor, label = "Lapozó" } = Astro.props;
+const { current, total, hrefFor, label } = Astro.props;
+const isEnglish = Astro.url.pathname.startsWith("/en");
+const paginationLabel = label ?? (isEnglish ? "Pagination" : "Lapozó");
+const previousLabel = isEnglish ? "‹ Previous" : "‹ Előző";
+const nextLabel = isEnglish ? "Next ›" : "Következő ›";
 
 const PAGE_BTN =
   "inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-petriklinesoft bg-petrikcard px-3 text-sm font-medium";
@@ -25,17 +29,17 @@ function pageWindow(currentPage: number, totalPages: number): (number | "gap")[]
 }
 ---
 
-<nav aria-label={label} class="mt-10">
+<nav aria-label={paginationLabel} class="mt-10">
   <ul class="flex flex-wrap items-center justify-center gap-2">
     <li>
       {
         current > 1 ? (
           <a href={hrefFor(current - 1)} rel="prev" class:list={[PAGE_BTN, "hover:border-petrikaccent"]}>
-            ‹ Előző
+            {previousLabel}
           </a>
         ) : (
           <span aria-disabled="true" class:list={[PAGE_BTN, "text-petrikfaint"]}>
-            ‹ Előző
+            {previousLabel}
           </span>
         )
       }
@@ -51,7 +55,7 @@ function pageWindow(currentPage: number, totalPages: number): (number | "gap")[]
             <a
               href={hrefFor(page)}
               aria-current={page === current ? "page" : undefined}
-              aria-label={`${page}. oldal`}
+              aria-label={isEnglish ? `Page ${page}` : `${page}. oldal`}
               class:list={[
                 PAGE_BTN,
                 page === current
@@ -69,11 +73,11 @@ function pageWindow(currentPage: number, totalPages: number): (number | "gap")[]
       {
         current < total ? (
           <a href={hrefFor(current + 1)} rel="next" class:list={[PAGE_BTN, "hover:border-petrikaccent"]}>
-            Következő ›
+            {nextLabel}
           </a>
         ) : (
           <span aria-disabled="true" class:list={[PAGE_BTN, "text-petrikfaint"]}>
-            Következő ›
+            {nextLabel}
           </span>
         )
       }

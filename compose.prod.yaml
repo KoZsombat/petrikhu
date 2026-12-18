@@ -5,7 +5,7 @@
 #   admin   container port 80,   health path /        → admin.DOMAIN
 #   tunnel  cloudflared that serves those hostnames itself (deploy.md 3.1)
 #
-# `api` is reached through the site's `/api/*` proxy only, `db` stays internal.
+# `api` is reached through the web and admin `/api/*` proxies only, `db` stays internal.
 # Values come from `.env.prod` (see .env.prod.example); Launchpad asks for any ${VAR}
 # placeholders while scanning. No host ports are published: the panel's Traefik, or
 # this stack's own `tunnel`, routes the two hostnames.
@@ -64,7 +64,7 @@ services:
       # Better Auth origin and media URL base: the public site proxies /api to this container.
       BETTER_AUTH_URL: ${SITE_ORIGIN:?}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
-      CORS_ORIGINS: ${SITE_ORIGIN:?},${ADMIN_ORIGIN:?}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?}
       PUBLIC_SITE_URL: ${SITE_ORIGIN:?}
       RESEND_API_KEY: ${RESEND_API_KEY:-}

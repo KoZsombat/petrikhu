@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { auth } from "../auth";
 import { db } from "../db";
@@ -39,11 +39,10 @@ const iso = (value: Date | null) => value?.toISOString() ?? null;
  * the post for its author — that lock is the whole point of the workflow.
  */
 const canEdit = (actor: Actor, post: PostRow): boolean =>
-  actor.permissions.has("posts.review")
-    ? post.status === "pending"
-    : actor.permissions.has("posts.update") &&
-      post.authorId === actor.userId &&
-      (post.status === "draft" || post.status === "revision");
+  (actor.permissions.has("posts.review") && post.status === "pending") ||
+  (actor.permissions.has("posts.update") &&
+    post.authorId === actor.userId &&
+    (post.status === "draft" || post.status === "revision"));
 
 const actionsFor = (actor: Actor, post: PostRow) => ({
   edit: canEdit(actor, post),
@@ -174,7 +173,7 @@ export const registerPostRoutes = (app: Hono) => {
         .select()
         .from(posts)
         .where(where)
-        .orderBy(desc(posts.createdAt))
+        .orderBy(desc(sql`coalesce(${posts.publishedAt}, ${posts.createdAt})`))
         .limit(limit)
         .offset(offset),
       db.select({ total: count() }).from(posts).where(where),
@@ -199,9 +198,23 @@ export const registerPostRoutes = (app: Hono) => {
   app.get("/api/posts/:slug", async (c) => {
     const slug = c.req.param("slug");
 
-    const post = await db.query.posts.findFirst({
+    let post = await db.query.posts.findFirst({
       where: and(eq(posts.slug, slug), eq(posts.status, "published")),
     });
+
+    if (!post) {
+      // Legacy rows stored percent-encoded emoji slugs literally (e.g. `%f0%9f...`);
+      // retry with the encoded form and the lowercase-hex escape spelling only.
+      const encoded = encodeURIComponent(slug);
+      const lowerHex = encoded.replace(/%[0-9A-F]{2}/g, (escape) => escape.toLowerCase());
+      for (const candidate of new Set([encoded, lowerHex])) {
+        if (candidate === slug) continue;
+        post = await db.query.posts.findFirst({
+          where: and(eq(posts.slug, candidate), eq(posts.status, "published")),
+        });
+        if (post) break;
+      }
+    }
 
     if (!post) return c.json({ error: "Post not found" }, 404);
 
@@ -340,6 +353,10 @@ export const registerPostRoutes = (app: Hono) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
 
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
       const existing = await db.query.posts.findFirst({
         where: eq(posts.id, id),
       });
@@ -381,7 +398,13 @@ export const registerPostRoutes = (app: Hono) => {
         const [row] = await tx
           .update(posts)
           .set(values)
-          .where(eq(posts.id, id))
+          .where(
+            and(
+              eq(posts.id, id),
+              eq(posts.status, existing.status),
+              eq(posts.authorId, existing.authorId),
+            ),
+          )
           .returning();
 
         if (row) {
@@ -395,6 +418,10 @@ export const registerPostRoutes = (app: Hono) => {
         }
         return row;
       });
+
+      if (!updated) {
+        return c.json({ error: "Post changed; reload and retry" }, 409);
+      }
 
       const author = await authorOf(updated);
       return c.json(toPost(updated, actor, author?.name ?? null));
@@ -418,7 +445,15 @@ export const registerPostRoutes = (app: Hono) => {
       );
     }
 
-    await db.transaction(async (tx) => {
+    const deleted = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ id: posts.id })
+        .from(posts)
+        .where(and(eq(posts.id, id), eq(posts.status, existing.status)))
+        .for("update");
+
+      if (!current) return false;
+
       // Log first: the FK nulls `postId` when the row disappears, keeping the trail identifiable.
       await logPostEvent(tx, {
         postId: id,
@@ -429,7 +464,12 @@ export const registerPostRoutes = (app: Hono) => {
         note: existing.title,
       });
       await tx.delete(posts).where(eq(posts.id, id));
+      return true;
     });
+
+    if (!deleted) {
+      return c.json({ error: "Post changed; reload and retry" }, 409);
+    }
 
     return c.body(null, 204);
   });
@@ -481,7 +521,13 @@ export const registerPostRoutes = (app: Hono) => {
           published: false,
           publishedAt: null,
         })
-        .where(eq(posts.id, id))
+        .where(
+          and(
+            eq(posts.id, id),
+            eq(posts.authorId, actor.userId),
+            inArray(posts.status, ["draft", "revision"]),
+          ),
+        )
         .returning();
 
       if (row) {
@@ -495,6 +541,10 @@ export const registerPostRoutes = (app: Hono) => {
       }
       return row;
     });
+
+    if (!submitted) {
+      return c.json({ error: "Post changed; reload and retry" }, 409);
+    }
 
     void notifySubmitted({
       postId: submitted.id,
@@ -547,7 +597,7 @@ export const registerPostRoutes = (app: Hono) => {
             reviewerId: actor.userId,
             reviewedAt,
           })
-          .where(eq(posts.id, id))
+          .where(and(eq(posts.id, id), eq(posts.status, "pending")))
           .returning();
 
         if (row) {
@@ -562,6 +612,10 @@ export const registerPostRoutes = (app: Hono) => {
         }
         return row;
       });
+
+      if (!updated) {
+        return c.json({ error: "Post changed; reload and retry" }, 409);
+      }
 
       const author = await authorOf(updated);
 

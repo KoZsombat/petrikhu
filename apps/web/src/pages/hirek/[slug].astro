@@ -73,7 +73,11 @@ const coverRepeatsBody =
         </p>
 
         {post.image && !coverRepeatsBody && (
-          <img src={post.image} alt="" class="mt-8 h-auto w-full rounded-lg" />
+          <img
+            src={post.image}
+            alt={post.title}
+            class="mt-8 aspect-[16/9] w-full rounded-lg object-cover"
+          />
         )}
 
         <div class="mt-8">
@@ -90,8 +94,14 @@ const coverRepeatsBody =
           <section class="mt-12 border-t border-petriklinesoft pt-8">
             <h2 class="font-display text-2xl font-semibold">Galéria</h2>
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {post.gallery.map((url) => (
-                <a href={url} target="_blank" rel="noreferrer" class="overflow-hidden rounded-lg bg-petriktint">
+              {post.gallery.map((url, index) => (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${post.title} – ${index + 1}. galéria kép megnyitása`}
+                  class="overflow-hidden rounded-lg bg-petriktint"
+                >
                   <img
                     src={url}
                     alt=""

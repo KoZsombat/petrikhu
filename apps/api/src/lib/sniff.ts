@@ -63,8 +63,12 @@ export const contentMatchesMime = (
 
   const detected = detectMime(bytes);
 
-  if (ZIP_CONTAINERS[declared]) return detected === "application/zip";
-  if (OLE_CONTAINERS[declared]) return detected === "application/x-ole-storage";
+  if (Object.hasOwn(ZIP_CONTAINERS, declared)) {
+    return detected === "application/zip";
+  }
+  if (Object.hasOwn(OLE_CONTAINERS, declared)) {
+    return detected === "application/x-ole-storage";
+  }
 
   return detected === declared;
 };

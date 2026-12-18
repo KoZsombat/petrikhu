@@ -5,8 +5,9 @@
  * - posts.json (584): the WordPress posts, including legacy HTML.
  * - Legacy uploads referenced by that content are imported into `media` and rewritten to local URLs.
  *
- * Tables are populated only when empty, so a migrated/edited database is never overwritten. Media import is
- * idempotent and also backfills databases that were seeded before it existed.
+ * Tables are populated only when empty, so a migrated/edited database is never overwritten. Content
+ * and legacy backfills run once and are recorded with a `content_seed_state` marker in
+ * `site_settings`; later boots only ensure the admin account and default settings.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +19,7 @@ import { client, db } from "./index";
 import {
   documentCategories,
   documents,
+  media,
   postCategories,
   posts,
   siteSettings,
@@ -82,10 +84,40 @@ const teachersSeed = loadSeed<SeedTeacher[]>("teachers.json");
 const documentsSeed = loadSeed<SeedDocuments>("documents.json");
 const postsSeed = loadSeed<SeedPost[]>("posts.json");
 
-if (!teachersSeed || !documentsSeed || !postsSeed) {
-  console.log(
-    `Content seed not found in ${SEED_DIR}; starting with an empty content database.`,
-  );
+const seedFilesPresent = Boolean(teachersSeed && documentsSeed && postsSeed);
+
+const CONTENT_SEED_KEY = "content_seed_state";
+const CONTENT_SEED_DONE = "done";
+const CONTENT_SEED_IN_PROGRESS = "in_progress";
+
+async function hasExistingContent(): Promise<boolean> {
+  const counts = await Promise.all([
+    db.select({ total: count() }).from(teachers),
+    db.select({ total: count() }).from(documents),
+    db.select({ total: count() }).from(documentCategories),
+    db.select({ total: count() }).from(posts),
+    db.select({ total: count() }).from(postCategories),
+  ]);
+  return counts.some(([row]) => (row?.total ?? 0) > 0);
+}
+
+async function contentSeedState(): Promise<string | null> {
+  const [row] = await db
+    .select({ value: siteSettings.value })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, CONTENT_SEED_KEY))
+    .limit(1);
+  return row?.value ?? null;
+}
+
+async function setContentSeedState(value: string) {
+  await db
+    .insert(siteSettings)
+    .values({ key: CONTENT_SEED_KEY, value })
+    .onConflictDoUpdate({
+      target: siteSettings.key,
+      set: { value },
+    });
 }
 
 const chunk = <T>(items: T[], size: number): T[][] => {
@@ -289,15 +321,33 @@ async function seedAdmin() {
 }
 
 await seedAdmin();
-await seedTeachers();
-await seedDocuments();
-await seedPostCategories();
-await seedPosts();
-await seedTeacherPhotos();
-await seedMedia();
-await seedPostImages();
-await seedLegacyCategories();
-await seedLegacyGalleries();
+
+const state = await contentSeedState();
+if (state === CONTENT_SEED_DONE) {
+  console.log("Content seed already complete; skipping content and legacy seeding.");
+} else if (!seedFilesPresent) {
+  console.log(
+    `Content seed not found in ${SEED_DIR}; skipping content and legacy seeding.`,
+  );
+} else {
+  const resuming = state === CONTENT_SEED_IN_PROGRESS;
+  if (resuming || !(await hasExistingContent())) {
+    if (!resuming) await setContentSeedState(CONTENT_SEED_IN_PROGRESS);
+    await seedTeachers();
+    await seedDocuments();
+    await seedPostCategories();
+    await seedPosts();
+  } else {
+    console.log("Existing content found; skipping content inserts.");
+  }
+  await seedTeacherPhotos();
+  await seedMedia();
+  await seedPostImages();
+  await seedLegacyCategories();
+  await seedLegacyGalleries();
+  await setContentSeedState(CONTENT_SEED_DONE);
+}
+
 await seedSettings();
 
 await client.end();

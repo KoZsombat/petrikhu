@@ -12,12 +12,18 @@ import {
 } from "../types/docTypes";
 import { validateJson } from "../validation";
 
-const toDocument = (document: typeof documents.$inferSelect) => ({
+const toDocument = (
+  document: typeof documents.$inferSelect,
+  includeProtectedFile = false,
+) => ({
   id: document.id,
   categoryId: document.categoryId,
   slug: document.slug,
   title: document.title,
-  file: relativizeMedia(document.file),
+  file:
+    document.protected && !includeProtectedFile
+      ? null
+      : relativizeMedia(document.file),
   protected: document.protected,
   sortOrder: document.sortOrder,
 });
@@ -52,7 +58,7 @@ export const registerDocumentRoutes = (app: Hono) => {
           category,
           rows
             .filter((document) => document.categoryId === category.id)
-            .map(toDocument),
+            .map((document) => toDocument(document)),
         ),
       ),
     });
@@ -67,7 +73,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .from(documents)
         .orderBy(asc(documents.categoryId), asc(documents.sortOrder));
 
-      return c.json(rows.map(toDocument));
+      return c.json(rows.map((row) => toDocument(row, true)));
     },
   );
 
@@ -77,6 +83,13 @@ export const registerDocumentRoutes = (app: Hono) => {
     validateJson(documentInputSchema),
     async (c) => {
       const input = c.req.valid("json");
+
+      if (input.protected && input.file) {
+        return c.json(
+          { error: "A protected document cannot have a file; clear the file" },
+          400,
+        );
+      }
 
       const conflict = await db.query.documents.findFirst({
         where: (table, { and, eq }) =>
@@ -88,7 +101,7 @@ export const registerDocumentRoutes = (app: Hono) => {
       }
 
       const [created] = await db.insert(documents).values(input).returning();
-      return c.json(toDocument(created), 201);
+      return c.json(toDocument(created, true), 201);
     },
   );
 
@@ -100,11 +113,24 @@ export const registerDocumentRoutes = (app: Hono) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
 
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
       const existing = await db.query.documents.findFirst({
         where: eq(documents.id, id),
       });
 
       if (!existing) return c.json({ error: "Document not found" }, 404);
+
+      const nextProtected = input.protected ?? existing.protected;
+      const nextFile = input.file !== undefined ? input.file : existing.file;
+      if (nextProtected && nextFile) {
+        return c.json(
+          { error: "A protected document cannot have a file; clear the file" },
+          400,
+        );
+      }
 
       const categoryId = input.categoryId ?? existing.categoryId;
       const slug = input.slug ?? existing.slug;
@@ -126,7 +152,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .where(eq(documents.id, id))
         .returning();
 
-      return c.json(toDocument(updated));
+      return c.json(toDocument(updated, true));
     },
   );
 
@@ -167,7 +193,7 @@ export const registerDocumentRoutes = (app: Hono) => {
             category,
             rows
               .filter((document) => document.categoryId === category.id)
-              .map(toDocument),
+              .map((document) => toDocument(document, true)),
           ),
         ),
       );
@@ -213,6 +239,10 @@ export const registerDocumentRoutes = (app: Hono) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
 
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
       const [updated] = await db
         .update(documentCategories)
         .set(input)
@@ -226,7 +256,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .from(documents)
         .where(eq(documents.categoryId, id));
 
-      return c.json(toCategory(updated, rows.map(toDocument)));
+      return c.json(toCategory(updated, rows.map((row) => toDocument(row, true))));
     },
   );
 

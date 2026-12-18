@@ -95,6 +95,18 @@ main section:not([data-component="hero"]) {
 .petrik-prose a:hover {
   color: var(--color-petrikaccent);
 }
+/* Accent callouts sit on the accent green: prose text and links must stay white. */
+.petrik-prose.petrik-callout-accent,
+.petrik-prose.petrik-callout-accent * {
+  color: var(--color-petrikcard);
+}
+.petrik-prose.petrik-callout-accent a {
+  color: var(--color-petrikcard);
+}
+.petrik-prose.petrik-callout-accent a:hover {
+  color: var(--color-petrikcard);
+  opacity: 0.8;
+}
 .petrik-prose img {
   display: block;
   width: 100%;
@@ -133,6 +145,11 @@ picture > source {
 /* Static site: smooth anchor scrolling for in-page document links. */
 html {
   scroll-behavior: smooth;
+}
+
+/* The in-page nav sits under the sticky header; pad anchor targets past header + nav. */
+html:has([data-in-page-nav]) {
+  scroll-padding-top: 3rem;
 }
 
 /* Archivo is the site's body face. Without this, unstyled text falls back to the system UI font

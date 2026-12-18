@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { breadcrumb = [], title, intro, cover } = Astro.props;
+const isEnglish = Astro.url.pathname.startsWith("/en");
 ---
 
 <header
@@ -34,7 +35,7 @@ const { breadcrumb = [], title, intro, cover } = Astro.props;
     )}
     {
       breadcrumb.length > 0 && (
-        <nav aria-label="Morzsamenü">
+        <nav aria-label={isEnglish ? "Breadcrumb" : "Morzsamenü"}>
           <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-xs">
             {breadcrumb.map((item, i) => {
               const last = i === breadcrumb.length - 1;

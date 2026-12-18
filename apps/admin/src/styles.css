@@ -3,7 +3,7 @@
 @theme {
   --color-ink: #16211d;
   --color-soft: #48524b;
-  --color-faint: #7a8279;
+  --color-faint: #5f675f;
   --color-cream: #f1ebdf;
   --color-surface: #ffffff;
   --color-tint: #eef4ea;
@@ -13,6 +13,16 @@
   --color-line-soft: rgba(22, 33, 29, 0.10);
   --font-display: "Newsreader", Georgia, serif;
   --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @font-face {

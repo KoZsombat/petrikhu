@@ -84,8 +84,28 @@ export const postInputSchema = z.object({
   content: z.string().trim().min(1, "Content is required"),
   contentHtml: z.string().nullable().optional(),
   category: z.string().trim().min(1).max(100),
-  image: z.string().trim().max(1000).nullable(),
-  gallery: z.array(z.string().trim().max(1000)).max(24).default([]),
+  image: z.string().trim().max(500).nullable(),
+  gallery: z.array(z.string().trim().max(500)).max(24).default([]),
+});
+
+export const postUpdateSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "Slug is required")
+    .max(200)
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Use lowercase letters, numbers and dashes",
+    )
+    .optional(),
+  excerpt: z.string().trim().max(500).optional(),
+  content: z.string().trim().min(1, "Content is required").optional(),
+  contentHtml: z.string().nullable().optional(),
+  category: z.string().trim().min(1).max(100).optional(),
+  image: z.string().trim().max(500).nullable().optional(),
+  gallery: z.array(z.string().trim().max(500)).max(24).optional(),
 });
 
 export const teacherSchema = z.object({
@@ -109,6 +129,16 @@ export const teacherInputSchema = z.object({
   photo: z.string().trim().max(1000).nullable(),
   sortOrder: z.number().int().min(0),
   published: z.boolean(),
+});
+
+export const teacherUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(200).optional(),
+  role: z.string().trim().max(300).optional(),
+  email: z.string().trim().max(200).nullable().optional(),
+  room: z.string().trim().max(200).nullable().optional(),
+  photo: z.string().trim().max(1000).nullable().optional(),
+  sortOrder: z.number().int().min(0).optional(),
+  published: z.boolean().optional(),
 });
 
 export const documentSchema = z.object({
@@ -145,6 +175,21 @@ export const documentInputSchema = z.object({
   file: z.string().trim().max(1000).nullable(),
   protected: z.boolean(),
   sortOrder: z.number().int().min(0),
+});
+
+export const documentUpdateSchema = z.object({
+  categoryId: z.string().min(1, "Category is required").optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "Slug is required")
+    .max(200)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .optional(),
+  title: z.string().trim().min(1, "Title is required").max(300).optional(),
+  file: z.string().trim().max(1000).nullable().optional(),
+  protected: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).optional(),
 });
 
 export const categoryInputSchema = z.object({

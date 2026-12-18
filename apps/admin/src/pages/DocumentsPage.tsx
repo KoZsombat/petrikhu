@@ -81,6 +81,7 @@ export function DocumentsPage() {
       setError(null);
       setCategories(await listCategories());
     } catch (cause) {
+      setCategories((current) => current ?? []);
       setError(cause instanceof Error ? cause.message : "Betöltési hiba");
     }
   };
@@ -205,7 +206,7 @@ export function DocumentsPage() {
         ) : null}
       </header>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      {error ? <p className={formError} role="alert">{error}</p> : null}
 
       <section className={panel}>
         <h2 className={panelTitle}>Dokumentumtár</h2>
@@ -280,13 +281,15 @@ export function DocumentsPage() {
 
       <Dialog open={docOpen} title={docId ? "Dokumentum szerkesztése" : "Új dokumentum"} onClose={closeDocument}>
         <form className={form} onSubmit={submitDocument} noValidate>
-          {docFormError ? <p className={formError}>{docFormError}</p> : null}
+          {docFormError ? <p className={formError} role="alert">{docFormError}</p> : null}
 
           <label className={field}>
             <span>Kategória</span>
             <select
               className={input}
               value={docDraft.categoryId}
+              aria-invalid={Boolean(docErrors.categoryId)}
+              aria-describedby={docErrors.categoryId ? "document-category-error" : undefined}
               onChange={(event) => setDocDraft((current) => ({ ...current, categoryId: event.target.value }))}
             >
               <option value="">Válassz kategóriát…</option>
@@ -294,7 +297,7 @@ export function DocumentsPage() {
                 <option key={entry.id} value={entry.id}>{entry.title}</option>
               ))}
             </select>
-            {docErrors.categoryId ? <p className={fieldError}>{docErrors.categoryId}</p> : null}
+            {docErrors.categoryId ? <p id="document-category-error" className={fieldError}>{docErrors.categoryId}</p> : null}
           </label>
 
           <div className={formRow}>
@@ -303,17 +306,25 @@ export function DocumentsPage() {
               <input
                 className={input}
                 value={docDraft.title}
+                aria-invalid={Boolean(docErrors.title)}
+                aria-describedby={docErrors.title ? "document-title-error" : undefined}
                 onChange={(event) => {
                   const title = event.target.value;
                   setDocDraft((current) => ({ ...current, title, slug: current.slug === "" ? slugify(title) : current.slug }));
                 }}
               />
-              {docErrors.title ? <p className={fieldError}>{docErrors.title}</p> : null}
+              {docErrors.title ? <p id="document-title-error" className={fieldError}>{docErrors.title}</p> : null}
             </label>
             <label className={field}>
               <span>Slug</span>
-              <input className={input} value={docDraft.slug} onChange={(event) => setDocDraft((current) => ({ ...current, slug: event.target.value }))} />
-              {docErrors.slug ? <p className={fieldError}>{docErrors.slug}</p> : null}
+              <input
+                className={input}
+                value={docDraft.slug}
+                aria-invalid={Boolean(docErrors.slug)}
+                aria-describedby={docErrors.slug ? "document-slug-error" : undefined}
+                onChange={(event) => setDocDraft((current) => ({ ...current, slug: event.target.value }))}
+              />
+              {docErrors.slug ? <p id="document-slug-error" className={fieldError}>{docErrors.slug}</p> : null}
             </label>
           </div>
 
@@ -337,7 +348,7 @@ export function DocumentsPage() {
               />
             </label>
             <label className={`${checkbox} self-end`}>
-              <input type="checkbox" checked={docDraft.protected} onChange={(event) => setDocDraft((current) => ({ ...current, protected: event.target.checked }))} />
+              <input type="checkbox" checked={docDraft.protected} onChange={(event) => setDocDraft((current) => ({ ...current, protected: event.target.checked, file: event.target.checked ? null : current.file }))} />
               Védett
             </label>
           </div>
@@ -351,7 +362,7 @@ export function DocumentsPage() {
 
       <Dialog open={categoryOpen} title="Új kategória" onClose={closeCategory}>
         <form className={form} onSubmit={submitCategory} noValidate>
-          {categoryError ? <p className={formError}>{categoryError}</p> : null}
+          {categoryError ? <p className={formError} role="alert">{categoryError}</p> : null}
 
           <label className={field}>
             <span>Cím</span>

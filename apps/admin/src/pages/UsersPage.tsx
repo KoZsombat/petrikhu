@@ -88,6 +88,7 @@ export function UsersPage() {
       setError(null);
       setUsers(await listUsers());
     } catch (cause) {
+      setUsers((current) => current ?? []);
       setError(cause instanceof Error ? cause.message : "Betöltési hiba");
     }
   };
@@ -216,7 +217,7 @@ export function UsersPage() {
         ) : null}
       </header>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      {error ? <p className={formError} role="alert">{error}</p> : null}
 
       <section className={panel}>
         <h2 className={panelTitle}>Fiókok</h2>
@@ -312,24 +313,44 @@ export function UsersPage() {
         }}
       >
         <form className={form} onSubmit={submit} noValidate>
-          {submitError ? <p className={formError}>{submitError}</p> : null}
+          {submitError ? <p className={formError} role="alert">{submitError}</p> : null}
 
           <label className={field}>
             <span>Név</span>
-            <input className={input} value={draft.name} onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))} />
-            {fieldErrors.name ? <p className={fieldError}>{fieldErrors.name}</p> : null}
+            <input
+              className={input}
+              value={draft.name}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "user-name-error" : undefined}
+              onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
+            />
+            {fieldErrors.name ? <p id="user-name-error" className={fieldError}>{fieldErrors.name}</p> : null}
           </label>
 
           <label className={field}>
             <span>E-mail</span>
-            <input className={input} type="email" value={draft.email} onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value }))} />
-            {fieldErrors.email ? <p className={fieldError}>{fieldErrors.email}</p> : null}
+            <input
+              className={input}
+              type="email"
+              value={draft.email}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "user-email-error" : undefined}
+              onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value }))}
+            />
+            {fieldErrors.email ? <p id="user-email-error" className={fieldError}>{fieldErrors.email}</p> : null}
           </label>
 
           <label className={field}>
             <span>Jelszó</span>
-            <input className={input} type="password" value={draft.password} onChange={(event) => setDraft((c) => ({ ...c, password: event.target.value }))} />
-            {fieldErrors.password ? <p className={fieldError}>{fieldErrors.password}</p> : null}
+            <input
+              className={input}
+              type="password"
+              value={draft.password}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "user-password-error" : undefined}
+              onChange={(event) => setDraft((c) => ({ ...c, password: event.target.value }))}
+            />
+            {fieldErrors.password ? <p id="user-password-error" className={fieldError}>{fieldErrors.password}</p> : null}
           </label>
 
           <label className={field}>
@@ -376,7 +397,7 @@ export function UsersPage() {
             A fiók a szerepkör alapértelmezett jogosultságai mellett a kijelölt további jogosultságokkal rendelkezik. A módosítás a következő kérésnél érvényes.
           </p>
 
-          {grantError ? <p className={formError}>{grantError}</p> : null}
+          {grantError ? <p className={formError} role="alert">{grantError}</p> : null}
 
           <PermissionPicker
             catalog={catalog}

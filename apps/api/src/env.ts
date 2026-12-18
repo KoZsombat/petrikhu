@@ -11,11 +11,10 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().default("http://localhost:3001"),
   PORT: z.coerce.number().int().positive().default(3001),
-  CORS_ORIGINS: z
+  /** Origins of the admin app allowed for credentialed browser requests and writes. */
+  ADMIN_ORIGIN: z
     .string()
-    .default(
-      "http://localhost:5173,http://localhost:3002,http://localhost:3003",
-    ),
+    .default("http://localhost:3002,http://localhost:5173"),
   ADMIN_EMAIL: z.email().default("admin@petrik.hu"),
   ADMIN_PASSWORD: z.string().min(8).default(INSECURE_PASSWORD),
   ADMIN_RESET_PASSWORD: z
@@ -78,7 +77,7 @@ if (process.env.NODE_ENV === "production") {
 
 export const env = {
   ...parsed.data,
-  corsOrigins: parsed.data.CORS_ORIGINS.split(",")
+  adminOrigins: parsed.data.ADMIN_ORIGIN.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
 };

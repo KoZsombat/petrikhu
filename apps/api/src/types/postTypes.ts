@@ -27,7 +27,25 @@ export const postInputSchema = z.object({
   gallery: z.array(z.string().max(500)).max(24).default([]),
 });
 
-export const postUpdateSchema = postInputSchema.partial();
+/**
+ * Explicit optional fields, not `.partial()` over the create schema: `.partial()` keeps each
+ * field's `.default()` value, so an omitted field would be overwritten with the create default.
+ */
+export const postUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  slug: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes")
+    .optional(),
+  excerpt: z.string().max(500).optional(),
+  content: z.string().min(1).optional(),
+  contentHtml: z.string().nullable().optional(),
+  category: z.string().trim().min(1).max(100).optional(),
+  image: z.string().max(500).nullable().optional(),
+  gallery: z.array(z.string().max(500)).max(24).optional(),
+});
 
 export const postListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),

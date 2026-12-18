@@ -97,6 +97,14 @@ export const registerMediaRoutes = (app: Hono) => {
     "/api/admin/media",
     requirePermission("media.upload"),
     async (c) => {
+      const contentLength = c.req.header("content-length");
+      if (
+        contentLength &&
+        Number(contentLength) > MAX_BYTES + 1024 * 1024
+      ) {
+        return c.json({ error: "File is larger than 25 MB" }, 413);
+      }
+
       const body = await c.req.parseBody();
       const file = body.file;
 
@@ -104,7 +112,7 @@ export const registerMediaRoutes = (app: Hono) => {
         return c.json({ error: "Missing file" }, 400);
       }
 
-      if (!MIME_TYPES[file.type]) {
+      if (!Object.hasOwn(MIME_TYPES, file.type)) {
         return c.json(
           { error: "Only images and common document types are allowed" },
           415,

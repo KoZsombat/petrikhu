@@ -45,7 +45,7 @@ app.use(
 app.use(
   "/*",
   cors({
-    origin: env.corsOrigins,
+    origin: env.adminOrigins,
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
@@ -54,7 +54,48 @@ app.use(
   }),
 );
 
-/* General API limit; stricter bucket for auth (better-auth also rate-limits internally). */
+/* Same-site CSRF protection for cookie-authenticated admin/account routes. */
+const SAFE_METHODS: Record<string, true> = {
+  GET: true,
+  HEAD: true,
+  OPTIONS: true,
+};
+
+const requireApprovedOrigin = async (
+  c: Context,
+  next: () => Promise<void>,
+) => {
+  const origin = c.req.header("origin");
+  if (origin && !env.adminOrigins.includes(origin)) {
+    return c.json({ error: "Forbidden origin" }, 403);
+  }
+  if (!Object.hasOwn(SAFE_METHODS, c.req.method)) {
+    if (!origin) {
+      return c.json({ error: "Forbidden origin" }, 403);
+    }
+    const contentType = (c.req.header("content-type") ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    if (
+      contentType &&
+      contentType !== "application/json" &&
+      contentType !== "multipart/form-data" &&
+      !(contentType.startsWith("application/") && contentType.endsWith("+json"))
+    ) {
+      return c.json(
+        { error: "Content-Type must be application/json or multipart/form-data" },
+        415,
+      );
+    }
+  }
+  await next();
+};
+
+app.use("/api/admin/*", requireApprovedOrigin);
+app.use("/api/me/*", requireApprovedOrigin);
+
+/* Admin API limit; stricter bucket for auth (better-auth also rate-limits internally). */
 /**
  * Client identity for rate limiting. Forwarded headers are only honoured when TRUST_PROXY is set,
  * otherwise any client could pick its own bucket by spoofing a header.
@@ -70,7 +111,7 @@ const clientKey = (c: Context) => {
 };
 
 app.use(
-  "/api/*",
+  "/api/admin/*",
   rateLimiter({
     windowMs: 60_000,
     limit: 300,

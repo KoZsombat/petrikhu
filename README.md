@@ -1,258 +1,255 @@
-# Petrikhu
+# Petrikhu maintainer handbook
 
-Fullstack starter: a Bun/Hono API with better-auth, Drizzle and separately generated OpenAPI docs, an Astro SSR public site with SEO plumbing, and a React admin dashboard with granular permissions — all wired through Docker.
+This file is for a new maintainer (or intern) and their AI agent. It tells you what this project is,
+how to run it, how to make every common change, what the repo enforces automatically, and what
+must never happen. Read this and [`AGENTS.md`](AGENTS.md) before touching code. When a task fits a
+repo skill, use the matching skill under `.agents/skills/`.
 
-## Stack
+## What this is
 
-| App                | Runtime / tooling                                                        | Purpose                                  |
-| ------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `apps/api`         | Bun, Hono, `@hono/zod-validator`, Drizzle ORM (Postgres), better-auth, `zod-to-openapi` | JSON API, auth, clean Zod routes + Swagger docs |
-| `apps/admin`       | React 19 + React Compiler, Vite, React Router, TypeScript, Zod           | Admin dashboard, better-auth client      |
-| `apps/web`         | Astro SSR (`@astrojs/node`), Tailwind v4, React renderer for icons       | Static content pages + DB-driven news/teachers/documents + sitemap/RSS/JSON-LD |
-| `db`               | Postgres 17                                                              | Persistence                              |
+The website for Petrik Lajos technical school (Budapest): a public site, a content admin and a
+JSON API backed by Postgres. One Postgres, four local containers (production adds a cloudflared
+`tunnel`).
 
-Zod validates API input, request/response payloads and forms in the admin app, and API env vars in the backend. The public Astro app only reads data. Admin access is role-based: a role (`admin`, `editor`, `reviewer`, `author`, `inactive`) carries a default permission set, and each account can be extended with extra permissions, capped by what the acting user holds.
+| App | Stack | What it does |
+| --- | --- | --- |
+| `apps/web` | Astro 7 SSR + selective prerender, Tailwind v4 | Public site: static content pages + DB news/teachers/documents |
+| `apps/admin` | React 19 + Compiler, Vite, React Router, Tailwind v4, TipTap | Admin dashboard (content workflow, media, users, settings) |
+| `apps/api` | Bun, Hono, Zod, Drizzle, better-auth, `zod-to-openapi` | JSON API, auth, permissions, OpenAPI/Swagger at `/docs` |
+| `db` | Postgres 17 | Posts, teachers, documents, categories, media, settings, auth/users |
 
-News follows an approval workflow: an author drafts and submits a post, which locks it; a reviewer (or editor/admin)
-approves it — publishing — or returns it with a mandatory reason so the author can fix and resubmit. Every transition
-is written to `post_audit_log`, and workflow e-mail is sent when `RESEND_API_KEY` and `MAIL_FROM` are set.
+Only these come from the database: **posts, teachers, documents, post categories, media** and
+**site_settings** (public counters). Every other public page is static Astro content checked into
+this repo. Do not add a generic page builder.
 
-Only **posts**, **teachers**, **documents**, **post categories** and **media** bytes live in the database. Every other public page is
-static Astro content. See [`CREATE.md`](CREATE.md) for the styling rules and component catalog, and [`AGENT.md`](AGENT.md)
-for the architecture and working notes.
+## First-time setup
 
-## Layout
-
-```
-apps/
-  api/     Bun + Hono API
-    src/auth.ts            better-auth config (email/password)
-    src/db/                Drizzle schema, client, migration runner
-    src/routes/posts.ts    Plain Hono routes for posts
-    drizzle/               Generated SQL migrations (committed)
-  admin/   React dashboard (SPA)
-    src/lib/auth-client.ts better-auth React client
-    src/components/        auth card, protected layout
-    src/pages/             login, dashboard, posts, teachers, documents, users
-  web/     Astro public site
-    CREATE.md              page-building guide (styling rules + component catalog)
-    src/pages/             static content pages, hirek/, tanari-kar, kereses, en/
-    src/components/        layout, ui, home and teacher components
-    src/lib/               API client, i18n, menus, formatting
-docker-compose.yml
-```
-
-## Run with Docker
-
-```sh
-cp .env.example .env      # optional: set a real BETTER_AUTH_SECRET
-docker compose up --build
-```
-
-| Service | URL                    | Notes                                |
-| ------- | ---------------------- | ------------------------------------ |
-| Web     | http://localhost:3003  | Astro SSR; proxies `/api/*` to the API |
-| Admin   | http://localhost:3002  | Sign in with the seeded admin, manage content/users |
-| API     | http://localhost:3001  | `/health`, `/api/*`                  |
-| Swagger | http://localhost:3001/docs | UI for `/openapi.json`            |
-| Postgres| localhost:5432         | `app` / `app`, database `app`        |
-
-The API container runs the committed Drizzle migrations on startup. Content seeding is optional: if the seed
-snapshot is mounted/present, it imports posts, documents, teachers and legacy media; otherwise it logs that the
-content seed is missing and starts with an empty content database (the admin account is always created). Static
-pages are prerendered at build time; the home page, news, search and teachers pages render on the server against
-the API.
-
-## Deploy on Launchpad
-
-Production is a compose project in [Launchpad](https://github.com/KoZsombat/Launchpad): two hostnames
-(`DOMAIN` for the site, `admin.DOMAIN` for the dashboard), no published ports, and the two hostnames
-served either by the panel's Traefik or by the stack's own `tunnel` (cloudflared, token in
-`CLOUDFLARE_TUNNEL_TOKEN`). The stack is [`compose.prod.yaml`](compose.prod.yaml), values come from
-[`.env.prod.example`](.env.prod.example), and [`deploy.md`](deploy.md) walks through scanning,
-subdomains, variables, webhooks and verification.
-
-Both frontends proxy `/api/*` to the API container: the public site on its origin and the admin app
-on its own, so the admin session cookie is first-party; `api` and `db` stay unpublished.
-
-## Local development
+Requirements: Bun 1.4+, Node 22+, Docker (for the local stack).
 
 ```sh
 bun install
-cp .env.example .env      # one shared env file for every app
-docker compose up -d db
-
-bun run db:migrate
-bun run dev:api           # http://localhost:3001
-bun run dev:admin         # http://localhost:5173
-bun run dev:web           # http://localhost:4321
+cp .env.example .env     # local dev config; NEVER commit .env or print its values
+bun run setup            # installs .githooks (pre-commit/pre-push) and runs doctor
+docker compose up --build
 ```
 
-Or run every dev server at once:
+Local URLs: web `http://localhost:3003`, admin `http://localhost:3002`, API
+`http://localhost:3001` (`/health`, `/docs`, `/openapi.json`). Sign in to admin with the
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env` (the seeded admin has all permissions).
+
+If you prefer dev servers: `docker compose up -d db`, `bun run db:migrate`, then in separate
+terminals `bun run dev:api` (:3001), `bun run dev:admin` (:5173), `bun run dev:web` (:4321).
+
+## The commands you must know
 
 ```sh
-bun run dev
+bun run doctor       # am I set up? read-only health checks
+bun run lint         # repo rules: tokens, styling, imports, no any, docs allowlist
+bun test             # unit tests for risky pure logic
+bun run verify       # ALL gates: lint + tests + secrets + typecheck + build + feature-map check
+bun run verify --docker  # also validates local + production compose files
+bun run smoke        # read-only GET checks against a running stack
+bun run db:generate  # after editing apps/api/src/db/schema.ts: writes SQL migration
+bun run db:migrate   # apply migrations
+bun run setup        # install git hooks + doctor
 ```
 
-`bun run typecheck` typechecks all three apps. `bun run build` builds the admin and Astro bundles.
+`bun run verify` must exit 0 before you say a change is done. The pre-commit hook runs secret scan
++ lint + tests; the pre-push hook runs `bun run verify`.
 
-## Environment
+## What the repo enforces for you (and what it won't)
 
-There is exactly **one** env file: `.env` in the repository root (template: `.env.example`). Do not create per-app
-`.env` files. Docker Compose reads it automatically; the root `dev:*` scripts pass it to the API with
-`--env-file`, and the admin Vite / Astro configs set `envDir` to the repository root.
+| Rule | Enforced by |
+| --- | --- |
+| Public-site tokens only (no raw hex), two section backgrounds, no `py-*` on `<section>`, card contract | `bun run lint` (`scripts/lint.ts`) |
+| No `any`, no imports across app/folder boundaries, no TODO/FIXME, only allowlisted Markdown docs | `bun run lint` |
+| HTML sanitisation, upload MIME sniffing, permission model, media URL normalisation, dates/YouTube URLs | `bun test` (`tests/`, `apps/api/tests/`) |
+| No tracked secrets, `.env*` (except `*.example`) or seed snapshots | `bun run secret-scan` + pre-commit hook |
+| Typecheck, production builds, compose validity | `bun run verify --docker`, CI |
+| Features map exists with a valid marker; stale mapped files are warnings | `docs/feature-map.md`, `bun run check:features` |
+| Server-side authorities, workflows, CSRF/origins, seed idempotency, accessibility, deployment config | reviewer + skills + `AGENTS.md` rules (judgment; check the diff yourself) |
+
+## Environment variables
+
+Local dev uses one root `.env` (template: `.env.example`); production uses `.env.prod`
+(template: `.env.prod.example`) passed explicitly with `--env-file .env.prod` or filled in the
+Launchpad panel (production compose does **not** auto-read `.env.prod`). `dev:*` scripts pass
+`--env-file=.env`; admin Vite and Astro set `envDir: "../../"`. Do not add per-app env files.
 
 | Variable | Default | Used by |
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
-| `BETTER_AUTH_SECRET` | — (required, ≥ 32 chars) | API auth signing |
-| `BETTER_AUTH_URL` | `http://localhost:3001` | Public API origin (auth + admin links) |
+| `BETTER_AUTH_SECRET` | — (required, ≥32 chars) | API auth signing |
+| `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth |
 | `PORT` | `3001` | API |
-| `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3002,http://localhost:3003` | API CORS + better-auth |
-| `ADMIN_EMAIL` | `admin@petrik.hu` | Seeded admin |
-| `ADMIN_PASSWORD` | `PetrikAdmin2026!` | Seeded admin first-boot password |
-| `ADMIN_RESET_PASSWORD` | `false` | Reset seeded admin password on boot |
-| `TRUST_PROXY` | `false` | Honour `cf-connecting-ip`/`x-forwarded-for` for rate limiting (set `true` only behind Traefik) |
-| `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | One-time legacy media seed |
-| `FILC_API_URL` | `https://filc.petrik.hu/api` | Chronos API used for the room counts in `/api/stats` |
-| `VITE_API_URL` | `http://localhost:3001` | Admin browser → API |
-| `VITE_WEB_URL` | `http://localhost:4321` | Admin links to the public site |
+| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin app origin(s) allowed for credentialed browser CORS, admin/account mutations and better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site origin is not trusted for browser API calls |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@petrik.hu` / dev password | seeded admin (prod refuses dev defaults) |
+| `ADMIN_RESET_PASSWORD` | `false` | reset seeded admin password on next boot (use once) |
+| `TRUST_PROXY` | `false` | trust `cf-connecting-ip`/`x-forwarded-for` for admin/auth rate-limit buckets (only behind a proxy that overwrites those headers) |
+| `SEED_DIR` | `apps/api/seed` | optional legacy content seed folder |
+| `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | one-time legacy media/seed backfill |
+| `FILC_API_URL` | `https://filc.petrik.hu/api` | room counts in `/api/stats` |
+| `VITE_API_URL` | `http://localhost:3001` | admin browser → API base |
+| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + workflow email links (Docker: `http://localhost:3003`) |
 | `API_INTERNAL_URL` | `http://localhost:3001` | Astro server-side API reads (Docker: `http://api:3001`) |
-| `PUBLIC_SITE_URL` | `http://localhost:4321` | Canonical/OG/sitemap origin, workflow e-mail links (Docker: `http://localhost:3003`) |
-| `RESEND_API_KEY` | — (optional) | Workflow e-mail delivery; without it mail is logged and skipped |
-| `MAIL_FROM` | — (optional) | Sender for workflow e-mail, e.g. `Petrik Hírkezelő <no-reply@petrik.hu>` |
+| `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (logged/skipped when unset) |
+| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_*` / `CLOUDFLARE_TUNNEL_TOKEN` | prod compose only | see `deploy.md` |
 
-Docker Compose overrides the container-specific values (`DATABASE_URL`, `API_INTERNAL_URL`, public origins) with
-service hostnames. For production set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PUBLIC_SITE_URL` and the admin
-origins to real public URLs.
+Rate limits: `/api/auth/*` 30/min, `/api/admin/*` 300/min; public reads/media are not throttled.
+Admin/account mutations under `/api/admin/*` require a browser `Origin` in `ADMIN_ORIGIN` (not the
+public site) and JSON bodies require `Content-Type: application/json` (multipart uploads are the
+one exception).
 
-## API
+## Common tasks, step by step
 
+### 1. Fix text, links or images on an existing static public page
+
+Files: `apps/web/src/pages/<slug>.astro` (and `apps/web/src/pages/en/` for English copies). Look
+for `export const prerender = true`; static pages must not import `src/lib/api`.
+Read `CREATE.md` for the component catalog and tokens. Use `petrik*` Tailwind classes only. After
+editing: `bun run verify` and open the page (desktop + 390 px) to check one `h1`, heading order and
+focus. Register menu changes in `apps/web/src/lib/site.ts`; translated slug pairs go in
+`TRANSLATIONS` in `apps/web/src/lib/i18n.ts`.
+
+### 2. Add a new public page
+
+Read `.agents/skills/petrik-web-pages/SKILL.md` and `CREATE.md`. Create
+`apps/web/src/pages/<slug>.astro` with `export const prerender = true`, `Layout`, `PageHero` and
+sections built from existing components. Add it to `MENUS` in `site.ts` if it belongs in the menu.
+For English, create `apps/web/src/pages/en/<slug>.astro` and add the pair to `TRANSLATIONS`.
+Run `bun run verify` and check the built page in a browser.
+
+### 3. Publish or edit a news post
+
+Use the admin UI at `http://localhost:3002` (**Hírek**). Do not edit the database directly.
+Workflow: author creates a draft → submits (`pending`, locked for the author) → reviewer approves
+(publishes, needs `posts.publish`) or rejects with a required note (`revision` → author fixes and
+resubmits). Every transition is written to `post_audit_log` in the same transaction. `published`
+is derived server-side; never send it. Plain text is stored in `content`; HTML in `contentHtml`
+goes through `sanitizePostHtml` on every write. Images/documents go through the media picker
+(upload limit 25 MB, admin nginx allows 26 MB multipart).
+
+### 4. Change teachers, documents, media or categories
+
+Use the admin UI (**Tanárok**, **Dokumentumok**, **Hírek → + Új kategória**, media picker). A
+document marked `protected` keeps its file hidden from the public `/api/documents` response.
+Deleting media does not yet check references — check before deleting. Uploads are checked by
+content signature against the declared MIME type.
+
+### 5. Add or change an API endpoint
+
+Read `.agents/skills/petrik-api/SKILL.md`. Order of work:
+1. Zod schema in `apps/api/src/types/<domain>Types.ts` (create schemas may keep defaults; update
+   schemas use explicit optional fields and **never** `.partial()` over defaulted fields).
+2. Handler in `apps/api/src/routes/<domain>.ts` with `validateJson`/`validateQuery` and
+   `requirePermission` (or `requireAuth`). Never trust the admin UI for authorization.
+3. Enforce server rules: `canEdit`/ownership, workflow transitions with audit rows,
+   `sanitizePostHtml` for `contentHtml`, `contentMatchesMime` for uploads, `/api/media/{id}` URLs.
+4. Mirror it in `apps/api/src/openapi.ts` using the same schema. Keep `src/zod-openapi.ts` as the
+   first import in `openapi.ts`.
+5. Run `bun run --cwd apps/api typecheck && bun run verify`. Exercise the route with curl or the
+   admin UI; add a test for pure helper logic under `apps/api/tests/` or `tests/`.
+Admin/account mutations under `/api/admin/*` require a browser `Origin` in `ADMIN_ORIGIN` (the admin
+app origin, not the public site) and JSON bodies require `Content-Type: application/json` (multipart
+uploads are the one exception); keep both when adding routes. Add `ADMIN_ORIGIN` to the env
+examples/compose alongside any new origin variable.
+
+### 6. Change the database schema
+
+Edit `apps/api/src/db/schema.ts`, then `bun run db:generate`. Commit the new SQL **and** the meta
+snapshot under `apps/api/drizzle/`. The API container applies migrations on boot. Never edit old
+migrations by hand. Seed runs once: a `content_seed_state=done` marker in `site_settings` stops
+content/legacy backfills on later boots (admin account and default settings still run).
+
+### 7. Add or rename an environment variable
+
+Update `apps/api/src/env.ts` (Zod validation), the root `.env.example`/`.env.prod.example`, the dev
+and prod compose files, and the env table above. Local dev uses one root `.env`; production uses
+`.env.prod` passed with `--env-file` or Launchpad variables (`compose.prod.yaml` does not auto-read
+it). Production refuses development `BETTER_AUTH_SECRET`/`ADMIN_PASSWORD`. Required prod vars are
+`${VAR:?}` in compose; `ADMIN_ORIGIN` must be passed to the API.
+
+### 8. Change roles or permissions
+
+Catalog and role defaults live in `apps/api/src/permissions.ts`. Permission keys are stable API
+surface: add keys, never reuse old ones. Effective permissions = role defaults + direct
+`user_permissions` rows; `admin` gets all. Nobody may change their own role/permissions; grants
+must stay inside the actor's own permissions (`exceedsActor`); nobody may manage/delete an account
+with higher permissions or an admin unless they are admin; the seeded admin is protected. Admin UI
+hides buttons per permission, but the API is the authority. Update tests in
+`apps/api/tests/permissions` (root `tests/permissions.test.ts`) and `AGENTS.md` if rules change.
+
+### 9. Before deploying
+
+Read `deploy.md` and run `.agents/skills/petrik-pre-prod-check/SKILL.md` gates:
+`bun run verify --docker`, a local stack with `bun run smoke` and browser checks, then push to the
+deployed branch (Launchpad webhook). Production invariants: only `web` and `admin` published; `api`
+and `db` internal; admin hostname behind Cloudflare Access; `SITE_ORIGIN`, `ADMIN_ORIGIN`,
+`PUBLIC_SITE_URL`, `BETTER_AUTH_URL` are real https origins (browser CORS and better-auth trusted
+origins use `ADMIN_ORIGIN` only); `TRUST_PROXY=true` only behind the proxy; unique admin password;
+`ADMIN_RESET_PASSWORD` false.
+
+### 10. When a check fails
+
+Read the first failing line, fix the root cause, rerun the same command. Do not delete/skip a test
+or lint rule to pass; if a rule is wrong, change the rule + docs in the same diff and explain why.
+If `git hooks` check fails in `bun run doctor`, run `bun run setup`.
+
+## Using an AI agent (copy this prompt)
+
+Give the agent one small task per branch/worktree and this prompt:
+
+```text
+Read AGENTS.md, then the matching skill under .agents/skills/ for this task, then read the files
+you will change and their callers. Only edit the files needed for this task. Do not read .env or
+.env.prod values, do not add dependencies, do not commit unless asked. Make the smallest complete
+change; add/update a unit test if pure logic changes; update docs/feature-map.md if a user-facing
+feature changes. Run `bun run verify` (and the relevant skill checks) and report the exact commands,
+exit codes and anything not verified. Stop and ask before touching auth, permissions, migrations,
+data deletion, production compose or deleting tests.
 ```
-GET    /api/posts              published posts (public; ?limit&offset&category&q)
-GET    /api/posts/:slug       one published post (public)
-GET    /api/teachers           published teaching staff (public)
-GET    /api/documents          document library (public)
-GET    /api/post-categories    news categories (public; used by the admin select)
-GET    /api/stats              public counters: teacher count, student text, filc classroom/lab counts
-GET|PUT /api/admin/settings    editable site settings                  settings.manage
-GET    /api/admin/posts        posts (?status); authors see only their own   posts.view
-GET    /api/admin/posts/:id    full post + author + review history            posts.view
-POST   /api/admin/posts        create draft (owner = caller)                  posts.create
-PUT    /api/admin/posts/:id   own draft/revision, or pending (reviewer)       posts.update / posts.review
-DELETE /api/admin/posts/:id   own draft/revision; published needs publish     posts.delete / posts.publish
-POST   /api/admin/posts/:id/submit  draft|revision -> pending, locks the post posts.submit
-POST   /api/admin/posts/:id/review  approve -> published (publish), reject -> revision (note required)  posts.review
-GET|POST|PUT|DELETE /api/admin/teachers[/:id]                teachers.view / teachers.manage
-GET|POST|PUT|DELETE /api/admin/documents[/:id]               documents.view / documents.manage
-GET|POST|PUT|DELETE /api/admin/document-categories[/:id]     documents.view / documents.manage
-GET|POST|PUT|DELETE /api/admin/users[/:id]                   users.view / users.manage
-GET    /api/me/permissions                                    effective permissions (session)
-GET    /api/admin/permissions                                 permission catalog       users.view
-POST|PUT|DELETE /api/admin/post-categories[/:id]            posts.update
-GET|POST /api/admin/media, DELETE /api/admin/media/:id     media.view/upload/delete (list is paged + ?q=)
-GET    /api/media/:id                                       public image/document bytes
-GET    /sitemap.xml                                         static pages + every published post
-GET    /rss.xml                                             latest 50 posts
-GET    /robots.txt                                          sitemap discovery + noindex paths
-GET|POST /api/auth/*           better-auth handlers (sign-up/in/out, session)
-GET    /openapi.json           generated OpenAPI 3.1 document
-GET    /docs                   Swagger UI
-GET    /health                 liveness
-```
 
-Protected routes call `auth.api.getSession()` against the request cookies and return `401` without a valid session,
-then check the required permission and return `403` when it is missing.
-The API also applies secure headers (helmet-equivalent CSP/HSTS/etc.), per-IP rate limiting
-(300 req/min general, 30 req/min on `/api/auth/*`) and CORS for the admin and public origins. Rate-limit headers are
-exposed to browsers. Request bodies and list queries are validated with Zod before the handler runs.
+Rules for the human: give exact paths and acceptance criteria; never paste secrets into chat; make
+the agent drive the real app with the `verify-petrikhu` skill for UI/API claims; review the diff,
+not just the agent's summary.
 
-OpenAPI is generated **separately** in `apps/api/src/openapi.ts`: routes stay plain Hono handlers, while the registry
-declares paths and reuses the same `src/types/*Types.ts` Zod schemas. Swagger UI is served at `/docs`, backed by
-`/openapi.json`.
+## Must never happen
 
-## Database changes
+- Commit `.env`, `.env.prod`, `apps/api/seed/` or `petrik-seed.tgz`. Never paste env values into
+  prompts, issues or logs.
+- Write `contentHtml` without `sanitizePostHtml`; trust a file's declared MIME type without
+  `contentMatchesMime`; render DB HTML anywhere without sanitisation.
+- Authorize in the admin UI only; skip `requirePermission`/ownership/workflow checks in the API; let
+  someone grant/remove permissions they do not hold; edit their own role/permissions.
+- Publish `api` or `db` ports, skip the origin/JSON checks on admin mutations, or enable
+  `TRUST_PROXY` without a trusted proxy in front.
+- Change production env without updating compose, env.ts and docs; use dev secrets/passwords in prod.
+- Add raw colours/new fonts outside `theme.css`, `rounded-lg` card panels, `py-*` on sections, a
+  second styling system or a page builder. Re-introduce public sign-up.
+- Add dependencies without asking; disable/weaken lint, tests, secret scan or hooks to pass.
+- Run `docker compose down -v` against a database you care about; edit committed migrations by hand;
+  force-push shared branches.
+- Delete `AGENTS.md` rules without replacing them with a gate; leave stale docs after changing
+  behavior. Ship with `bun run verify` failing.
 
-Edit `apps/api/src/db/schema.ts`, then:
+## Definition of done
 
-```sh
-bun run db:generate    # writes apps/api/drizzle/*.sql
-bun run db:migrate     # applies against DATABASE_URL
-```
+- [ ] Change matches the user request with no extra scope.
+- [ ] `bun run verify` exits 0 after the last edit (or the failing step is reported, not hidden).
+- [ ] Changed pure logic has a test that would fail if broken.
+- [ ] User-facing flow driven per `verify-petrikhu` skill or checked in browser; API/SEO changes
+      checked with `bun run smoke` or curl.
+- [ ] `AGENTS.md` (and `CREATE.md`/`README.md` if rules changed), `docs/feature-map.md` and
+      `todos.md` match the change.
+- [ ] No `.env*`, secrets, seed snapshots or build output in the diff.
 
-The Docker API image ships the generated migrations and applies them on boot.
+## Where to look next
 
-better-auth tables (`user`, `session`, `account`, `verification`) live in `apps/api/src/db/auth-schema.ts`, matching better-auth 1.7's default Drizzle schema.
-
-The legacy content snapshot is **not tracked in git** (`apps/api/seed/` is ignored). Place
-`posts.json`, `documents.json` and `teachers.json` there, or point `SEED_DIR` at a directory containing them. The
-snapshot is the previous site: **584 posts** (WordPress HTML sanitized into `contentHtml`), **30 documents** in 11
-categories, **88 teachers** and the **25 post categories** found in the old posts. `bun run db:seed` (also run by
-the API container) fills empty tables only, so existing edits are never overwritten. If the files are absent, the
-seed step skips content and only ensures the admin account exists.
-
-When present, the seed also reads the old `/tanari-kar/` page to copy each teacher portrait (88 matched by name),
-then imports every legacy `/wp-content/uploads/...` referenced by posts, documents and teachers into the `media`
-table (deterministic `legacy-<sha1>` ids, served from `/api/media/{id}`) and rewrites those references in place. It
-is idempotent, so later boots reuse the stored bytes. Six references that 404 on the old site are skipped and keep
-their original URLs.
-
-## Auth notes
-
-- `apps/admin` is the only app that authenticates. The public Astro site only reads published posts, teachers and documents.
-- Public registration is disabled (`POST /api/auth/sign-up/email` returns `403`). Accounts are created by an admin in
-  **Felhasználók**.
-- The seeded admin (`ADMIN_EMAIL`) is created on the first boot with `ADMIN_PASSWORD`, implicitly has every
-  permission and cannot be deleted. Set `ADMIN_RESET_PASSWORD=true` for one boot to reset its password.
-- Accounts have a **role** (`admin`, `editor`, `reviewer`, `author`, `inactive`) with a default permission set,
-  which the create dialog extends with extra permissions (the dashboard permission is part of every role except
-  `inactive`). Permissions are named capabilities (`posts.update`, `documents.manage`, `users.permissions`, …); the
-  catalog is returned by `GET /api/admin/permissions`, effective permissions by `GET /api/me/permissions`. The role
-  is shown and changed inline in **Felhasználók**.
-- A non-admin cannot grant a permission it does not hold, cannot change its own role or permissions, and cannot edit
-  the seeded admin. Without `posts.publish`, review approval is rejected as well.
-- Anyone holding `users.permissions` can extend an account's permission set from the shield icon in **Felhasználók**,
-  up to the permissions the acting user holds. Changes take effect on the next request; the admin navigation and
-  action buttons are filtered by the same set.
-- New posts are created as **drafts**. Authors submit them for review; reviewers/admins approve (publish) or send them
-  back with a note. The **Áttekintés** page lists every pending post with approve/reject actions.
-- Images and documents are stored in the `media` table (served from `/api/media/{id}`). Both the cover/gallery image
-  picker and the document picker upload/select from the same library; the public site shows the old-site portrait
-  or the school placeholder when a teacher has no photo.
-- The admin UI automatically follows the browser language (HU/EN switch in the header).
-- better-auth's default rate limiter is active. Repeated failed sign-ins return `429` with "Too many requests".
-- The admin app calls `/api/*` on its own origin (nginx proxies to `api:3001`), so better-auth's session cookie is first-party. Local dev calls the API on `localhost:3001` directly; the two ports are same-site, so cookies still work.
-- Better Auth sets `cookiePrefix: "petrik"` (`__Secure-petrik.session_token`). Other apps on `*.zsombor.dev` use better-auth's default cookie name, and those cookies would otherwise be sent to the admin host and read first.
-
-## SEO
-
-The Astro layout emits a canonical URL, hu/en `hreflang` alternates (with `x-default`), robots directives, Open Graph
-and Twitter cards, article timestamps, RSS discovery and schema.org JSON-LD (`WebSite`, `HighSchool`,
-`NewsArticle`, `BreadcrumbList`). `/sitemap.xml` is generated on the server so new posts appear without a rebuild;
-`/robots.txt` points at it and excludes `/kereses`; `/rss.xml` exposes the latest 50 posts. Set `PUBLIC_SITE_URL` to
-the real public origin in production so canonicals, Open Graph images and feed links are absolute.
-
-## CI
-
-`.github/workflows/ci.yml` runs on every push and pull request: Bun install (`--frozen-lockfile`),
-`bun run typecheck`, `bun run build`, then `docker compose config` and `docker compose build`. The same verification is available locally
-with `bun run ci`. `.gitignore` excludes dependencies, build output, environment files and local tooling.
-
-## Admin features
-
-- Post form: reusable **templates** (general news, open day, competition, job, menu, in memoriam, project,
-  Erasmus+), cover image and a TipTap toolbar that inserts images, **galleries** (multi-select, max 24 per block)
-  and tables with a rows × columns selector. Existing WordPress `<figure>` galleries were converted to the same
-  gallery block on seed/boot (43 posts). Editing fetches the full post from `/api/admin/posts/:id`, so legacy
-  content is not lost.
-- About page uses richer blocks: icon metric cards, a sticky history rail with scroll-reveal entries, an awards
-  showcase and a further-reading card.
-- Teacher page uses the `NEW PETRIK SITE` person-card design, enlarged: 3 columns on desktop, 80 px round photo or
-  initials, stronger card border/shadow on a darker cream band for contrast.
-- Media library is paged (60 at a time) with server-side name search (`?q=`) and a **Továbbiak betöltése** button;
-  this prevents the admin from requesting thousands of seeded images at once.
-- Category: the post form uses a select populated from `/api/post-categories` with a **+ Új kategória** dialog;
-  it is no longer a free-text input.
-- Document form: upload or select a PDF/Office/TXT/CSV/ZIP from the media library (max 25 MB), same dialog pattern as
-  images.
-- Accounts: permission checkboxes only — no role selector, no role column. The seeded admin is implicit full access.
+- [`AGENTS.md`](AGENTS.md) — agent manual: rules, gates, task routing, hard rules, stop conditions.
+- [`CREATE.md`](CREATE.md) — public site page skeleton, tokens, component catalog, data API.
+- [`deploy.md`](deploy.md) — Launchpad production runbook, tunnel, redeploy, troubleshooting.
+- [`docs/feature-map.md`](docs/feature-map.md) — user features → files → drive/evidence steps.
+- [`todos.md`](todos.md) — remaining known issues with file references and acceptance checks.
+- [`docs/mistakes.md`](docs/mistakes.md) — repeated mistakes and the gate added for each.
+- `.agents/skills/*/SKILL.md` — task skills: web pages, API, admin, code review, pre-prod check,
+  verification.

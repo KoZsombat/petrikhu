@@ -37,7 +37,10 @@ const hasActiveChild = (item: MenuItem) =>
 
 <div class="w-full bg-petrikcream py-3 shadow-md">
   <Container>
-    <nav class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+    <nav
+      aria-label={locale === "en" ? "Main menu" : "Főmenü"}
+      class="flex flex-col lg:flex-row lg:items-center lg:justify-between"
+    >
       <div class="flex items-center justify-between">
         <a href={localizedHref(locale, "/", TRANSLATIONS)}>
           <Logo alt={t("site.logoAlt")} class="h-auto w-50" />
@@ -137,23 +140,26 @@ const hasActiveChild = (item: MenuItem) =>
         <ul class="flex items-center gap-6 text-sm">
           {
             menu.map((item, index) => (
-              <li class="group relative">
+              <li class="relative">
                 {"children" in item ? (
-                  <>
-                    <a
+                  <details class="group" data-desktop-nav-details>
+                    <summary
                       class:list={[
-                        "my-2 flex cursor-pointer items-center gap-1 border-b-2 transition-colors duration-200 hover:border-petrikaccent",
+                        "my-2 flex cursor-pointer list-none items-center gap-1 border-b-2 transition-colors duration-200 hover:border-petrikaccent [&::-webkit-details-marker]:hidden",
                         hasActiveChild(item)
                           ? "border-petrikaccent text-petrikaccentdark"
                           : "border-transparent text-black/60",
                       ]}
                     >
                       {item.label}
-                      <ChevronDown size={14} className="transition-transform duration-200 group-hover:rotate-180 motion-reduce:transition-none" />
-                    </a>
+                      <ChevronDown
+                        size={14}
+                        className="transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                      />
+                    </summary>
                     <ul
                       class:list={[
-                        "invisible absolute top-8 z-50 w-60 translate-y-1 scale-[0.98] rounded-lg bg-white/95 p-2 text-left opacity-0 shadow-md transition-[opacity,transform] duration-150 ease-out group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none",
+                        "invisible absolute top-8 z-50 w-60 translate-y-1 scale-[0.98] rounded-lg bg-white/95 p-2 text-left opacity-0 shadow-md transition-[opacity,transform] duration-150 ease-out group-open:visible group-open:translate-y-0 group-open:scale-100 group-open:opacity-100 motion-reduce:transition-none",
                         index >= menu.length - 2 ? "right-0" : "left-0",
                       ]}
                     >
@@ -174,7 +180,7 @@ const hasActiveChild = (item: MenuItem) =>
                         </li>
                       ))}
                     </ul>
-                  </>
+                  </details>
                 ) : (
                   <a
                     href={localizedHref(locale, item.href, TRANSLATIONS)}
@@ -209,4 +215,35 @@ const hasActiveChild = (item: MenuItem) =>
       menu.classList.toggle("hidden", open);
     });
   }
+
+  const desktopNavDetails = [
+    ...document.querySelectorAll<HTMLDetailsElement>("[data-desktop-nav-details]"),
+  ];
+
+  for (const details of desktopNavDetails) {
+    details.addEventListener("toggle", () => {
+      if (!details.open) return;
+      for (const other of desktopNavDetails) {
+        if (other !== details) other.open = false;
+      }
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    for (const details of desktopNavDetails) {
+      if (details.open && !details.contains(target)) details.open = false;
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const details of desktopNavDetails) {
+      if (details.open && details.contains(document.activeElement)) {
+        details.open = false;
+        details.querySelector("summary")?.focus();
+      }
+    }
+  });
 </script>

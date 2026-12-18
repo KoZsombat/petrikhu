@@ -67,7 +67,7 @@ const fold = (text: string) =>
               <ul class="grid gap-2.5">
                 {category.docs.map((doc) => (
                   <li data-library-item data-title={fold(doc.title)}>
-                    {doc.file ? (
+                    {doc.file && !doc.protected ? (
                       <a
                         href={doc.file}
                         target="_blank"

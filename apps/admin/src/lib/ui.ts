@@ -10,17 +10,17 @@ export const panel = "rounded-xl border border-line-soft bg-surface p-5";
 export const panelTitle = "mb-4 font-display text-xl font-semibold tracking-[-0.01em]";
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-55";
 export const button = `${buttonBase} border-line bg-surface text-ink hover:border-accent hover:bg-tint`;
 export const buttonPrimary = `${buttonBase} border-accent bg-accent text-white hover:bg-accent-dark`;
 export const buttonDanger = `${buttonBase} border-line bg-surface text-[#b42318] hover:border-[#b42318] hover:bg-[#fdf4f2]`;
 export const buttonBlock = "w-full py-2.5";
 export const iconButton =
-  "inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-soft transition-colors hover:border-accent hover:text-ink disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex size-8 items-center justify-center rounded-md border border-line bg-surface text-soft transition-colors hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50";
 export const iconButtonDanger = `${iconButton} hover:border-[#b42318] hover:text-[#b42318]`;
 
 export const input =
-  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15";
+  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-ink outline-none transition focus:border-accent-dark focus:ring-2 focus:ring-accent-dark";
 export const textarea = `${input} resize-y`;
 export const select = input;
 export const field = "flex flex-col gap-1.5 text-[12.5px] font-semibold text-soft";

@@ -30,7 +30,7 @@ const ROUND =
           <br />
           {t("footer.schoolLine2")}
         </p>
-        <p class="mt-5 font-body text-sm leading-6 tabular-nums text-petriklink/50">
+        <p class="mt-5 font-body text-sm leading-6 tabular-nums text-petriklink/80">
           {t("footer.omId")}
           <br />
           {t("footer.techCode")}
@@ -40,7 +40,7 @@ const ROUND =
       {
         footerColumns.map((column) => (
           <div>
-            <h3 class="mb-4 font-body text-sm font-semibold uppercase tracking-[0.18em] text-petriklink/50">
+            <h3 class="mb-4 font-body text-sm font-semibold uppercase tracking-[0.18em] text-petriklink/80">
               {t(column.title)}
             </h3>
             <ul class="space-y-2">
@@ -57,7 +57,7 @@ const ROUND =
       }
 
       <div>
-        <h3 class="mb-4 font-body text-sm font-semibold uppercase tracking-[0.18em] text-petriklink/50">
+        <h3 class="mb-4 font-body text-sm font-semibold uppercase tracking-[0.18em] text-petriklink/80">
           {t("nav.contact")}
         </h3>
         <ul class="space-y-3">
@@ -91,7 +91,7 @@ const ROUND =
     <div
       class="mt-12 flex flex-col gap-3 border-t border-petriklink/15 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
-      <p class="text-petriklink/60">{t("footer.copyright")}</p>
+      <p class="text-petriklink/80">{t("footer.copyright")}</p>
       <div class="flex gap-6">
         <a href={localizedHref(locale, "/adatvedelem", TRANSLATIONS)} class={LINK}>{t("nav.privacy")}</a>
         <a href={localizedHref(locale, "/adatkezelesi-tajekoztato", TRANSLATIONS)} class={LINK}>{t("nav.privacyNotice")}</a>

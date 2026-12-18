@@ -1,5 +1,5 @@
 import { Check, FileText, Search, Trash2, Upload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { deleteMedia, listMedia, uploadMedia } from "../lib/api";
 import { usePermissions } from "../lib/permissions";
 import type { MediaItem } from "../lib/schemas";
@@ -39,6 +39,7 @@ export function MediaPickerDialog({
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [query, setQuery] = useState("");
+  const requestSeq = useRef(0);
   const permissions = usePermissions();
   const canView = permissions.has("media.view");
   const canUpload = permissions.has("media.upload");
@@ -48,14 +49,17 @@ export function MediaPickerDialog({
   const heading = title ?? (isDocument ? "Dokumentum kiválasztása" : "Kép kiválasztása");
 
   const refresh = async (reset = false, search = query) => {
+    const seq = ++requestSeq.current;
     try {
       setError(null);
       const start = reset ? 0 : offset;
       const page = await listMedia(kind, start, 60, search);
+      if (seq !== requestSeq.current) return;
       setItems((current) => (reset ? page : [...(current ?? []), ...page]));
       setOffset(start + page.length);
       setHasMore(page.length === 60);
     } catch (cause) {
+      if (seq !== requestSeq.current) return;
       setError(cause instanceof Error ? cause.message : "Betöltési hiba");
     }
   };
@@ -78,7 +82,11 @@ export function MediaPickerDialog({
       void refresh(true, query);
     }, query ? 250 : 0);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // Invalidate any in-flight request from a previous query/kind.
+      requestSeq.current += 1;
+    };
   }, [open, canView, kind, query]);
 
   const upload = async (file: File | undefined) => {
@@ -141,13 +149,14 @@ export function MediaPickerDialog({
             className={`${input} pl-9`}
             type="search"
             value={query}
+            aria-label={isDocument ? "Dokumentum keresése" : "Kép keresése"}
             placeholder={isDocument ? "Dokumentum keresése…" : "Kép keresése…"}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
         {canUpload ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className={buttonPrimary}>
+            <label className={`${buttonPrimary} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-dark`}>
               <Upload className="size-4" aria-hidden />
               {uploading
                 ? "Feltöltés…"
@@ -161,7 +170,7 @@ export function MediaPickerDialog({
                     ? ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
                     : "image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp"
                 }
-                hidden
+                className="sr-only"
                 disabled={uploading}
                 onChange={(event) => void upload(event.target.files?.[0])}
               />
@@ -172,7 +181,7 @@ export function MediaPickerDialog({
           </div>
         ) : null}
 
-        {error ? <p className={formError}>{error}</p> : null}
+        {error ? <p className={formError} role="alert">{error}</p> : null}
 
         {items === null ? (
           <p className={empty}>Betöltés…</p>
@@ -259,7 +268,7 @@ export function MediaPickerDialog({
               {items.map((item) => (
                 <div className="flex items-center justify-between gap-3" key={item.id}>
                   <span className={`${muted} truncate`}>{item.name}</span>
-                  <button className={iconButtonDanger} type="button" onClick={() => void remove(item)}>
+                  <button className={iconButtonDanger} type="button" aria-label={`Törlés: ${item.name}`} onClick={() => void remove(item)}>
                     <Trash2 className="size-3.5" aria-hidden />
                   </button>
                 </div>

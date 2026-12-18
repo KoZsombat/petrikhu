@@ -1,4 +1,5 @@
 import { LogIn } from "lucide-react";
+import { useRef } from "react";
 import {
   FieldError,
   SubmitButton,
@@ -11,6 +12,8 @@ import { field, form, formError, input } from "../lib/ui";
 
 export function LoginPage() {
   const { errors, apply, clear } = useFieldErrors();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const { pending, formError: submitError, onSubmit } = useFormSubmit(async (data) => {
     clear();
@@ -21,6 +24,9 @@ export function LoginPage() {
 
     if (!parsed.success) {
       apply(parsed.error);
+      const invalidField = parsed.error.issues[0]?.path[0];
+      if (invalidField === "email") emailRef.current?.focus();
+      else if (invalidField === "password") passwordRef.current?.focus();
       return;
     }
 
@@ -54,26 +60,32 @@ export function LoginPage() {
           <label className={field}>
             <span>E-mail</span>
             <input
+              ref={emailRef}
               className={input}
               name="email"
               type="email"
               autoComplete="username"
               placeholder="admin@petrik.hu"
               autoFocus
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
             />
-            <FieldError message={errors.email} />
+            <FieldError id="login-email-error" message={errors.email} />
           </label>
 
           <label className={field}>
             <span>Jelszó</span>
             <input
+              ref={passwordRef}
               className={input}
               name="password"
               type="password"
               autoComplete="current-password"
               placeholder="••••••••"
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
             />
-            <FieldError message={errors.password} />
+            <FieldError id="login-password-error" message={errors.password} />
           </label>
 
           <SubmitButton pending={pending}>

@@ -4,11 +4,13 @@ import {
   createUserSchema,
   documentInputSchema,
   documentSchema,
+  documentUpdateSchema,
   documentsSchema,
   postCategoriesSchema,
   postCategoryInputSchema,
   postCategorySchema,
   postInputSchema,
+  postUpdateSchema,
   mediaListSchema,
   mediaSchema,
   myPermissionsSchema,
@@ -20,6 +22,7 @@ import {
   teacherInputSchema,
   teacherSchema,
   teachersSchema,
+  teacherUpdateSchema,
   userSchema,
   usersSchema,
   type AdminUser,
@@ -143,7 +146,7 @@ export async function updatePost(
   return postSchema.parse(
     await apiFetch(`/api/admin/posts/${id}`, {
       method: "PUT",
-      body: json(postInputSchema.partial().parse(input)),
+      body: json(postUpdateSchema.parse(input)),
     }),
   );
 }
@@ -241,7 +244,7 @@ export async function updateTeacher(
   return teacherSchema.parse(
     await apiFetch(`/api/admin/teachers/${id}`, {
       method: "PUT",
-      body: json(teacherInputSchema.partial().parse(input)),
+      body: json(teacherUpdateSchema.parse(input)),
     }),
   );
 }
@@ -277,7 +280,7 @@ export async function updateDocument(
   return documentSchema.parse(
     await apiFetch(`/api/admin/documents/${id}`, {
       method: "PUT",
-      body: json(documentInputSchema.partial().parse(input)),
+      body: json(documentUpdateSchema.parse(input)),
     }),
   );
 }

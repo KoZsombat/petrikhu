@@ -106,7 +106,7 @@ export const posts = pgTable(
   ],
 );
 
-/** Append-only trail of every workflow transition; `AGENT.md` documents the action names. */
+/** Append-only trail of every workflow transition; `AGENTS.md` documents the action names. */
 export const postAuditLog = pgTable(
   "post_audit_log",
   {

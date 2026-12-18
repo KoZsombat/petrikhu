@@ -117,6 +117,14 @@ const formatDateTime = (value: string) =>
     new Date(value),
   );
 
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
 const contentToHtml = (post: Post) => {
   if (post.contentHtml) return post.contentHtml;
   const paragraphs = (post.content ?? "")
@@ -124,7 +132,9 @@ const contentToHtml = (post: Post) => {
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
   return paragraphs.length
-    ? paragraphs.map((paragraph) => `<p>${paragraph.replaceAll("\n", "<br>")}</p>`).join("")
+    ? paragraphs
+        .map((paragraph) => `<p>${escapeHtml(paragraph).replaceAll("\n", "<br>")}</p>`)
+        .join("")
     : "<p></p>";
 };
 
@@ -256,7 +266,7 @@ export function PostsPage() {
     setSubmitError(null);
     setFieldErrors({});
 
-    const content = plainText.trim() || draft.title.trim();
+    const content = plainText.trim();
     const parsed = postInputSchema.safeParse({ ...draft, content, contentHtml });
 
     if (!parsed.success) {

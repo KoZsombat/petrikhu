@@ -38,7 +38,7 @@ const items = [item("hu", "HU"), item("en", "EN")];
           lang={entry.code}
           aria-current="true"
           class:list={[
-            "px-1.5 py-0.5 font-body text-xs font-semibold uppercase tracking-[0.14em]",
+            "inline-flex min-h-6 items-center justify-center px-2 py-1 font-body text-xs font-semibold uppercase tracking-[0.14em]",
             tone === "light" ? "font-semibold text-petrikaccentdark" : "text-white",
           ]}
         >
@@ -51,8 +51,8 @@ const items = [item("hu", "HU"), item("en", "EN")];
           href={entry.href}
           aria-label={entry.code === "hu" ? "Magyar" : "English"}
           class:list={[
-            "px-1.5 py-0.5 font-body text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
-            tone === "light" ? "text-black/50 hover:text-black" : "text-petriklink/60 hover:text-white",
+            "inline-flex min-h-6 items-center justify-center px-2 py-1 font-body text-xs font-semibold uppercase tracking-[0.14em] transition-colors",
+            tone === "light" ? "text-black/70 hover:text-black" : "text-petriklink/60 hover:text-white",
           ]}
         >
           {entry.label}

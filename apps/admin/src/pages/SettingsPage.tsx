@@ -27,6 +27,11 @@ export function SettingsPage() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    if (!canManage) {
+      setLoading(false);
+      return;
+    }
+
     let active = true;
 
     void getSiteSettings()
@@ -45,7 +50,7 @@ export function SettingsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canManage]);
 
   const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,7 +79,7 @@ export function SettingsPage() {
         </p>
       </header>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      {error ? <p className={formError} role="alert">{error}</p> : null}
 
       <section className={`${panel} max-w-2xl`}>
         <h2 className={panelTitle}>Iskola adatai</h2>
@@ -116,7 +121,7 @@ export function SettingsPage() {
                 )}
                 Beállítások mentése
               </button>
-              {saved ? <span className="text-[13px] text-accent-dark">Mentve.</span> : null}
+              {saved ? <span className="text-[13px] text-accent-dark" role="status" aria-live="polite">Mentve.</span> : null}
             </div>
           </form>
         )}

@@ -7,6 +7,16 @@ const invalid = (error: { issues: { message?: string }[] }, c: Context) =>
 
 export const validateJson = <T extends ZodType>(schema: T) =>
   zValidator("json", schema, (result, c) => {
+    const contentType = (c.req.header("content-type") ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    const isJson =
+      contentType === "application/json" ||
+      (contentType.startsWith("application/") && contentType.endsWith("+json"));
+    if (!isJson) {
+      return c.json({ error: "Content-Type must be application/json" }, 415);
+    }
     if (!result.success) return invalid(result.error, c);
   });
 

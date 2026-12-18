@@ -58,7 +58,7 @@ admin app talks to its own hostname so the better-auth session cookie is first-p
    | `admin` | `80` | `/` | `petrik-admin` |
 
    Leave `api`, `db` and `tunnel` **unpublished**. The scan *suggests* publishing `api` because 3001
-   looks like an HTTP port — uncheck it; it is reached only through the site's `/api` proxy. `db` is
+   looks like an HTTP port — uncheck it; it is reached only through the web and admin `/api` proxies. `db` is
    detected as a data service and stays internal. `tunnel` has no `expose:` and no port at all
    (cloudflared only dials out), so there is nothing to publish. Launchpad removes host ports from
    published services and puts them on the `web` network with Traefik labels; this stack publishes no
@@ -83,9 +83,9 @@ Launchpad lists every `${VAR}` placeholder. Fill them with values from `.env.pro
 | `CLOUDFLARE_TUNNEL_TOKEN` | the token of this stack's own tunnel - see [3.1](#31-the-stacks-own-tunnel) |
 
 `SITE_ORIGIN`, `ADMIN_ORIGIN`, `BETTER_AUTH_SECRET` and `ADMIN_PASSWORD` are the load-bearing ones:
-Better Auth rejects a browser origin that is not in `CORS_ORIGINS`, canonicals and Open Graph images are
-built from `SITE_ORIGIN`, and the API refuses to start in production with the development secret or
-password.
+Better Auth rejects a browser origin that is not in `ADMIN_ORIGIN`, canonical/OG/sitemap URLs are
+built from `SITE_ORIGIN`, the admin `/api/admin/*` CSRF guard accepts only the admin origin, and the
+API refuses to start in production with the development secret or password.
 
 ### 3.1 The stack's own tunnel
 
@@ -202,8 +202,10 @@ origin checks to match.
 | `502` on the site | `web` is running and listening on `4321`; the health path is `/`. |
 | Site loads, no news | `web` cannot reach `api`: check `API_INTERNAL_URL=http://api:3001` and that `api` is healthy. |
 | `/api/...` returns 500 | The container entry is `node server.mjs`; a plain `node dist/server/entry.mjs` has no proxy. Check the `web` logs. |
-| Admin login says "Invalid origin" | Both `SITE_ORIGIN` and `ADMIN_ORIGIN` must exactly match the browser origins (scheme + host, no trailing slash) and be listed in `CORS_ORIGINS`. |
-| Admin loads but every request 401 | `CORS_ORIGINS` must contain both `SITE_ORIGIN` and `ADMIN_ORIGIN`; the admin bundle must be built with `VITE_API_URL=ADMIN_ORIGIN` and its nginx proxies `/api/` to `api:3001`. |
+| Admin login says "Invalid origin" | `ADMIN_ORIGIN` must exactly match the admin browser origin (scheme + host, no trailing slash) and be passed to the API. |
+| Admin mutation returns `403 Forbidden origin` | The browser `Origin` must be in the API's `ADMIN_ORIGIN` allowlist (admin hostname or localhost :3002/:5173). Public-site origin is intentionally rejected for admin writes. |
+| Admin JSON request returns `415 Content-Type must be application/json` | Send `Content-Type: application/json` (multipart uploads use `multipart/form-data`). |
+| Admin loads but every request 401 | `ADMIN_ORIGIN` must contain the admin browser origin; the admin bundle must be built with `VITE_API_URL=ADMIN_ORIGIN` and its nginx proxies `/api/` to `api:3001`. |
 | API exits immediately | `BETTER_AUTH_SECRET` or `ADMIN_PASSWORD` still the development default; the log says which. |
 | 429 for everyone at once | `TRUST_PROXY=true` is required behind Traefik so the limiter sees client IPs. |
 | `tunnel` restarts, `failed to authenticate` | The token is wrong or was rotated: update `CLOUDFLARE_TUNNEL_TOKEN` and redeploy. |

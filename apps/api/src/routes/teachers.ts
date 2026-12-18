@@ -79,6 +79,9 @@ export const registerTeacherRoutes = (app: Hono) => {
       });
 
       if (!existing) return c.json({ error: "Teacher not found" }, 404);
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
 
       if (input.name && input.name !== existing.name) {
         const conflict = await db.query.teachers.findFirst({

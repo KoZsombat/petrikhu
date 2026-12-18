@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { sql } from "drizzle-orm";
+import { isNull, sql } from "drizzle-orm";
 import { mediaPath } from "../lib/media-url";
 import { db } from "./index";
 import { documents, media, posts, teachers } from "./schema";
@@ -57,6 +57,13 @@ function nameKey(value: string): string {
  * imports the bytes and rewrites the URLs.
  */
 export async function seedTeacherPhotos() {
+  const rows = await db
+    .select({ id: teachers.id, name: teachers.name })
+    .from(teachers)
+    .where(isNull(teachers.photo));
+
+  if (rows.length === 0) return;
+
   let html = "";
   try {
     const response = await fetch(`${LEGACY_BASE}/tanari-kar/`, {
@@ -79,9 +86,7 @@ export async function seedTeacherPhotos() {
     if (alt && src) byName.set(nameKey(alt), src);
   }
 
-  const rows = await db.select().from(teachers);
   const updates = rows.flatMap((teacher) => {
-    if (teacher.photo) return [];
     const photo = byName.get(nameKey(teacher.name));
     return photo ? [{ id: teacher.id, photo }] : [];
   });

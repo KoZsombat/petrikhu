@@ -64,6 +64,7 @@ export function TeachersPage() {
       setError(null);
       setTeachers(await listTeachers());
     } catch (cause) {
+      setTeachers((current) => current ?? []);
       setError(cause instanceof Error ? cause.message : "Betöltési hiba");
     }
   };
@@ -156,7 +157,7 @@ export function TeachersPage() {
         ) : null}
       </header>
 
-      {error ? <p className={formError}>{error}</p> : null}
+      {error ? <p className={formError} role="alert">{error}</p> : null}
 
       <section className={panel}>
         <h2 className={panelTitle}>Tanári kar</h2>
@@ -228,13 +229,19 @@ export function TeachersPage() {
 
       <Dialog open={formOpen} title={editingId ? "Tanár szerkesztése" : "Új tanár"} onClose={close}>
         <form className={form} onSubmit={handleSubmit} noValidate>
-          {submitError ? <p className={formError}>{submitError}</p> : null}
+          {submitError ? <p className={formError} role="alert">{submitError}</p> : null}
 
           <div className={formRow}>
             <label className={field}>
               <span>Név</span>
-              <input className={input} value={draft.name} onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))} />
-              {fieldErrors.name ? <p className={fieldError}>{fieldErrors.name}</p> : null}
+              <input
+                className={input}
+                value={draft.name}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? "teacher-name-error" : undefined}
+                onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
+              />
+              {fieldErrors.name ? <p id="teacher-name-error" className={fieldError}>{fieldErrors.name}</p> : null}
             </label>
             <label className={field}>
               <span>Munkakör / tantárgy</span>
