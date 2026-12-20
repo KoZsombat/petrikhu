@@ -1,4 +1,4 @@
-import { asc, count, eq } from "drizzle-orm";
+import { arrayContains, asc, count, eq, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db";
 import { postCategories, posts } from "../db/schema";
@@ -28,7 +28,7 @@ export const registerPostCategoryRoutes = (app: Hono) => {
 
   app.post(
     "/api/admin/post-categories",
-    requirePermission("posts.update"),
+    requirePermission("posts.review"),
     validateJson(postCategoryInputSchema),
     async (c) => {
       const input = c.req.valid("json");
@@ -54,7 +54,7 @@ export const registerPostCategoryRoutes = (app: Hono) => {
 
   app.put(
     "/api/admin/post-categories/:id",
-    requirePermission("posts.update"),
+    requirePermission("posts.review"),
     validateJson(postCategoryUpdateSchema),
     async (c) => {
       const id = c.req.param("id");
@@ -73,6 +73,12 @@ export const registerPostCategoryRoutes = (app: Hono) => {
             .update(posts)
             .set({ category: title })
             .where(eq(posts.category, existing.title));
+          await tx
+            .update(posts)
+            .set({
+              extraCategories: sql`array_replace(${posts.extraCategories}, ${existing.title}, ${title})`,
+            })
+            .where(arrayContains(posts.extraCategories, [existing.title]));
           await tx
             .update(postCategories)
             .set({ title, sortOrder: input.sortOrder ?? existing.sortOrder })
@@ -95,7 +101,7 @@ export const registerPostCategoryRoutes = (app: Hono) => {
 
   app.delete(
     "/api/admin/post-categories/:id",
-    requirePermission("posts.update"),
+    requirePermission("posts.review"),
     async (c) => {
       const id = c.req.param("id");
 
@@ -107,7 +113,12 @@ export const registerPostCategoryRoutes = (app: Hono) => {
       const [{ total }] = await db
         .select({ total: count() })
         .from(posts)
-        .where(eq(posts.category, existing.title));
+        .where(
+          or(
+            eq(posts.category, existing.title),
+            arrayContains(posts.extraCategories, [existing.title]),
+          ),
+        );
 
       if (total > 0) {
         return c.json({ error: `Category is used by ${total} post(s)` }, 409);

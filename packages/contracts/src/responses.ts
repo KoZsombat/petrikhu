@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { postStatusSchema } from "./postTypes";
+import { roleSchema } from "./userTypes";
 
 export const postActionsSchema = z.object({
   edit: z.boolean(),
@@ -128,6 +129,7 @@ export const adminUserSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
+  role: roleSchema,
   permissions: z.array(z.string()),
   isSeededAdmin: z.boolean(),
   createdAt: z.string(),
@@ -149,6 +151,8 @@ export const myPermissionsSchema = z.object({
 
 export const siteStatsSchema = z.object({
   teachers: z.number().int(),
+  documents: z.number().int(),
+  posts: z.number().int(),
   students: z.string(),
   classrooms: z.number().int().nullable(),
   labs: z.number().int().nullable(),

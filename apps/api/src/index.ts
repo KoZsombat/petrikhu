@@ -8,6 +8,11 @@ import { getConnInfo } from "hono/bun";
 import { rateLimiter } from "hono-rate-limiter";
 import { auth } from "./auth";
 import { env } from "./env";
+import { isSignUpRequest } from "./lib/auth-paths";
+import { dbErrorStatus } from "./lib/db-errors";
+import { proxyClientKey } from "./lib/request-key";
+import { cspForPath } from "./lib/security-headers";
+import { requireAuth } from "./middleware/auth";
 import { openApiDocument } from "./openapi";
 import { registerDocumentRoutes } from "./routes/documents";
 import { registerMediaRoutes } from "./routes/media";
@@ -21,25 +26,28 @@ import { isJsonContentType, mediaType } from "./validation";
 
 const app = new Hono();
 
+app.onError((error, c) => {
+  const status = dbErrorStatus(error);
+  if (status === 409) return c.json({ error: "Conflict" }, 409);
+  if (status === 400) return c.json({ error: "Invalid reference" }, 400);
+  console.error(error);
+  return c.json({ error: "Internal server error" }, 500);
+});
+
 app.use(logger());
 
 app.use(
   "*",
   secureHeaders({
-    contentSecurityPolicy: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
-      imgSrc: ["'self'", "data:", "https:"],
-      fontSrc: ["'self'", "https://cdn.jsdelivr.net"],
-      connectSrc: ["'self'"],
-      frameSrc: ["'self'", "https:"],
-      frameAncestors: ["'none'"],
-    },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: "cross-origin",
   }),
 );
+
+app.use("*", async (c, next) => {
+  await next();
+  c.res.headers.set("Content-Security-Policy", cspForPath(c.req.path));
+});
 
 app.use(
   "/*",
@@ -89,15 +97,12 @@ const requireApprovedOrigin = async (
 app.use("/api/admin/*", requireApprovedOrigin);
 app.use("/api/me/*", requireApprovedOrigin);
 
-const clientKey = (c: Context) => {
-  if (env.TRUST_PROXY) {
-    const forwarded =
-      c.req.header("cf-connecting-ip") ??
-      c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
-    if (forwarded) return forwarded;
-  }
-  return getConnInfo(c).remote.address ?? "unknown";
-};
+const clientKey = (c: Context) =>
+  proxyClientKey(
+    env.TRUST_PROXY,
+    c.req.header("cf-connecting-ip"),
+    getConnInfo(c).remote.address,
+  );
 
 const limiter = (limit: number, message: string) =>
   rateLimiter({
@@ -111,8 +116,14 @@ const limiter = (limit: number, message: string) =>
 app.use("/api/admin/*", limiter(300, "Too many requests"));
 app.use("/api/auth/*", limiter(30, "Too many authentication attempts"));
 
-app.use("/api/auth/sign-up/email", async (c, next) => {
-  if (c.req.method === "POST") {
+app.use("/api/auth/*", async (c, next) => {
+  const method = c.req.method.toUpperCase();
+  if (
+    method !== "GET" &&
+    method !== "HEAD" &&
+    method !== "OPTIONS" &&
+    isSignUpRequest(c.req.url)
+  ) {
     return c.json({ error: "Registration is disabled" }, 403);
   }
   await next();
@@ -129,9 +140,9 @@ registerStatsRoutes(app);
 registerSettingsRoutes(app);
 registerUserRoutes(app);
 
-app.get("/openapi.json", (c) => c.json(openApiDocument));
+app.get("/openapi.json", requireAuth, (c) => c.json(openApiDocument));
 
-app.get("/docs", swaggerUI({ url: "/openapi.json" }));
+app.get("/docs", requireAuth, swaggerUI({ url: "/openapi.json" }));
 
 app.get("/health", (c) => c.json({ ok: true }));
 

@@ -16,6 +16,12 @@ import {
   teachers,
 } from "./schema";
 import { DEFAULT_STUDENT_COUNT } from "@petrikhu/contracts";
+import { sanitizePostHtml } from "../lib/sanitize";
+import {
+  ADMIN_ACCOUNT_SETTING_KEY,
+  adminResetSettingKey,
+  shouldResetAdminPassword,
+} from "../lib/seed-admin";
 import { seedMedia, seedTeacherPhotos } from "./seed-media";
 import { seedLegacyGalleries } from "./seed-galleries";
 import { seedLegacyCategories } from "./seed-legacy-categories";
@@ -91,24 +97,29 @@ async function hasExistingContent(): Promise<boolean> {
   return counts.some(([row]) => (row?.total ?? 0) > 0);
 }
 
-async function contentSeedState(): Promise<string | null> {
+async function getSiteSetting(key: string): Promise<string | null> {
   const [row] = await db
     .select({ value: siteSettings.value })
     .from(siteSettings)
-    .where(eq(siteSettings.key, CONTENT_SEED_KEY))
+    .where(eq(siteSettings.key, key))
     .limit(1);
   return row?.value ?? null;
 }
 
-async function setContentSeedState(value: string) {
+async function setSiteSetting(key: string, value: string) {
   await db
     .insert(siteSettings)
-    .values({ key: CONTENT_SEED_KEY, value })
+    .values({ key, value })
     .onConflictDoUpdate({
       target: siteSettings.key,
       set: { value },
     });
 }
+
+const contentSeedState = () => getSiteSetting(CONTENT_SEED_KEY);
+
+const setContentSeedState = (value: string) =>
+  setSiteSetting(CONTENT_SEED_KEY, value);
 
 const chunk = <T>(items: T[], size: number): T[][] => {
   const out: T[][] = [];
@@ -241,7 +252,7 @@ async function seedPosts() {
     slug: post.slug,
     excerpt: post.excerpt,
     content: post.content,
-    contentHtml: post.contentHtml,
+    contentHtml: sanitizePostHtml(post.contentHtml),
     category: post.category,
     image: post.image,
     published: true,
@@ -281,14 +292,35 @@ async function seedAdmin() {
     });
 
     await context.internalAdapter.updateUser(created.user.id, { role: "admin" });
+    await setSiteSetting(ADMIN_ACCOUNT_SETTING_KEY, created.user.id);
+    if (env.ADMIN_RESET_PASSWORD) {
+      await setSiteSetting(adminResetSettingKey(email), "done");
+    }
     console.log(`Seeded admin account: ${email}`);
     return;
   }
 
-  await context.internalAdapter.updateUser(existing.id, { role: "admin" });
+  const seededAdminId = await getSiteSetting(ADMIN_ACCOUNT_SETTING_KEY);
+  if (seededAdminId && seededAdminId !== existing.id) {
+    console.warn(`Admin account skipped: ${email} is not the seeded admin.`);
+    return;
+  }
+  if (!seededAdminId) {
+    if (existing.role !== "admin") {
+      console.warn(`Admin account skipped: ${email} is not a seeded admin.`);
+      return;
+    }
+    await setSiteSetting(ADMIN_ACCOUNT_SETTING_KEY, existing.id);
+  }
 
-  if (env.ADMIN_RESET_PASSWORD) {
+  if (existing.role !== "admin") {
+    await context.internalAdapter.updateUser(existing.id, { role: "admin" });
+  }
+
+  const resetKey = adminResetSettingKey(email);
+  if (shouldResetAdminPassword(env.ADMIN_RESET_PASSWORD, await getSiteSetting(resetKey))) {
     await context.internalAdapter.updatePassword(existing.id, env.ADMIN_PASSWORD);
+    await setSiteSetting(resetKey, "done");
     console.log(`Admin password reset: ${email}`);
   } else {
     console.log(`Admin account ready: ${email}`);

@@ -1,4 +1,5 @@
 ---
+import { safeMediaReference } from "@petrikhu/contracts";
 import type { Teacher } from "../../lib/api";
 
 interface Props {
@@ -6,6 +7,7 @@ interface Props {
 }
 
 const { teacher } = Astro.props;
+const photo = safeMediaReference(teacher.photo);
 
 const initials = (name: string) => {
   const words = name.split(/\s+/).filter(Boolean);
@@ -18,9 +20,9 @@ const initials = (name: string) => {
 
 <article class="flex w-full items-start gap-4 rounded-3xl bg-petrikbg p-5">
   {
-    teacher.photo ? (
+    photo ? (
       <img
-        src={teacher.photo}
+        src={photo}
         alt={`${teacher.name} fényképe`}
         loading="lazy"
         class="h-20 w-14 shrink-0 rounded-2xl object-cover"

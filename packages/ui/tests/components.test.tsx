@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { isTopmostDialog } from "../src/components/Dialog";
 import {
   Badge,
   Button,
@@ -237,6 +238,29 @@ describe("shared layout and feedback primitives", () => {
     expect(open).toContain("bg-petrikbg");
     expect(open).toContain("Új tanár");
     expect(open).toContain("Űrlap");
+  });
+
+  test("nested dialogs only handle keys for the topmost dialog", () => {
+    const outerDialog = { contains: () => true } as unknown as HTMLElement;
+    const innerDialog = { contains: () => true } as unknown as HTMLElement;
+    const activeInInner = {
+      closest: (selector: string) => (selector === '[role="dialog"]' ? innerDialog : null),
+    } as unknown as Element;
+    const activeInOuter = {
+      closest: (selector: string) => (selector === '[role="dialog"]' ? outerDialog : null),
+    } as unknown as Element;
+    const activeOutside = { closest: () => null } as unknown as Element;
+
+    expect(isTopmostDialog(outerDialog, activeInInner)).toBe(false);
+    expect(isTopmostDialog(innerDialog, activeInInner)).toBe(true);
+    expect(isTopmostDialog(outerDialog, activeInOuter)).toBe(true);
+    expect(isTopmostDialog(outerDialog, activeOutside)).toBe(false);
+    expect(
+      isTopmostDialog(
+        { contains: () => false } as unknown as HTMLElement,
+        activeInOuter,
+      ),
+    ).toBe(false);
   });
 
   test("cn joins truthy class values", () => {

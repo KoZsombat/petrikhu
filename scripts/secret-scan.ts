@@ -6,7 +6,7 @@ const staged = process.argv.includes("--staged");
 const git = (args: string[]) => execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
 
 const files = staged
-  ? git(["diff", "--cached", "--name-only", "--diff-filter=ACM"])
+  ? git(["diff", "--cached", "--name-only", "--diff-filter=ACMRT"])
   : git(["ls-files"]);
 
 const forbiddenName = (file: string) => {
@@ -31,24 +31,46 @@ const patterns: { name: string; regex: RegExp }[] = [
 const findings: string[] = [];
 let scanned = 0;
 
+function readStaged(file: string): { size: number; text: string } | null {
+  let size = 0;
+  try {
+    size = Number(execFileSync("git", ["cat-file", "-s", `:${file}`], { encoding: "utf8" }).trim());
+  } catch {
+    return null;
+  }
+  if (!Number.isFinite(size) || size > 1_000_000) return null;
+  try {
+    const text = execFileSync("git", ["show", `:${file}`], { encoding: "utf8", maxBuffer: 2_000_000 });
+    return { size, text };
+  } catch {
+    return null;
+  }
+}
+
 for (const file of files) {
   if (forbiddenName(file)) {
     findings.push(`${file}: forbidden credential/seed path is tracked`);
     continue;
   }
   if (/\.(example|sample)$/.test(file) || file === "bun.lock" || file.startsWith(".agents/")) continue;
-  let size = 0;
-  try {
-    size = statSync(file).size;
-  } catch {
-    continue;
-  }
-  if (size > 1_000_000) continue;
   let text: string;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch {
-    continue;
+  if (staged) {
+    const blob = readStaged(file);
+    if (!blob) continue;
+    text = blob.text;
+  } else {
+    let size = 0;
+    try {
+      size = statSync(file).size;
+    } catch {
+      continue;
+    }
+    if (size > 1_000_000) continue;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
   }
   if (text.includes("\u0000")) continue;
   scanned++;

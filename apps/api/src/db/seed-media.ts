@@ -1,13 +1,20 @@
 import { createHash } from "node:crypto";
 import { isNull, sql } from "drizzle-orm";
+import {
+  isAllowedMediaType,
+  MAX_MEDIA_BYTES,
+} from "../lib/media-policy";
 import { mediaPath } from "../lib/media-url";
+import { sanitizePostHtml } from "../lib/sanitize";
+import { contentMatchesMime } from "../lib/sniff";
 import { db } from "./index";
 import { documents, media, posts, teachers } from "./schema";
 import { STATIC_PAGE_MEDIA } from "./static-media";
 import { LEGACY_BASE, legacyFetch, updateInBatches } from "./seed-utils";
 
 const CONCURRENCY = 6;
-const MAX_BYTES = 80 * 1024 * 1024;
+const isSafeLegacyPhotoUrl = (value: string): boolean =>
+  /^\/(?!\/)[^\s"'<>]*$/.test(value) || /^https:\/\/[^\s"'<>]+$/i.test(value);
 
 const LEGACY_URL =
   /(?:https?:)?\/\/(?:www\.)?petrik\.hu\/wp-content\/uploads\/[^\s"'<>)]*|\/media\/wp-content\/uploads\/[^\s"'<>)]*|\/wp-content\/uploads\/[^\s"'<>)]*/g;
@@ -71,7 +78,7 @@ export async function seedTeacherPhotos() {
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const alt = /\balt="([^"]*)"/i.exec(match[0])?.[1]?.trim();
     const src = /\bsrc="([^"]+)"/i.exec(match[0])?.[1];
-    if (alt && src) byName.set(nameKey(alt), src);
+    if (alt && src && isSafeLegacyPhotoUrl(src)) byName.set(nameKey(alt), src);
   }
 
   const updates = rows.flatMap((teacher) => {
@@ -172,13 +179,18 @@ async function download(path: string) {
         .trim()
         .toLowerCase();
 
-      if (!mime || mime === "text/html") {
+      if (!isAllowedMediaType(mime)) {
         throw new Error(`unexpected content type ${mime || "none"}`);
       }
 
       const data = Buffer.from(await response.arrayBuffer());
       if (data.length === 0) throw new Error("empty response");
-      if (data.length > MAX_BYTES) throw new Error(`too large (${data.length})`);
+      if (data.length > MAX_MEDIA_BYTES) {
+        throw new Error(`too large (${data.length})`);
+      }
+      if (!contentMatchesMime(mime, data)) {
+        throw new Error("content does not match content type");
+      }
 
       let name = "asset";
       try {
@@ -269,7 +281,7 @@ export async function seedMedia() {
   const postUpdates = postRows.flatMap((post) => {
     const image = rewrite(post.image, mapping);
     const content = rewrite(post.content, mapping) ?? post.content;
-    const contentHtml = rewrite(post.contentHtml, mapping);
+    const contentHtml = sanitizePostHtml(rewrite(post.contentHtml, mapping));
 
     if (
       image === post.image &&

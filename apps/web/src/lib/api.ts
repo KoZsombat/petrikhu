@@ -20,7 +20,9 @@ const API_URL =
   "http://localhost:3001";
 
 async function get<T>(path: string, notFound?: T, label = path): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`);
+  const response = await fetch(`${API_URL}${path}`, {
+    signal: AbortSignal.timeout(3000),
+  });
   if (response.status === 404 && notFound !== undefined) return notFound;
   if (!response.ok) {
     throw new Error(`API ${label}: ${response.status}`);

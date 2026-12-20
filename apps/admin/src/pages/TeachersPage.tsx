@@ -21,6 +21,7 @@ import {
   updateTeacher,
 } from "../lib/api";
 import { usePermissions } from "../lib/permissions";
+import { safeMediaReference } from "@petrikhu/contracts";
 import { teacherInputSchema, type Teacher, type TeacherInput } from "../lib/schemas";
 import {
   actions,
@@ -182,7 +183,7 @@ export function TeachersPage() {
                       <div className="flex items-center gap-2.5">
                         <img
                           className="size-9 rounded-xl bg-petriktint object-cover"
-                          src={teacher.photo ?? "/img/teacher-placeholder.png"}
+                          src={safeMediaReference(teacher.photo) ?? "/img/teacher-placeholder.png"}
                           alt=""
                           loading="lazy"
                           decoding="async"

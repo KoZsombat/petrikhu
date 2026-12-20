@@ -79,20 +79,24 @@ lint + typecheck. Never skip/delete gates/tests.
   permissions from `packages/contracts/src/permissions.ts`; `admin` all. Grants/roles/removals within
   actor permissions (`exceedsActor`); no managing/deleting higher-permission or admin accounts unless
   admin; no self role/permission edits; seeded admin protected; DELETE with authored posts→409;
-  creation dedupes permissions + cleans up on failure; `PUT {}`→400; public sign-up blocked at HTTP
-  layer.
+  creation dedupes permissions + cleans up on failure; `PUT {}`→400; public sign-up disabled in
+  better-auth config and all sign-up path variants return 403; seeded admin identity recorded in
+  `site_settings`; reset flag consumed once and never promotes an unrelated account.
 - **HTTP/CSRF:** cookie `/api/admin/*` + `/api/me/*` mutations require `Origin` in `env.adminOrigins`
   (`ADMIN_ORIGIN`, admin only — never public site); better-auth `trustedOrigins` =
   `env.adminOrigins`; `validateJson` requires `application/json`/`application/*+json` (415),
-  multipart only uploads.
+  multipart only uploads; OpenAPI `/openapi.json` + `/docs` require admin auth; public web proxy
+  allowlists only public GET/HEAD API paths and strips client proxy headers.
 - **Uploads:** `contentMatchesMime` + allowlist + 25 MB; early `Content-Length` 413; own-property
-  MIME/container maps; URLs root-relative `/api/media/{id}`; `protected`: write with file→400, public
-  `file: null`, admin keeps it; updates reject `{}` + cannot change `id`; media delete does not check
-  references yet (check before deleting).
+  MIME/container maps; structured ZIP/OLE Office validation; streaming `bodyLimit` on uploads;
+  non-raster media `Content-Disposition: attachment` + sandbox CSP; media URL fields allow only
+  root-relative `/api/media/...`/`/media/...` or `https://` and normalize at render; teacher email
+  validates email; `protected`: write with file→400, public `file: null`, admin keeps it; updates
+  reject `{}` + cannot change `id`; media delete does not check references yet (check before deleting).
 - **Limits/proxy:** `/api/auth/*` 30/min, `/api/admin/*` 300/min; public reads/media unthrottled
-  (local gitignored `todos.md`); `TRUST_PROXY=true` only behind edge overwriting
-  `cf-connecting-ip`/`x-forwarded-for`;
-  `api`/`db` never published.
+  (local gitignored `todos.md`); stats cached, media ETag/304 + zero-copy, literal search escape and
+  offset bounds; `TRUST_PROXY=true` only behind one edge overwriting `cf-connecting-ip` (only that
+  header is trusted); admin nginx overwrites `X-Forwarded-For` and proto; `api`/`db` never published.
 - **Auth/deploy:** better-auth `cookiePrefix: "petrik"`; prod refuses dev `BETTER_AUTH_SECRET`/
   `ADMIN_PASSWORD`; admin behind Cloudflare Access; admin nginx security headers frontend locations
   only (never duplicate API headers), immutable `/assets/` cache, `client_max_body_size 26m` on
@@ -103,8 +107,10 @@ lint + typecheck. Never skip/delete gates/tests.
 - **Seed:** content/legacy runs once via `content_seed_state` (`in_progress` resumes empty tables;
   `done` stops content/legacy); missing seed files skip both with zero network; existing content
   (except media) skips inserts then backfills once; admin/default settings run each boot;
-  `seedTeacherPhotos` returns before fetching when all teachers have photos; legacy categories emit
-  all changes incl. empty + keep secondary categories primary elsewhere.
+  `seedTeacherPhotos` returns before fetching when all teachers have photos and validates photo
+  schemes; seeded HTML is sanitized, seeded media checks allowlist/sniff/25 MB, legacy categories emit
+  all changes incl. empty + keep secondary categories primary elsewhere; post category mutations
+  require `posts.review` and rename/delete handle `extraCategories`.
 - **Frontend:** one `h1`, skip link + `main#main`, keyboard nav (`<details>/<summary>`), real
   links/buttons, alt text, reduced motion, EN defaults on `/en/*`; `petrikfaint` = `#66706e`;
   public and admin surfaces borderless with neutral tonal fills (`petrikink` `#16211d`, `rounded-2xl`/`rounded-3xl`,

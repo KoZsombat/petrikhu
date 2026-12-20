@@ -1,4 +1,5 @@
 ---
+import { safeMediaReference } from "@petrikhu/contracts";
 import { Badge } from "@petrikhu/ui";
 import Layout from "../../layouts/Layout.astro";
 import PostContent from "../../components/ui/PostContent.astro";
@@ -17,9 +18,13 @@ if (!post) {
   Astro.response.status = 404;
 }
 
+const coverImage = safeMediaReference(post?.image);
+const gallery = (post?.gallery ?? [])
+  .map(safeMediaReference)
+  .filter((url): url is string => url !== null);
 const coverRepeatsBody =
-  !!post?.image &&
-  firstBodyImage(post.contentHtml, post.content) === post.image;
+  !!coverImage &&
+  firstBodyImage(post?.contentHtml, post?.content) === coverImage;
 
 ---
 
@@ -31,7 +36,7 @@ const coverRepeatsBody =
       description={post.excerpt || undefined}
       canonicalPath={`/hirek/${post.slug}`}
       ogType="article"
-      image={post.image}
+      image={coverImage ?? undefined}
       imageAlt={post.title}
       publishedTime={post.publishedAt}
       modifiedTime={post.updatedAt}
@@ -72,9 +77,9 @@ const coverRepeatsBody =
           )}
         </p>
 
-        {post.image && !coverRepeatsBody && (
+        {coverImage && !coverRepeatsBody && (
           <img
-            src={post.image}
+            src={coverImage}
             alt={post.title}
             class="mt-8 aspect-[16/9] w-full rounded-2xl object-cover"
           />
@@ -90,11 +95,11 @@ const coverRepeatsBody =
           }
         </div>
 
-        {post.gallery.length > 0 && (
+        {gallery.length > 0 && (
           <section class="mt-12">
             <h2 class="font-display text-2xl font-semibold">Galéria</h2>
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {post.gallery.map((url, index) => (
+              {gallery.map((url, index) => (
                 <a
                   href={url}
                   target="_blank"

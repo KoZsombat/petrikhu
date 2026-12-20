@@ -13,6 +13,10 @@ export interface DialogProps {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
+export function isTopmostDialog(dialog: HTMLElement, active: Element): boolean {
+  return dialog.contains(active) && active.closest('[role="dialog"]') === dialog;
+}
+
 export function Dialog({ open, title, onClose, children, closeLabel = "Bezárás" }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -38,8 +42,9 @@ export function Dialog({ open, title, onClose, children, closeLabel = "Bezárás
 
     const onKey = (event: KeyboardEvent) => {
       const active = document.activeElement;
-      if (!dialog || !active || !dialog.contains(active)) return;
+      if (!dialog || !active || !isTopmostDialog(dialog, active)) return;
       if (event.key === "Escape") {
+        event.stopPropagation();
         onCloseRef.current();
         return;
       }

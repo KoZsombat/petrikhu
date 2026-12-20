@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db";
 import { documentCategories, documents } from "../db/schema";
@@ -39,6 +39,14 @@ const toCategory = (
   sortOrder: category.sortOrder,
   docs,
 });
+
+const documentCategoryExists = async (categoryId: string) => {
+  const row = await db.query.documentCategories.findFirst({
+    where: eq(documentCategories.id, categoryId),
+    columns: { id: true },
+  });
+  return Boolean(row);
+};
 
 const loadLibrary = async (includeProtectedFile: boolean) => {
   const [categories, rows] = await Promise.all([
@@ -96,6 +104,10 @@ export const registerDocumentRoutes = (app: Hono) => {
         );
       }
 
+      if (!(await documentCategoryExists(input.categoryId))) {
+        return c.json({ error: "Category not found" }, 400);
+      }
+
       const conflict = await db.query.documents.findFirst({
         where: (table, { and, eq }) =>
           and(eq(table.categoryId, input.categoryId), eq(table.slug, input.slug)),
@@ -139,6 +151,13 @@ export const registerDocumentRoutes = (app: Hono) => {
 
       const categoryId = input.categoryId ?? existing.categoryId;
       const slug = input.slug ?? existing.slug;
+
+      if (
+        categoryId !== existing.categoryId &&
+        !(await documentCategoryExists(categoryId))
+      ) {
+        return c.json({ error: "Category not found" }, 400);
+      }
 
       if (categoryId !== existing.categoryId || slug !== existing.slug) {
         const conflict = await db.query.documents.findFirst({
@@ -221,6 +240,24 @@ export const registerDocumentRoutes = (app: Hono) => {
 
       if (Object.keys(input).length === 0) {
         return c.json({ error: "No changes supplied" }, 400);
+      }
+
+      const existing = await db.query.documentCategories.findFirst({
+        where: eq(documentCategories.id, id),
+      });
+
+      if (!existing) return c.json({ error: "Category not found" }, 404);
+
+      if (input.slug !== undefined && input.slug !== existing.slug) {
+        const conflict = await db.query.documentCategories.findFirst({
+          where: and(
+            eq(documentCategories.slug, input.slug),
+            ne(documentCategories.id, id),
+          ),
+        });
+        if (conflict) {
+          return c.json({ error: "Category slug already exists" }, 409);
+        }
       }
 
       const [updated] = await db

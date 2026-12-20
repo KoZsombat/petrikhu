@@ -1,3 +1,4 @@
+import { safeMediaReference } from "@petrikhu/contracts";
 import { Check, FolderPlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useEffect, useState } from "react";
@@ -246,7 +247,7 @@ export function DocumentsPage() {
                             <td className={td}>{document.title}</td>
                             <td className={td}>
                               {document.file ? (
-                                <a className="underline underline-offset-2" href={document.file} target="_blank" rel="noreferrer">
+                                <a className="underline underline-offset-2" href={safeMediaReference(document.file) ?? undefined} target="_blank" rel="noreferrer">
                                   {document.file}
                                 </a>
                               ) : (

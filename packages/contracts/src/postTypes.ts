@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mediaReferenceSchema } from "./urlTypes";
 
 const postSlugSchema = z
   .string()
@@ -20,8 +21,8 @@ export const postInputSchema = z.object({
   content: z.string().min(1),
   contentHtml: z.string().nullable().default(null),
   category: z.string().trim().min(1).max(100).default("Hírek"),
-  image: z.string().max(500).nullable().default(null),
-  gallery: z.array(z.string().max(500)).max(24).default([]),
+  image: mediaReferenceSchema(500).nullable().default(null),
+  gallery: z.array(mediaReferenceSchema(500)).max(24).default([]),
 });
 
 export const postUpdateSchema = z.object({
@@ -31,13 +32,13 @@ export const postUpdateSchema = z.object({
   content: z.string().min(1).optional(),
   contentHtml: z.string().nullable().optional(),
   category: z.string().trim().min(1).max(100).optional(),
-  image: z.string().max(500).nullable().optional(),
-  gallery: z.array(z.string().max(500)).max(24).optional(),
+  image: mediaReferenceSchema(500).nullable().optional(),
+  gallery: z.array(mediaReferenceSchema(500)).max(24).optional(),
 });
 
 export const postListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
-  offset: z.coerce.number().int().min(0).default(0),
+  offset: z.coerce.number().int().min(0).max(10000).default(0),
   category: z.string().trim().max(100).optional(),
   q: z.string().trim().max(200).optional(),
 });

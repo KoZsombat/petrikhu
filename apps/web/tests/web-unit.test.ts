@@ -1,7 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { budapestDateParts, dateTag } from "../src/lib/format";
 import { MESSAGES, TRANSLATIONS, translator } from "../src/lib/i18n";
-import { footerGroups, localizedHref, MENUS, upperLinks } from "../src/lib/site";
+import {
+  categoryHref,
+  categoryPage,
+  footerGroups,
+  localizedHref,
+  MAX_NEWS_PAGE,
+  MENUS,
+  parseNewsPage,
+  upperLinks,
+} from "../src/lib/site";
 import { yearsSinceFounding } from "../src/lib/stats";
 
 function section(locale: "hu" | "en", name: string): Record<string, string> {
@@ -151,5 +160,33 @@ describe("navigation and footer data invariants", () => {
         expect(label.length).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("news pagination and category links", () => {
+  test("parseNewsPage clamps invalid and huge oldal values", () => {
+    expect(parseNewsPage(null)).toBe(1);
+    expect(parseNewsPage("")).toBe(1);
+    expect(parseNewsPage("0")).toBe(1);
+    expect(parseNewsPage("-4")).toBe(1);
+    expect(parseNewsPage("abc")).toBe(1);
+    expect(parseNewsPage("Infinity")).toBe(1);
+    expect(parseNewsPage("2.9")).toBe(2);
+    expect(parseNewsPage("999999999999999999999999999")).toBe(MAX_NEWS_PAGE);
+    expect(parseNewsPage("1001")).toBe(MAX_NEWS_PAGE);
+  });
+
+  test("category helpers ignore inherited object properties", () => {
+    expect(categoryPage("Versenyeredmény")).toBe("/versenyeredmeny");
+    expect(categoryPage("toString")).toBeUndefined();
+    expect(categoryPage("__proto__")).toBeUndefined();
+    expect(categoryPage("constructor")).toBeUndefined();
+    expect(categoryHref("Versenyeredmény")).toBe("/versenyeredmeny");
+    expect(categoryHref("toString")).toBe("/hirek?kategoria=toString");
+    expect(categoryHref("__proto__")).toBe("/hirek?kategoria=__proto__");
+    expect(categoryHref("constructor")).toBe("/hirek?kategoria=constructor");
+    expect(categoryHref("Hírek és események")).toBe(
+      "/hirek?kategoria=H%C3%ADrek%20%C3%A9s%20esem%C3%A9nyek",
+    );
   });
 });
