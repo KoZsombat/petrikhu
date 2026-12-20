@@ -181,7 +181,7 @@ export function TeachersPage() {
                     <td className={td}>
                       <div className="flex items-center gap-2.5">
                         <img
-                          className="size-9 rounded-lg bg-tint object-cover"
+                          className="size-9 rounded-xl bg-petriktint object-cover"
                           src={teacher.photo ?? "/img/teacher-placeholder.png"}
                           alt=""
                           loading="lazy"

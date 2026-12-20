@@ -12,9 +12,9 @@ describe("shared theme", () => {
       "--color-ink: #16211d",
       "--color-soft: #48524b",
       "--color-faint: #5f675f",
-      "--color-cream: #f1ebdf",
+      "--color-cream: #f2f4f3",
       "--color-surface: #ffffff",
-      "--color-tint: #eef4ea",
+      "--color-tint: #e2f1ed",
       "--color-accent: #2b8272",
       "--color-accent-dark: #1d5d51",
       "--color-line: rgba(22, 33, 29, 0.18)",
@@ -35,7 +35,7 @@ describe("shared theme", () => {
       "--color-petrikline: #e3e6e5",
       "--color-petriklinesoft: #eceeee",
       "--color-petriklink: rgba(255, 255, 255, 0.78)",
-      '--font-display: "Newsreader", Georgia, serif',
+      '--font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif',
       '--font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif',
     ]) {
       expect(theme).toContain(token);

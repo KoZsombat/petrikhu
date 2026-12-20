@@ -90,7 +90,7 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow ? (
-          <span className="text-xs font-semibold uppercase tracking-widest text-accent-dark">
+          <span className="text-sm font-medium text-accent-dark">
             {eyebrow}
           </span>
         ) : null}

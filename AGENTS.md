@@ -107,11 +107,12 @@ lint + typecheck. Never skip/delete gates/tests.
   all changes incl. empty + keep secondary categories primary elsewhere.
 - **Frontend:** one `h1`, skip link + `main#main`, keyboard nav (`<details>/<summary>`), real
   links/buttons, alt text, reduced motion, EN defaults on `/en/*`; `petrikfaint` = `#66706e`;
-  public surfaces borderless with neutral tonal fills (`petrikink` `#16211d`, `rounded-2xl`/`rounded-3xl`,
+  public and admin surfaces borderless with neutral tonal fills (`petrikink` `#16211d`, `rounded-2xl`/`rounded-3xl`,
   one dark ink anchor per page), mint reserved for small accents/hover states, buttons/chips pill-shaped;
-  no border/shadow/glow/blur/gradient classes, uppercase eyebrows,
-  particle/orbit canvas, decorative reveal motion, hover-lift shadows, `→` label chains or arbitrary
-  pixel utilities (`[...px]`) in Tailwind; use the standard scale or relative units. Shared
+  no border/shadow/glow/blur/gradient classes, uppercase eyebrows, decorative reveal motion, hover-lift
+  shadows, `→` label chains or arbitrary pixel utilities (`[...px]`) in Tailwind; use the standard scale
+  or relative units. Landing `Hero` may use the school-connected constellation canvas (flat strokes,
+  reduced-motion static, no glow/shadow). Shared
   tokens/fonts `packages/ui/src/theme.css` imported by admin `styles.css` + web styles; shared
   primitives `@petrikhu/ui` (e.g. `Dialog` focus trap/restore, `PageHeader`, `Button`, `Field`,
   `Panel`) used by admin + Astro; admin app recipes `apps/admin/src/lib/ui.ts`, chrome

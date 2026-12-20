@@ -14,9 +14,9 @@ export function ImageField({ value, onChange }: Props) {
   return (
     <div className="flex items-center gap-3">
       {value ? (
-        <img className="size-16 rounded-lg border border-line-soft bg-petrikbg object-cover" src={value} alt="" />
+        <img className="size-16 rounded-2xl bg-petrikbg object-cover" src={value} alt="" />
       ) : (
-        <span className="grid size-16 place-items-center rounded-lg border border-dashed border-line bg-petrikbg text-faint">
+        <span className="grid size-16 place-items-center rounded-2xl bg-petriktint text-petrikaccentdark">
           <ImageIcon className="size-4" aria-hidden />
         </span>
       )}

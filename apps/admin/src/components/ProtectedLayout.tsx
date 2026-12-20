@@ -78,16 +78,16 @@ export function ProtectedLayout() {
     <PermissionsContext.Provider value={permissions}>
       <div className="flex min-h-screen flex-col">
         <a
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-ink focus:shadow"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-petrikink focus:px-4 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-petrikcard"
           href="#main"
         >
           Ugrás a tartalomra
         </a>
-        <header className="sticky top-0 z-50 border-b border-line bg-surface">
+        <header className="sticky top-0 z-50 bg-surface">
           <div className="mx-auto flex w-full max-w-[1240px] items-center gap-6 px-6 py-3">
             <a className="flex items-center gap-2.5" href="/">
               <img className="h-auto w-[150px]" src="/img/logo-208.png" alt="Petrik Lajos" />
-              <span className="border-l border-line pl-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+              <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-soft">
                 Admin
               </span>
             </a>
@@ -107,7 +107,7 @@ export function ProtectedLayout() {
             </div>
           </div>
 
-          <div className="border-t border-line-soft bg-cream">
+          <div className="bg-cream">
             <nav className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center gap-2 px-6 py-2.5" aria-label="Admin menü">
               {links.map((link) => (
                 <NavLink
@@ -115,10 +115,10 @@ export function ProtectedLayout() {
                   to={link.to}
                   end={link.end}
                   className={({ isActive }) =>
-                    `inline-flex items-center rounded-lg px-6 py-3.5 text-[15px] font-medium transition-colors ${
+                    `inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-surface font-semibold text-accent-dark shadow-sm ring-1 ring-line-soft"
-                        : "text-soft hover:bg-surface hover:text-ink"
+                        ? "bg-petrikink font-semibold text-petrikcard hover:bg-petrikaccentdark"
+                        : "text-soft hover:bg-tint hover:text-ink"
                     }`
                   }
                 >

@@ -29,7 +29,7 @@ interface Props {
 }
 
 const toolbarButton =
-  "inline-flex size-8 items-center justify-center rounded-md border-0 bg-transparent text-soft transition-colors hover:bg-tint hover:text-accent-dark";
+  "inline-flex size-8 items-center justify-center rounded-full bg-transparent text-soft transition-colors hover:bg-tint hover:text-accent-dark";
 const toolbarActive = "bg-tint text-accent-dark";
 const TABLE_SIZES = [2, 3, 4, 5, 6, 7, 8];
 
@@ -57,13 +57,13 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
     editorProps: {
       attributes: {
         class:
-          "min-h-[220px] outline-none [&_p]:mb-3 [&_p]:leading-relaxed [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-3 [&_blockquote]:border-l-[3px] [&_blockquote]:border-accent [&_blockquote]:pl-3 [&_blockquote]:text-soft [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-line [&_td]:p-1.5 [&_th]:border [&_th]:border-line [&_th]:bg-tint [&_th]:p-1.5 [&_th]:font-semibold [&_div[data-gallery]]:my-3 [&_div[data-gallery]]:grid [&_div[data-gallery]]:grid-cols-3 [&_div[data-gallery]]:gap-2 [&_div[data-gallery]_img]:aspect-[4/3] [&_div[data-gallery]_img]:w-full [&_div[data-gallery]_img]:rounded-md [&_div[data-gallery]_img]:object-cover",
+          "min-h-[220px] outline-none [&_p]:mb-3 [&_p]:leading-relaxed [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-3 [&_blockquote]:rounded-xl [&_blockquote]:bg-cream [&_blockquote]:px-3 [&_blockquote]:py-2 [&_blockquote]:text-soft [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_td]:bg-cream/60 [&_td]:p-2 [&_th]:bg-petriktint [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold [&_div[data-gallery]]:my-3 [&_div[data-gallery]]:grid [&_div[data-gallery]]:grid-cols-3 [&_div[data-gallery]]:gap-2 [&_div[data-gallery]_img]:aspect-[4/3] [&_div[data-gallery]_img]:w-full [&_div[data-gallery]_img]:rounded-lg [&_div[data-gallery]_img]:object-cover",
       },
     },
   });
 
   if (!editor) {
-    return <div className="h-[240px] rounded-lg border border-line bg-surface" />;
+    return <div className="h-[240px] rounded-2xl bg-surface" />;
   }
 
   const chain = () => editor.chain().focus();
@@ -81,8 +81,8 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
   );
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-line-soft bg-cream p-1.5">
+    <div className="overflow-hidden rounded-2xl bg-surface">
+      <div className="flex flex-wrap items-center gap-0.5 bg-cream p-2">
         {button("Félkövér", <Bold className="size-4" />, () => chain().toggleBold().run(), editor.isActive("bold"))}
         {button("Dőlt", <Italic className="size-4" />, () => chain().toggleItalic().run(), editor.isActive("italic"))}
         {button("Áthúzott", <Strikethrough className="size-4" />, () => chain().toggleStrike().run(), editor.isActive("strike"))}
@@ -106,7 +106,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
         )}
         {button("Kép beszúrása", <ImageIcon className="size-4" />, () => setPickerOpen(true))}
         {button("Galéria beszúrása", <Images className="size-4" />, () => setGalleryOpen(true))}
-        <span className="flex items-center gap-1 rounded-md border border-line-soft bg-surface px-1 py-0.5">
+        <span className="flex items-center gap-1 rounded-full bg-petrikbg px-1.5 py-1">
           <TableIcon className="size-4 text-soft" aria-hidden />
           <select
             className="bg-transparent text-[11px] text-soft outline-none"
@@ -133,7 +133,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
           </select>
           <button
             type="button"
-            className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-accent-dark hover:bg-tint"
+            className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-accent-dark transition-colors hover:bg-tint"
             onClick={() => chain().insertTable({ rows: tableRows, cols: tableCols, withHeaderRow: true }).run()}
           >
             Beszúrás

@@ -73,7 +73,7 @@ describe("shared form primitives", () => {
     expect(html).toContain('id="email-error"');
     expect(html).toContain('role="alert"');
     expect(html).toContain("Hibás cím");
-    expect(html).toContain("border-line");
+    expect(html).toContain("bg-cream");
   });
 
   test("Field supports div mode and omits empty errors", () => {
@@ -96,7 +96,7 @@ describe("shared form primitives", () => {
     );
     expect(select).toContain("<select");
     expect(select).toContain('aria-label="Szerepkör"');
-    expect(select).toContain("border-line");
+    expect(select).toContain("bg-cream");
     expect(select).toContain("Szerző");
 
     const textarea = renderToStaticMarkup(<Textarea rows={4} defaultValue="Szöveg" />);
@@ -118,7 +118,7 @@ describe("shared form primitives", () => {
   test("FormError renders alerts and empties for no child", () => {
     const html = renderToStaticMarkup(<FormError>Mentési hiba</FormError>);
     expect(html).toContain('role="alert"');
-    expect(html).toContain("border-danger-line");
+    expect(html).toContain("bg-danger-soft");
     expect(html).toContain("text-danger");
     expect(html).toContain("Mentési hiba");
     expect(renderToStaticMarkup(<FormError>{null}</FormError>)).toBe("");
@@ -155,7 +155,8 @@ describe("shared layout and feedback primitives", () => {
       </Panel>,
     );
     expect(admin).toContain("<section");
-    expect(admin).toContain("border-line-soft");
+    expect(admin).not.toContain("border-line-soft");
+    expect(admin).toContain("rounded-3xl");
     expect(admin).toContain("bg-surface");
 
     const card = renderToStaticMarkup(

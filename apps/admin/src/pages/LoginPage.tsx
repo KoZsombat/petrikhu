@@ -36,7 +36,7 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen place-items-center bg-cream p-6">
-      <div className="w-full max-w-[400px] rounded-2xl border border-line-soft bg-surface p-8 shadow-2xl">
+      <div className="w-full max-w-[400px] rounded-3xl bg-surface p-8">
         <div className="mb-6">
           <img className="w-[168px]" src="/img/logo-208.png" alt="Petrik Lajos Két Tanítási Nyelvű Technikum" />
         </div>
@@ -79,7 +79,7 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-4 border-t border-line-soft pt-4 text-[12.5px] leading-relaxed text-faint">
+        <p className="mt-4 rounded-2xl bg-cream px-4 py-3 text-[12.5px] leading-relaxed text-faint">
           A kezdeti admin fiókot a szerver hozza létre az ADMIN_EMAIL és ADMIN_PASSWORD környezeti
           változókból; ez a fiók nem törölhető.
         </p>

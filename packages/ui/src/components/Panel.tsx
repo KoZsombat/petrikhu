@@ -5,7 +5,7 @@ export type PanelVariant = "admin" | "card";
 export type PanelTag = "section" | "div" | "article";
 
 const VARIANTS: Record<PanelVariant, string> = {
-  admin: "rounded-xl border border-line-soft bg-surface p-5",
+  admin: "rounded-3xl bg-surface p-5",
   card: "rounded-2xl bg-petrikcard",
 };
 

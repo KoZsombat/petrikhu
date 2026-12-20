@@ -2,11 +2,6 @@
 @import "@petrikhu/ui/theme.css";
 @source "../../../../packages/ui/src";
 
-@theme {
-  --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-
 main section:not([data-component="hero"]) {
   padding-block: 1.75rem;
 }

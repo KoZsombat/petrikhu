@@ -12,13 +12,13 @@ export type BadgeVariant =
   | "category";
 
 const BASE =
-  "inline-block rounded-full border border-line-soft bg-cream px-2 py-1 text-xs font-semibold uppercase tracking-wide text-soft";
+  "inline-block rounded-full bg-cream px-2.5 py-1 text-xs font-semibold text-soft";
 
 const VARIANTS: Record<BadgeVariant, string> = {
   neutral: BASE,
-  live: `${BASE} border-accent/35 bg-tint text-accent-dark`,
-  pending: `${BASE} border-warning/25 bg-warning-soft text-warning`,
-  revision: `${BASE} border-danger/25 bg-danger-soft text-danger`,
+  live: `${BASE} bg-tint text-accent-dark`,
+  pending: `${BASE} bg-warning-soft text-warning`,
+  revision: `${BASE} bg-danger-soft text-danger`,
   tag: "inline-block rounded-full bg-petriktint px-3 py-1 text-xs font-medium text-petrikaccentdark",
   tagMuted:
     "inline-block rounded-full bg-petrikbg px-3 py-1 text-xs font-medium text-petrikfaint",

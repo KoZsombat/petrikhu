@@ -7,11 +7,12 @@ export const panelTitle = "mb-4 font-display text-xl font-semibold tracking-[-0.
 export const field = "flex flex-col gap-1.5 text-[12.5px] font-semibold text-soft";
 export const checkbox = "flex items-center gap-2 text-[13.5px] text-soft accent-accent";
 
-export const tableWrap = "overflow-x-auto rounded-xl border border-line-soft bg-surface";
-export const table = "w-full border-collapse text-[13.5px]";
+export const tableWrap = "overflow-x-auto rounded-3xl bg-surface";
+export const table =
+  "w-full border-collapse text-[13.5px] [&_tbody_tr:nth-child(even)]:bg-cream [&_tbody_tr:hover]:bg-tint/45";
 export const th =
-  "whitespace-nowrap border-b border-line-soft bg-tint px-3.5 py-2.5 text-left text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint";
-export const td = "border-b border-line-soft px-3.5 py-3 align-top";
+  "whitespace-nowrap bg-petrikink px-4 py-3 text-left text-xs font-semibold text-petrikcard";
+export const td = "px-4 py-3.5 align-top";
 export const actions = "flex justify-end gap-1.5";
 
 export const form = "flex flex-col gap-3.5";

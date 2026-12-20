@@ -41,8 +41,8 @@ export function PermissionPicker({ catalog, value, onChange, disabled = false }:
   return (
     <div className="flex max-h-[52vh] flex-col gap-3 overflow-y-auto pr-1">
       {groups.map(([group, entries]) => (
-        <fieldset key={group} className="rounded-lg border border-line-soft bg-cream/60 p-3">
-          <legend className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">
+        <fieldset key={group} className="rounded-2xl bg-cream p-4">
+          <legend className="px-1 text-xs font-semibold text-soft">
             {group}
           </legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
