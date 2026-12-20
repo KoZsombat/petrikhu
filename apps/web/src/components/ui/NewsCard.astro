@@ -10,8 +10,8 @@ interface Props {
 const { item, detailsLabel = "Részletek" } = Astro.props;
 ---
 
-<article class="flex flex-col rounded-3xl bg-petriktint p-2">
-  <div class="relative h-44 overflow-hidden rounded-2xl bg-petrikpale/30">
+<article class="flex flex-col rounded-3xl bg-petrikbg p-2">
+  <div class="relative h-44 overflow-hidden rounded-2xl bg-petriklinesoft">
     <img
       src={item.image?.src ?? "/img/hero-640.webp"}
       alt={item.image?.alt ?? ""}

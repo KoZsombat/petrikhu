@@ -48,7 +48,7 @@ const hasActiveChild = (item: MenuItem) =>
         </button>
       </div>
 
-      <div id="mobile-menu" class="mt-4 hidden max-h-[calc(100vh-8rem)] overflow-y-auto rounded-3xl bg-petriktint p-3 lg:hidden">
+      <div id="mobile-menu" class="mt-4 hidden max-h-[calc(100vh-8rem)] overflow-y-auto rounded-3xl bg-petrikbg p-3 lg:hidden">
         <ul class="flex flex-col gap-1 text-base">
           {
             menu.map((item) => (
@@ -60,7 +60,7 @@ const hasActiveChild = (item: MenuItem) =>
                         "flex w-full cursor-pointer list-none items-center justify-between rounded-xl px-3 py-3 transition-colors [&::-webkit-details-marker]:hidden",
                         hasActiveChild(item)
                           ? "bg-petrikink font-semibold text-petrikcard"
-                          : "text-petriksoft hover:bg-petrikcard",
+                          : "text-petriksoft hover:bg-petriktint",
                       ]}
                     >
                       {item.label}
@@ -79,7 +79,7 @@ const hasActiveChild = (item: MenuItem) =>
                               "block rounded-xl px-3 py-2",
                               isActive(child)
                                 ? "bg-petrikink font-semibold text-petrikcard"
-                                : "text-petriksoft hover:bg-petrikcard",
+                                : "text-petriksoft hover:bg-petriktint",
                             ]}
                           >
                             {child.label}
@@ -96,7 +96,7 @@ const hasActiveChild = (item: MenuItem) =>
                       "block rounded-xl px-3 py-2.5",
                       isActive(item)
                         ? "bg-petrikink font-semibold text-petrikcard"
-                        : "text-petriksoft hover:bg-petrikcard",
+                        : "text-petriksoft hover:bg-petriktint",
                     ]}
                   >
                     {item.label}
@@ -151,7 +151,7 @@ const hasActiveChild = (item: MenuItem) =>
                     </summary>
                     <ul
                       class:list={[
-                        "invisible absolute top-11 z-50 w-60 rounded-2xl bg-petriktint p-2 text-left opacity-0 transition-opacity duration-150 group-open:visible group-open:opacity-100 motion-reduce:transition-none",
+                        "invisible absolute top-11 z-50 w-60 rounded-2xl bg-petrikcard p-2 text-left opacity-0 transition-opacity duration-150 group-open:visible group-open:opacity-100 motion-reduce:transition-none",
                         index >= menu.length - 2 ? "right-0" : "left-0",
                       ]}
                     >

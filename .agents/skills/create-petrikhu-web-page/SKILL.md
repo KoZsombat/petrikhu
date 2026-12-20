@@ -53,14 +53,15 @@ real `<a href>`/`<button type="button">`, images with `alt` (decorative `""`), i
 
 Public tokens: `petrikbg`, `petrikcream`, `petrikcard`, `petrikink`, `petriksoft`, `petrikfaint`,
 `petrikaccent`, `petrikaccentdark`, `petriktint`, `petrikpale`, `petriklight`, `petrikline`,
-`petriklinesoft` (`petrikfaint` `#66706E` is AA tertiary text), neutral surfaces (`petrikbg`
-`#f2f4f3`, `petrikcream`/`petrikcard` `#ffffff`, `petriktint` `#e2f1ed`). Shared theme also owns
+`petriklinesoft` (`petrikfaint` `#66706E` is AA tertiary text), neutral surfaces (`petrikink`
+`#16211d`, `petrikbg` `#f2f4f3`, `petrikcream`/`petrikcard` `#ffffff`, `petriktint` `#e2f1ed`). Shared theme also owns
 admin palette tokens and `@font-face`; apps import `@petrikhu/ui/theme.css` (`@source` covers
 `packages/ui/src`). Raw hex only `packages/ui/src/theme.css` + lint-exempt `Hero.astro`/`Layout.astro`.
 Sections use only `bg-petrikcream|bg-petrikbg` (hero exempt), no `py-*` section padding (rhythm in
-`apps/web/src/styles/globals.css`); public cards/panels are borderless tonal blocks (`rounded-2xl` /
-`rounded-3xl` with `bg-petriktint`, `bg-petrikbg`, `bg-petrikcard` or `bg-petrikink` anchor); buttons/
-chips/badges use `rounded-full`. Web `font-display` is overridden to Archivo in
+`apps/web/src/styles/globals.css`); public cards/panels/rows/hero bands/dropdowns are borderless tonal
+blocks defaulting to neutral `bg-petrikbg`/`bg-petrikcard` (`rounded-2xl` / `rounded-3xl`), with dark
+`bg-petrikink` anchors; reserve `bg-petriktint` mint for small accents, selected/hover states and one
+motif section instead of repeated rows/cards; buttons/chips/badges use `rounded-full`. Web `font-display` is overridden to Archivo in
 `apps/web/src/styles/globals.css` (shared theme keeps Newsreader for admin); `font-body` is Archivo.
 `petrik-eyebrow` is a sentence-case muted label, not uppercase; prefer a heading without an eyebrow.
 No `border-*` decorative classes, `shadow-*`, glow, `backdrop-blur`, gradients, particle/orbit canvas,

@@ -27,7 +27,7 @@ const { title, html, tone = "info" } = Astro.props;
         <div
           class:list={[
             "rounded-3xl p-6 md:p-8",
-            tone === "accent" ? "bg-petrikaccent text-petrikcard" : "bg-petriktint",
+            tone === "accent" ? "bg-petrikaccent text-petrikcard" : "bg-petrikbg",
           ]}
         >
           {title && <h2 class="mb-3 font-display text-xl font-semibold">{title}</h2>}

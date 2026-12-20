@@ -21,7 +21,7 @@ const { heading, rows, class: className = "" } = Astro.props;
     <dl class="grid gap-2">
       {
         rows.map((row) => (
-          <div class="grid gap-1 rounded-2xl bg-petriktint px-5 py-4 sm:grid-cols-3 sm:gap-6">
+          <div class="grid gap-1 rounded-2xl bg-petrikbg px-5 py-4 sm:grid-cols-3 sm:gap-6">
             <dt class="font-medium text-petrikink">{row.label}</dt>
             <dd class="text-petriksoft sm:col-span-2">{row.value}</dd>
           </div>

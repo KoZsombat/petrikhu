@@ -23,7 +23,7 @@ describe("shared theme", () => {
       "--color-warning: #8a5a00",
       "--color-petrikbg: #f2f4f3",
       "--color-petrikcard: #ffffff",
-      "--color-petrikink: #151918",
+      "--color-petrikink: #16211d",
       "--color-petriksoft: #4f5957",
       "--color-petrikfaint: #66706e",
       "--color-petrikcream: #ffffff",

@@ -10,17 +10,17 @@ const { row } = Astro.props;
 ---
 
 <article class="group relative grid gap-4 rounded-3xl bg-petrikbg p-5 sm:grid-cols-4 sm:gap-6 md:grid-cols-5">
-  <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-petriktint sm:col-span-1">
+  <div class="relative aspect-video w-full self-center overflow-hidden rounded-2xl bg-petriklinesoft sm:col-span-1">
     {
       row.image ? (
         <img
           src={row.image.src}
           alt={row.image.alt}
           loading="lazy"
-          class="size-full object-cover"
+          class="size-full object-cover object-center"
         />
       ) : (
-        <div aria-hidden="true" class="size-full bg-petriktint" />
+        <div aria-hidden="true" class="size-full bg-petriklinesoft" />
       )
     }
   </div>

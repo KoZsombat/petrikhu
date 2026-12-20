@@ -32,10 +32,10 @@ const shown = limit === undefined ? rows : rows.slice(0, Math.max(0, limit));
             }
           </tr>
         </thead>
-        <tbody class="grid gap-2 p-2 md:block md:p-0">
+        <tbody class="grid gap-2 p-2 md:table-row-group md:p-0">
           {
             shown.map((row) => (
-              <tr class="block rounded-2xl bg-petrikbg md:table-row md:rounded-none md:bg-transparent md:even:bg-petriktint/60">
+              <tr class="block rounded-2xl bg-petrikbg md:table-row md:rounded-none md:bg-transparent md:even:bg-petrikbg">
                 {columns.map((column, c) => (
                   <td
                     data-label={column}

@@ -28,7 +28,7 @@ const { heading = "További olvasnivaló", intro, items } = Astro.props;
               href={item.href}
               target={item.href?.startsWith("http") ? "_blank" : undefined}
               rel={item.href?.startsWith("http") ? "noreferrer" : undefined}
-              class="block h-full rounded-2xl bg-petriktint p-5 transition-colors hover:bg-petrikpale/25"
+              class="block h-full rounded-2xl bg-petrikbg p-5 transition-colors hover:bg-petriktint"
             >
               <span class="block font-display text-lg font-semibold leading-snug text-petrikink">
                 {item.title}
