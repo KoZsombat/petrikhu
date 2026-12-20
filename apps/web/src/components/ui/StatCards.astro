@@ -1,5 +1,4 @@
 ---
-import { Panel } from "@petrikhu/ui";
 import Container from "./Container.astro";
 import SectionHeading from "./SectionHeading.astro";
 
@@ -23,28 +22,22 @@ const { heading, items, class: className = "" } = Astro.props;
 <section data-component="statCards" class:list={[className || " "]}>
   <Container>
     {heading && <SectionHeading title={heading} />}
-    <Panel as="div" variant="card" className="mt-6 p-6 md:p-8">
-      <dl class="grid gap-y-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-0 lg:divide-x lg:divide-petriklinesoft">
+    <div class="mt-6 rounded-3xl bg-petrikink p-6 text-petrikcard md:p-8">
+      <dl class="grid gap-y-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-0">
         {
-          items.map((item, index) => (
-            <div
-              class:list={[
-                "flex flex-col lg:px-6",
-                index === 0 && "lg:pl-0",
-                index === items.length - 1 && "lg:pr-0",
-              ]}
-            >
-              <dt class="order-2 mt-2 font-body text-sm font-medium leading-snug text-petriksoft">
+          items.map((item) => (
+            <div class="flex flex-col">
+              <dt class="order-2 mt-2 font-body text-sm font-medium leading-snug text-petrikcream/70">
                 {item.label}
               </dt>
-              <dd class="order-1 font-display text-4xl font-semibold leading-none tabular-nums tracking-[-0.03em] text-petrikink">
+              <dd class="order-1 font-display text-4xl font-semibold leading-none tabular-nums tracking-[-0.03em] text-petrikcard">
                 {item.value}
               </dd>
-              {item.detail && <p class="order-3 mt-2 text-sm leading-normal text-petrikfaint">{item.detail}</p>}
+              {item.detail && <p class="order-3 mt-2 text-sm leading-normal text-petrikcream/70">{item.detail}</p>}
             </div>
           ))
         }
       </dl>
-    </Panel>
+    </div>
   </Container>
 </section>

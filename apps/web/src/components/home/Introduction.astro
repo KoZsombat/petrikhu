@@ -23,9 +23,9 @@ const COUNTERS: [string, string][] = [
   <div
     class="mx-auto flex w-full max-w-7xl flex-col items-center justify-evenly gap-10 px-5 sm:px-10 md:flex-row"
   >
-    <div class="aspect-video overflow-hidden rounded-2xl bg-petrikink md:w-1/2">
+    <div class="aspect-video overflow-hidden rounded-3xl bg-petrikink md:w-1/2">
       <iframe
-        class="h-full w-full border-0"
+        class="size-full"
         src="https://www.youtube.com/embed/NnanAwvV8FI"
         title={t("home.videoTitle")}
         loading="lazy"
@@ -43,13 +43,13 @@ const COUNTERS: [string, string][] = [
     </div>
   </div>
   <dl
-    class="mx-auto mt-14 grid grid-cols-2 gap-6 text-center sm:grid-cols-5 md:max-w-4/6"
+    class="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-6 rounded-3xl bg-petrikink p-6 text-center sm:grid-cols-5 md:p-8"
   >
     {
       COUNTERS.map(([value, label]) => (
         <div>
-          <dd class="font-display text-3xl font-semibold tabular-nums text-petrikaccentdark md:text-4xl">{value}</dd>
-          <dt class="mt-1.5 font-body text-xs font-medium text-petriksoft md:text-sm">
+          <dd class="font-display text-3xl font-semibold tabular-nums text-petrikcard md:text-4xl">{value}</dd>
+          <dt class="mt-1.5 font-body text-xs font-medium text-petrikcream/75 md:text-sm">
             {t(label)}
           </dt>
         </div>

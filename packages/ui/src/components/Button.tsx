@@ -4,17 +4,17 @@ import { cn } from "../lib/cn";
 export type ButtonVariant = "primary" | "secondary" | "icon" | "iconDanger" | "accent";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-55";
 const ICON =
-  "inline-flex size-8 items-center justify-center rounded-full border border-line bg-surface text-soft transition-colors hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex size-8 items-center justify-center rounded-full bg-cream text-soft transition-colors hover:bg-tint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: `${BASE} border-accent bg-accent text-white hover:bg-accent-dark`,
-  secondary: `${BASE} border-line bg-surface text-ink hover:border-accent hover:bg-tint`,
+  primary: `${BASE} bg-accent text-white hover:bg-accent-dark`,
+  secondary: `${BASE} bg-cream text-ink hover:bg-tint`,
   icon: ICON,
-  iconDanger: `${ICON} hover:border-danger hover:text-danger`,
+  iconDanger: `${ICON} hover:text-danger`,
   accent:
-    "inline-flex items-center justify-center gap-2 rounded-full border-0 bg-petrikaccent px-5 py-2.5 text-sm font-semibold text-petrikcard transition-colors hover:bg-petrikaccentdark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrikaccentdark",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-petrikaccent px-5 py-2.5 text-sm font-semibold text-petrikcard transition-colors hover:bg-petrikaccentdark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrikaccentdark",
 };
 
 export interface ButtonStyleOptions {

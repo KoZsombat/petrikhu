@@ -13,8 +13,8 @@ const { title, buttonLabel, href } = Astro.props;
 
 <section data-component="cta" class="bg-petrikbg ">
   <Container>
-    <div class="flex flex-col items-start justify-between gap-6 rounded-2xl border border-petrikline bg-petriktint p-7 md:flex-row md:items-center md:p-9">
-      <h2 class="max-w-2xl font-display text-2xl font-semibold leading-snug text-balance text-petrikink">{title}</h2>
+    <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-petrikink p-7 text-petrikcard md:flex-row md:items-center md:p-9">
+      <h2 class="max-w-2xl font-display text-2xl font-semibold leading-snug text-balance text-petrikcard">{title}</h2>
       <Button href={href} variant="accent" className="shrink-0">{buttonLabel}</Button>
     </div>
   </Container>

@@ -18,10 +18,10 @@ const { heading, rows, class: className = "" } = Astro.props;
 <section data-component="timeline" class:list={[" ", className]}>
   <Container>
     {heading && <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink">{heading}</h2>}
-    <ol class="overflow-hidden rounded-2xl border border-petrikline bg-petrikcard">
+    <ol class="grid gap-2">
       {
         rows.map((row) => (
-          <li class="flex flex-col gap-1 border-t border-petriklinesoft px-5 py-4 first:border-t-0 sm:flex-row sm:gap-6">
+          <li class="flex flex-col gap-1 rounded-2xl bg-petrikbg px-5 py-4 sm:flex-row sm:gap-6">
             <span class="shrink-0 font-display text-base font-semibold tabular-nums text-petrikaccentdark sm:w-24">{row.key}</span>
             <span class="text-base leading-relaxed text-petriksoft">{row.text}</span>
           </li>

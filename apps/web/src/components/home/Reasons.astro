@@ -20,8 +20,8 @@ const REASONS = [1, 2, 3, 4, 5, 6] as const;
   <div class="mx-auto mt-10 grid w-full max-w-7xl grid-cols-1 gap-x-10 gap-y-8 px-5 sm:px-10 md:grid-cols-3">
     {
       REASONS.map((n) => (
-        <article class="flex w-full flex-col border-t border-petrikline pt-5">
-          <h3 class="font-display text-lg font-semibold text-petrikink">
+        <article class="flex w-full flex-col rounded-3xl bg-petriktint p-6">
+          <h3 class="font-display text-xl font-semibold leading-snug text-petrikink">
             {t(`home.reason${n}Title`)}
           </h3>
           <p class="mt-2.5 font-body text-base leading-relaxed text-petriksoft">

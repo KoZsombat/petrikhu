@@ -15,7 +15,7 @@ interface Props {
 
 const { label, logos, limit } = Astro.props;
 const shown = limit === undefined ? logos : logos.slice(0, Math.max(0, limit));
-const TILE = "flex h-20 items-center justify-center rounded-xl border border-petrikline bg-petrikcard p-2";
+const TILE = "flex h-20 items-center justify-center rounded-2xl bg-petrikcard p-3 transition-colors hover:bg-petriktint";
 ---
 
 <section data-component="logoGrid" class=" ">
@@ -32,7 +32,7 @@ const TILE = "flex h-20 items-center justify-center rounded-xl border border-pet
           return (
             <li>
               {logo.href ? (
-                <a href={logo.href} aria-label={logo.alt} class:list={[TILE, "hover:border-petrikline"]}>
+                <a href={logo.href} aria-label={logo.alt} class={TILE}>
                   {content}
                 </a>
               ) : (

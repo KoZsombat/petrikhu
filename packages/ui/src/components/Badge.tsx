@@ -19,10 +19,10 @@ const VARIANTS: Record<BadgeVariant, string> = {
   live: `${BASE} border-accent/35 bg-tint text-accent-dark`,
   pending: `${BASE} border-warning/25 bg-warning-soft text-warning`,
   revision: `${BASE} border-danger/25 bg-danger-soft text-danger`,
-  tag: "inline-block rounded-full border border-petrikline bg-petrikcard px-3 py-1 text-xs font-medium text-petrikaccentdark",
+  tag: "inline-block rounded-full bg-petriktint px-3 py-1 text-xs font-medium text-petrikaccentdark",
   tagMuted:
-    "inline-block rounded-full border border-petrikline bg-petrikcard px-3 py-1 text-xs font-medium text-petrikfaint",
-  outline: "inline-block rounded-full border border-petrikline px-2 py-0.5 text-xs font-medium",
+    "inline-block rounded-full bg-petrikbg px-3 py-1 text-xs font-medium text-petrikfaint",
+  outline: "inline-block rounded-full bg-petriktint px-2 py-0.5 text-xs font-medium text-petrikaccentdark",
   category: "inline-block rounded-full bg-petriktint px-2.5 py-0.5 text-xs font-medium text-petrikaccentdark",
 };
 

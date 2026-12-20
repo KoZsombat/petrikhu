@@ -10,6 +10,6 @@ const { title, intro, class: className = "" } = Astro.props;
 ---
 
 <div class:list={["mb-6", className]}>
-  <h2 class="font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink">{title}</h2>
+  <h2 class="font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{title}</h2>
   {intro && <p class="mt-3 max-w-prose text-base leading-relaxed text-petriksoft">{intro}</p>}
 </div>

@@ -34,7 +34,7 @@ const splitText = (text: string) => {
         {rows.length} elismerés{range ? `, ${range}` : ""}
       </p>
     </div>
-    <ul class="overflow-hidden rounded-2xl border border-petrikline bg-petrikcard">
+    <ul class="grid gap-2">
       {
         rows.map((row) => {
           const date = row.cells[0] ?? "";
@@ -42,7 +42,7 @@ const splitText = (text: string) => {
           const { lead, rest } = splitText(text);
 
           return (
-            <li class="flex flex-col gap-1 border-t border-petriklinesoft px-5 py-4 first:border-t-0 sm:flex-row sm:gap-6">
+            <li class="flex flex-col gap-1 rounded-2xl bg-petrikbg px-5 py-4 sm:flex-row sm:gap-6">
               <span class="shrink-0 font-body text-sm font-medium leading-snug text-petrikfaint sm:w-32">{date}</span>
               <div class="min-w-0 max-w-prose flex-1">
                 <p class="font-display text-base font-semibold leading-snug text-balance text-petrikink">

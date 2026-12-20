@@ -109,8 +109,8 @@ describe("shared form primitives", () => {
   test("Input web variant matches the public site control", () => {
     const html = renderToStaticMarkup(<Input type="search" variant="web" defaultValue="q" />);
     expect(html).toContain('type="search"');
-    expect(html).toContain("bg-petrikcard");
-    expect(html).toContain("border-petrikline");
+    expect(html).toContain("bg-petrikbg");
+    expect(html).not.toContain("border-petrikline");
     expect(html).toContain("rounded-xl");
     expect(html).toContain('value="q"');
   });
@@ -164,7 +164,7 @@ describe("shared layout and feedback primitives", () => {
       </Panel>,
     );
     expect(card).toContain("<article");
-    expect(card).toContain("border-petrikline");
+    expect(card).not.toContain("border-petrikline");
     expect(card).toContain("bg-petrikcard");
     expect(card).toContain("rounded-2xl");
     expect(card).toContain("p-8");

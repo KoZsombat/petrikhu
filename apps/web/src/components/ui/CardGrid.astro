@@ -32,7 +32,7 @@ const COLUMNS: Record<2 | 3 | 4, string> = {
   4: "grid-cols-1 sm:grid-cols-2 md:grid-cols-4",
 };
 
-const CARD = "relative rounded-2xl border border-petrikline bg-petrikcard";
+const CARD = "relative rounded-3xl bg-petriktint";
 const STRETCH = "after:absolute after:inset-0 after:content-['']";
 const CARD_FOCUS =
   "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-petrikaccent";
@@ -45,7 +45,7 @@ const detailLabel = isEnglish ? "Details" : "Részletek";
 <section data-component="cards" data-variant={props.variant}>
   <Container>
     {props.heading && (
-      <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink">{props.heading}</h2>
+      <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{props.heading}</h2>
     )}
     <ul class:list={["grid gap-4", COLUMNS[props.columns ?? 3]]}>
       {
@@ -56,7 +56,7 @@ const detailLabel = isEnglish ? "Details" : "Részletek";
                 class:list={[
                   CARD,
                   "flex w-full flex-col items-start p-5",
-                  Boolean(item.href) && "transition-colors hover:border-petrikaccent",
+                  Boolean(item.href) && "transition-colors hover:bg-petrikpale/25",
                   Boolean(item.href) && CARD_FOCUS,
                 ]}
               >
@@ -94,7 +94,7 @@ const detailLabel = isEnglish ? "Details" : "Részletek";
                   src={item.photo ?? "/img/teacher-placeholder.png"}
                   alt={isEnglish ? `${item.name} portrait` : `${item.name} fényképe`}
                   loading="lazy"
-                  class="h-20 w-14 shrink-0 rounded-xl object-cover"
+                  class="h-20 w-14 shrink-0 rounded-2xl object-cover"
                 />
                 <div class="min-w-0">
                   <h3 class="font-body text-base font-semibold leading-snug text-petrikink">{item.name}</h3>

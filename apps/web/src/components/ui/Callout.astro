@@ -15,9 +15,9 @@ const { title, html, tone = "info" } = Astro.props;
   tone === "highlight" ? (
     <section data-component="callout" data-variant="highlight" class=" ">
       <Container>
-        <div class="rounded-2xl border border-petrikline bg-petriktint px-6 py-5">
-          {title && <h2 class="mb-2 font-display text-lg font-semibold text-petrikink">{title}</h2>}
-          <Prose html={html} variant="bare" class="max-w-prose text-base leading-relaxed text-petrikink" />
+        <div class="rounded-3xl bg-petrikink px-6 py-6 md:px-8 md:py-7">
+          {title && <h2 class="mb-2 font-display text-lg font-semibold text-petrikcard">{title}</h2>}
+          <Prose html={html} variant="bare" class="petrik-callout-accent max-w-prose text-base leading-relaxed" />
         </div>
       </Container>
     </section>
@@ -26,10 +26,8 @@ const { title, html, tone = "info" } = Astro.props;
       <Container>
         <div
           class:list={[
-            "rounded-2xl border p-6 md:p-8",
-            tone === "accent"
-              ? "border-petrikaccentdark bg-petrikaccent text-petrikcard"
-              : "border-petrikline bg-petriktint",
+            "rounded-3xl p-6 md:p-8",
+            tone === "accent" ? "bg-petrikaccent text-petrikcard" : "bg-petriktint",
           ]}
         >
           {title && <h2 class="mb-3 font-display text-xl font-semibold">{title}</h2>}

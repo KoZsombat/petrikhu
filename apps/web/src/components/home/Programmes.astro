@@ -1,5 +1,4 @@
 ---
-import { Panel } from "@petrikhu/ui";
 import { Cpu, Droplet, FlaskConical } from "lucide-react";
 import { TRANSLATIONS, translator, type Locale } from "../../lib/i18n";
 import { localizedHref } from "../../lib/site";
@@ -17,24 +16,36 @@ const PROGRAMMES = [
     title: "home.chemistry",
     text: "home.chemistryText",
     href: "/vegyipar-agazat",
+    cardClass: "bg-petrikink text-petrikcard",
+    iconClass: "text-petrikpale",
+    bodyClass: "text-petrikcream/80",
+    linkClass: "text-petrikcard hover:text-petrikpale",
   },
   {
     Icon: Droplet,
     title: "home.environment",
     text: "home.environmentText",
     href: "/kornyezetvedelem-agazat",
+    cardClass: "bg-petrikcream text-petrikink",
+    iconClass: "text-petrikaccentdark",
+    bodyClass: "text-petriksoft",
+    linkClass: "text-petrikaccentdark hover:text-petrikink",
   },
   {
     Icon: Cpu,
     title: "home.it",
     text: "home.itText",
     href: "/informatika-agazat",
+    cardClass: "bg-petrikaccent text-petrikcard",
+    iconClass: "text-white",
+    bodyClass: "text-petrikcream/85",
+    linkClass: "text-petrikcard hover:text-petrikpale",
   },
 ] as const;
 ---
 
 <section class="min-h-max w-full max-w-screen overflow-x-hidden bg-petrikbg ">
-  <div class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 sm:px-10">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 sm:px-10">
     <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-balance text-petrikink md:text-4xl">
       {t("home.programmes")}
     </h2>
@@ -42,20 +53,20 @@ const PROGRAMMES = [
       {t("home.programmesLead")}
     </p>
   </div>
-  <div class="mx-auto mt-10 grid w-full max-w-7xl grid-cols-1 gap-6 px-5 sm:px-10 md:grid-cols-3">
+  <div class="mx-auto mt-8 grid w-full max-w-7xl grid-cols-1 gap-6 px-5 sm:px-10 md:grid-cols-3">
     {
-      PROGRAMMES.map(({ Icon, title, text, href }) => (
-        <Panel as="article" variant="card" className="flex flex-col p-7">
-          <Icon size={22} className="text-petrikaccentdark" aria-hidden="true" />
-          <h3 class="mt-5 font-display text-xl font-semibold text-petrikink">{t(title)}</h3>
-          <p class="mt-3 font-body text-base leading-relaxed text-petriksoft">{t(text)}</p>
+      PROGRAMMES.map(({ Icon, title, text, href, cardClass, iconClass, bodyClass, linkClass }) => (
+        <article class:list={["flex flex-col rounded-3xl p-7 md:p-8", cardClass]}>
+          <Icon size={26} className={iconClass} aria-hidden="true" />
+          <h3 class="mt-5 font-display text-2xl font-semibold leading-tight text-balance">{t(title)}</h3>
+          <p class:list={["mt-3 font-body text-base leading-relaxed", bodyClass]}>{t(text)}</p>
           <a
             href={localizedHref(locale, href, TRANSLATIONS)}
-            class="mt-auto pt-7 text-sm font-semibold text-petrikaccentdark hover:underline"
+            class:list={["mt-auto pt-7 text-sm font-semibold hover:underline", linkClass]}
           >
             {t("home.learnMore")}
           </a>
-        </Panel>
+        </article>
       ))
     }
   </div>

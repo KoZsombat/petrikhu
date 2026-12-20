@@ -107,9 +107,10 @@ lint + typecheck. Never skip/delete gates/tests.
   all changes incl. empty + keep secondary categories primary elsewhere.
 - **Frontend:** one `h1`, skip link + `main#main`, keyboard nav (`<details>/<summary>`), real
   links/buttons, alt text, reduced motion, EN defaults on `/en/*`; `petrikfaint` = `#66706e`;
-  public cards `rounded-2xl` with neutral borders, buttons/chips pill-shaped; no uppercase eyebrow
-  labels, particle/orbit canvas, decorative reveal animations, hover-lift shadows, `→` label chains or
-  arbitrary pixel utilities (`[...px]`) in Tailwind; use the standard scale or relative units. Shared
+  public surfaces borderless with tonal fills (`rounded-2xl`/`rounded-3xl`, one dark ink anchor per
+  page), buttons/chips pill-shaped; no border/shadow/glow/blur/gradient classes, uppercase eyebrows,
+  particle/orbit canvas, decorative reveal motion, hover-lift shadows, `→` label chains or arbitrary
+  pixel utilities (`[...px]`) in Tailwind; use the standard scale or relative units. Shared
   tokens/fonts `packages/ui/src/theme.css` imported by admin `styles.css` + web styles; shared
   primitives `@petrikhu/ui` (e.g. `Dialog` focus trap/restore, `PageHeader`, `Button`, `Field`,
   `Panel`) used by admin + Astro; admin app recipes `apps/admin/src/lib/ui.ts`, chrome

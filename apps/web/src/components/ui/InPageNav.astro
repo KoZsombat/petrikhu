@@ -14,7 +14,7 @@ const { items } = Astro.props;
 <nav
   aria-label="Oldalnavigáció"
   data-in-page-nav
-  class="sticky top-24 z-30 border-y border-petriklinesoft bg-petrikcream/95 backdrop-blur"
+  class="sticky top-24 z-30 bg-petrikbg"
 >
   <div class="mx-auto w-full max-w-7xl px-5 sm:px-10">
     <ul class="flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -24,7 +24,7 @@ const { items } = Astro.props;
             <a
               href={`#${item.id}`}
               data-section-link
-              class="inline-block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-petriksoft transition-colors duration-150 hover:bg-petriklinesoft/60 hover:text-petrikink"
+              class="inline-block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-petriksoft transition-colors duration-150 hover:bg-petriktint hover:text-petrikink"
             >
               {item.label}
             </a>

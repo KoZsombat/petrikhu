@@ -74,20 +74,20 @@ export function Dialog({ open, title, onClose, children, closeLabel = "Bezárás
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-start justify-items-center overflow-y-auto bg-ink/40 px-5 pb-10 pt-8 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-start justify-items-center overflow-y-auto bg-ink/50 px-5 pb-10 pt-8"
       role="presentation"
       onMouseDown={onClose}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line-soft bg-surface shadow-2xl"
+        className="w-full max-w-3xl overflow-hidden rounded-3xl bg-surface"
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-line-soft bg-petrikbg px-5 py-4">
+        <div className="flex items-center justify-between gap-4 bg-petrikbg px-5 py-4">
           <h2 className="font-display text-xl font-semibold tracking-[-0.01em]">{title}</h2>
           <button
             className={buttonClass({ variant: "icon" })}

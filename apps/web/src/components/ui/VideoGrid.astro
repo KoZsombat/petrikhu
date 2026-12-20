@@ -26,13 +26,13 @@ const { items } = Astro.props;
             <article>
               <h2 class="mb-3 font-display text-xl font-semibold text-balance text-petrikink">{item.heading}</h2>
               {id ? (
-                <div class="aspect-video overflow-hidden rounded-2xl bg-petrikink">
+                <div class="aspect-video overflow-hidden rounded-3xl bg-petrikink">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${id}`}
                     title={item.title ?? item.heading}
                     loading="lazy"
                     allowfullscreen
-                    class="size-full border-0"
+                    class="size-full"
                   />
                 </div>
               ) : (

@@ -28,7 +28,7 @@ const rows = posts.map((post) => toNewsRow(post, locale));
           ))}
         </div>
         <a
-          class="w-max text-sm font-semibold text-petrikaccentdark hover:underline"
+          class="w-max rounded-full bg-petrikink px-4 py-2 text-sm font-semibold text-petrikcard transition-colors hover:bg-petrikaccentdark"
           href={localizedHref(locale, "/hirek", TRANSLATIONS)}
         >
           {t("home.allNews")}

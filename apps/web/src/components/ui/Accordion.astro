@@ -22,14 +22,14 @@ const { heading, items, openFirst = false, class: className = "", id } = Astro.p
 <section data-component="accordion" id={id} class:list={["scroll-mt-32", className]}>
   <div class="mx-auto w-full max-w-7xl px-5 sm:px-10">
     {heading && <SectionHeading title={heading} />}
-    <div class="divide-y divide-petriklinesoft overflow-hidden rounded-2xl border border-petrikline bg-petrikcard">
+    <div class="grid gap-2">
       {
         items.map((item, i) => (
-          <details open={openFirst && i === 0} class="group">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-semibold text-petrikink hover:bg-petriklinesoft/40 [&::-webkit-details-marker]:hidden">
+          <details open={openFirst && i === 0} class="group overflow-hidden rounded-2xl bg-petriktint">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-semibold text-petrikink hover:bg-petrikpale/20 [&::-webkit-details-marker]:hidden">
               {item.title}
               <ChevronDown
-                className="size-4 shrink-0 text-petrikfaint transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                className="size-4 shrink-0 text-petrikaccentdark transition-transform group-open:rotate-180 motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </summary>

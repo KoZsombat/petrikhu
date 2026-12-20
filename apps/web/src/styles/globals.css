@@ -93,18 +93,27 @@ main section:not([data-component="hero"]) {
   border-radius: 0.75rem;
 }
 .petrik-prose blockquote {
-  border-left: 0.25rem solid var(--color-petrikaccent);
-  padding-left: 1em;
+  border-radius: 1rem;
+  background: var(--color-petriktint);
+  padding: 1rem 1.25rem;
   font-style: italic;
 }
 .petrik-prose table {
   width: 100%;
   border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 1rem;
 }
 .petrik-prose td,
 .petrik-prose th {
-  border: 0.0625rem solid var(--color-petrikline);
-  padding: 0.4em 0.7em;
+  padding: 0.55em 0.75em;
+}
+.petrik-prose th {
+  background: var(--color-petriktint);
+  text-align: left;
+}
+.petrik-prose tbody tr:nth-child(even) {
+  background: var(--color-petrikbg);
 }
 .petrik-prose iframe {
   max-width: 100%;

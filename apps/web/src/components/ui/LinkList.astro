@@ -27,7 +27,7 @@ const shown = limit === undefined ? items : items.slice(0, Math.max(0, limit));
             {item.href ? (
               <a
                 href={item.href}
-                class="flex items-center justify-between gap-4 rounded-2xl border border-petrikline bg-petrikcard px-5 py-4 transition-colors hover:border-petrikaccent hover:bg-petriktint/50"
+                class="flex items-center justify-between gap-4 rounded-2xl bg-petriktint px-5 py-4 transition-colors hover:bg-petrikpale/25"
               >
                 <span>
                   <span class="block font-display text-base font-semibold leading-snug text-petrikink">{item.title}</span>
@@ -35,7 +35,7 @@ const shown = limit === undefined ? items : items.slice(0, Math.max(0, limit));
                 </span>
               </a>
             ) : (
-              <div class="rounded-2xl border border-petrikline bg-petrikcard px-5 py-4">
+              <div class="rounded-2xl bg-petriktint px-5 py-4">
                 <span class="block font-display text-base font-semibold leading-snug text-petrikink">{item.title}</span>
                 {item.meta && <span class="mt-1 block text-sm text-petriksoft">{item.meta}</span>}
               </div>

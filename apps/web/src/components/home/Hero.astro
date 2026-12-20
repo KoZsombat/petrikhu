@@ -73,12 +73,12 @@ const STATS = [
       </a>
       <a
         href={localizedHref(locale, "/technikusi-kepzesek", TRANSLATIONS)}
-        class="border-b border-petrikcream/40 pb-0.5 font-body text-sm font-semibold transition-colors hover:border-petrikcream hover:text-white"
+        class="rounded-full bg-white/10 px-4 py-2.5 font-body text-sm font-semibold text-petrikcream transition-colors hover:bg-white/20"
       >
         {t("home.explore")}
       </a>
     </div>
-    <dl class="mt-10 grid max-w-2xl grid-cols-3 gap-4 border-t border-petrikcream/20 pt-5">
+    <dl class="mt-10 grid max-w-2xl grid-cols-3 gap-4 rounded-3xl bg-white/10 p-5">
       {
         STATS.map((stat) => (
           <div>

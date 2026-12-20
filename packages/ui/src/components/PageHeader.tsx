@@ -33,7 +33,7 @@ export function PageHeader({
       <header
         data-component="pageTitle"
         data-variant={cover ? "cover" : "default"}
-        className="border-b border-petriklinesoft pt-10 pb-8 md:pt-14 md:pb-10"
+        className="rounded-b-3xl bg-petriktint pt-10 pb-8 md:pt-14 md:pb-10"
       >
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-10">
           {breadcrumb.length > 0 ? (
