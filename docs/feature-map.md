@@ -1,11 +1,11 @@
 # Feature map: petrikhu
 
-synced-at: f2082d18f1
+synced-at: cd8716f5d8
 
 | Feature | Paths | Reach | Drive | Evidence |
 | --- | --- | --- | --- | --- |
 | Workspace platform (shared contracts, UI, TS config, assets) | packages/contracts, packages/ui, packages/tsconfig, packages/assets, turbo.json, package.json | All apps/packages via Bun workspaces + Turbo tasks | `bun install`; `bun run dev`/`build`/`typecheck`/`test`/`lint`; `bun run --cwd packages/assets sync` | `bun run verify --docker` (Turbo gates + compose config) + `packages/*/tests` |
-| Public site UI system | apps/web/src/styles, apps/web/src/components/home, apps/web/src/components/ui, apps/web/src/components/layout, apps/web/src/components/teachers, packages/ui/src/components, packages/ui/src/theme.css | Every public route and shared primitive | `bun run --cwd apps/web build && bun run --cwd apps/web preview` (or Docker→`:3003`) + browser 1440/390 | `bun run --cwd apps/web lint/test/typecheck/build` + `docs/evidence/ui-slop-cleanup/` |
+| Public + admin UI system | apps/web/src/styles, apps/web/src/components, apps/web/src/layouts, apps/admin/src/styles.css, apps/admin/src/components, apps/admin/src/lib/ui.ts, apps/admin/src/pages, packages/ui/src/components, packages/ui/src/theme.css | Every public route, admin route and shared primitive | `bun run --cwd apps/web build && bun run --cwd apps/web preview` or `bun run --cwd apps/admin dev`/`build`; browser 1440/390 | `bun run --cwd apps/web lint/test/typecheck/build`, `bun run --cwd apps/admin lint/test/typecheck/build` + `docs/evidence/ui-slop-cleanup/` |
 | Public static content pages | apps/web/src/pages, apps/web/src/components/ui, apps/web/src/layouts, apps/web/src/styles | Menu/sidebar on `prerender = true` routes (`/bemutatkozas`, `/nyolcadikos`, `/elerhetoseg`) | `bun run build && bun run --cwd apps/web preview` or Docker→`smoke` | `smoke` (200, one `h1`, CSP meta) + desktop/390px browser |
 | News list + article | apps/web/src/pages/hirek, apps/web/src/components/ui/NewsRows.astro, apps/web/src/components/ui/NewsRow.astro, apps/web/src/components/ui/NewsCard.astro, apps/web/src/components/ui/CategoryNewsPage.astro, apps/api/src/routes/posts.ts | `/`, `/hirek`, `/hirek/[slug]`, category pages | Docker→`smoke`; draft→submit→approve admin | `smoke` (`/api/posts`, `/hirek` 200); `apps/api/tests/sanitize.test.ts` |
 | Teachers | apps/web/src/pages/tanari-kar.astro, apps/web/src/components/teachers, apps/api/src/routes/teachers.ts | Menu → Kapcsolat → Tanári kar (`/tanari-kar`) | Docker→`smoke` | `smoke` (`/api/teachers`, `/tanari-kar` 200) |
