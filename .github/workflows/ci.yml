@@ -27,25 +27,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: bun run lint
+      - name: Audit dependencies
+        run: bun audit --audit-level=high
 
-      - name: Unit tests
-        run: bun run test
-
-      - name: Secret scan
-        run: bun run secret-scan
-
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Build
-        run: bun run build
+      - name: Verify
+        run: ./verify.sh
         env:
+          STRICT: "1"
           PUBLIC_SITE_URL: https://petrik.hu
-
-      - name: Feature map exists
-        run: bun run check:features
 
   docker:
     name: Docker images
@@ -79,7 +68,21 @@ jobs:
           ADMIN_PASSWORD: ci-password-123
           CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder
 
-      - name: Build images
+      - name: Build dev images
         run: bun scripts/compose.ts build
         env:
           APP_ENV: dev
+
+      - name: Build prod images
+        run: bun scripts/compose.ts build
+        env:
+          APP_ENV: prod
+          SITE_ORIGIN: https://ci.example.com
+          ADMIN_ORIGIN: https://admin.ci.example.com
+          POSTGRES_USER: petrik
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: petrik
+          BETTER_AUTH_SECRET: 0123456789abcdef0123456789abcdef
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: ci-password-123
+          CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder

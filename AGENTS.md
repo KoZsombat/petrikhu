@@ -22,10 +22,11 @@ apps; relative imports never escape app `src/` or a package.
 ## Commands
 
 `README.md`. Root: `setup` (hooks+doctor) · Turbo `dev`/`build`/`typecheck`/`test`/`lint` ·
-per-package `bun run --cwd <apps|packages>/<name> <script>` · `db:seed` · `verify` / `verify --docker`
-(+ dev/prod `compose.yaml` profile config) · `doctor` · `smoke` · `secret-scan` · `check:features` ·
-`compose up|down|logs` wrapper (`APP_ENV=dev|prod`, default `dev`). CI `.github/workflows/ci.yml`
-mirrors verify + both profile config + dev image build. After last edit run `verify --docker`
+per-package `bun run --cwd <apps|packages>/<name> <script>` · `db:seed` · `./verify.sh` (runs
+`verify --docker` + dev/prod `compose.yaml` profile config; extra args forwarded) · `verify` ·
+`doctor` · `smoke` · `secret-scan` · `check:features` · `compose up|down|logs` wrapper
+(`APP_ENV=dev|prod`, default `dev`). CI `.github/workflows/ci.yml` mirrors `./verify.sh` + both
+profile configs + dev/prod image builds + dependency/CodeQL scans. After last edit run `./verify.sh`
 (narrower gate only pure renames); report command/exit/unverified. Every code change needs tests +
 lint + typecheck. Never skip/delete gates/tests.
 
@@ -44,9 +45,12 @@ lint + typecheck. Never skip/delete gates/tests.
   components/theme, contracts.
 - `secret-scan` + pre-commit (`.githooks/pre-commit`: staged secret scan + lint + tests): no tracked
   secrets/env files (except `*.example`)/keys/seed snapshots.
-- `verify --docker` / pre-push (`verify`) / CI: lint+tests+secret-scan+typecheck+build+feature-map;
-  `--docker` validates dev+prod `compose.yaml` profiles with placeholder env; CI also builds dev
-  workspace images.
+- `./verify.sh` (`verify --docker`) / pre-push / CI: lint+tests+secret-scan+typecheck+build+feature-map
+  with strict feature map; `--docker` validates dev+prod `compose.yaml` profiles with placeholder env;
+  CI also runs blocking `bun audit --audit-level=high`, CodeQL, Dependabot and builds dev+prod images.
+- Branch protection: `main` requires PR review, no direct pushes/force-pushes and required checks
+  `CI / Lint, test, typecheck, build`, `CI / Docker images`, `CodeQL`; owner applies these GitHub
+  settings manually (see README.md), never via repo code.
 - `check:features`: map exists + valid marker/paths/stale; maps app paths + workspace platform paths
   (`packages/*`, `turbo.json`, `package.json`); stale warns, `STRICT=1` fails.
 - Skills/review: authority, workflow, CSRF, seed, a11y, deploy, workspace boundaries, shared
@@ -153,7 +157,7 @@ lint + typecheck. Never skip/delete gates/tests.
    cleanup; ask before deps.
 3. Tests for changed pure logic (`apps/*/tests/`, `packages/*/tests/`); every code change needs tests +
    lint + typecheck; prove tests fail without fix.
-4. Run scoped `bun run --cwd <workspace> lint/test/typecheck`, then `bun run verify --docker`; drive
+4. Run scoped `bun run --cwd <workspace> lint/test/typecheck`, then `./verify.sh`; drive
    UI/API/SEO claims (`verify-petrikhu-live-stack`, smoke, browser).
 5. Update owning docs + feature map + local gitignored `todos.md` in same diff.
 

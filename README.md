@@ -57,6 +57,7 @@ Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 | `bun run lint` | Turbo lint across 7 workspaces (`scripts/lint.ts`) |
 | `bun run verify` | All gates: lint + tests + secret-scan + typecheck + build + feature-map |
 | `bun run verify --docker` | Also validates dev + prod compose profiles (`compose.yaml`) with placeholder env |
+| `./verify.sh` | Root gate: runs `bun run verify --docker` and forwards extra args (used by hooks, doctor and CI) |
 | `bun run doctor` | Read-only setup health checks |
 | `bun run secret-scan` | No tracked secrets/env files/keys/seed snapshots |
 | `bun run smoke` | Read-only GET checks (`WEB_URL` `:3003`, `API_URL` `:3001`, admin derived) |
@@ -214,18 +215,29 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
   cards, `py-*` sections, public sign-up.
 - Add deps without asking; weaken lint/tests/secret scan/hooks; add comments instead of
   names/types/tests/docs; add `TODO`/`FIXME`/`HACK`/`any`; delete AGENTS rules without a gate; leave
-  stale docs; ship with `bun run verify` failing.
+  stale docs; ship with `./verify.sh` failing.
 
 ## Definition of done
 
 - [ ] Change matches request, no extra scope.
 - [ ] Stays in owning workspace/package; shared contracts/UI/tokens/assets edited canonically; no
       app→app imports, duplicates or generated copies.
-- [ ] `bun run verify --docker` exits 0 after last edit (or failing step reported).
+- [ ] `./verify.sh` exits 0 after last edit (or failing step reported).
 - [ ] Every code change has tests + lint + typecheck; changed pure logic test fails if broken.
 - [ ] User-facing flow driven per `verify-petrikhu-live-stack`/browser; API/SEO via `bun run smoke`/curl.
 - [ ] AGENTS + README/skills if rules changed, feature-map, local gitignored todos match change.
 - [ ] No `.env*`, secrets, seed snapshots, generated asset copies or build output in diff.
+
+## Branch protection and required checks
+
+Repository settings are manual owner actions; do not change them through repo code or scripts.
+
+- Protect `main`; require pull requests, at least one review and no direct pushes/force-pushes.
+- Require CI checks `CI / Lint, test, typecheck, build`, `CI / Docker images` and `CodeQL`, plus
+  Dependabot alerts and the blocking `bun audit --audit-level=high` step in `CI / Lint, test,
+  typecheck, build`.
+- Triage high/critical audit advisories before merge; record accepted risk and lower-severity
+  follow-ups in local `todos.md`. See `docs/security.md` for the triage policy.
 
 ## Compose, deploy and troubleshooting
 
@@ -243,7 +255,8 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
   `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
   `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
   copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI
-  mirrors verify + dev/prod profile config + dev image build; `verify --docker` checks both profiles.
+  mirrors `./verify.sh` + dev/prod profile config + dev/prod image builds + `bun audit --audit-level=high`
+  + CodeQL/Dependabot; `./verify.sh` checks both compose profiles.
 - Troubleshooting: `502` site -> `web` listens `4321`, health `/`; no news -> `API_INTERNAL_URL=
   http://api:3001` + `api` health; `/api` 500 -> entry `node server.mjs` (not `dist/server/entry.mjs`);
   admin invalid origin/403 -> `ADMIN_ORIGIN` exact scheme+host (no slash) + request `Origin` allowed

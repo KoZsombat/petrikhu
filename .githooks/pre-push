@@ -22,4 +22,4 @@ if [ -n "${PETRIK_OWNED_PATHS:-}" ]; then
   done
 fi
 
-bun run verify
+./verify.sh
