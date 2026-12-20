@@ -19,13 +19,13 @@ const PARTNER_LOGOS: [string, string][] = [
 ---
 
 <section class="min-h-max w-full max-w-screen overflow-x-hidden bg-petrikbg ">
-  <div class="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 sm:px-10">
-    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance text-petrikink md:text-4xl">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 sm:px-10">
+    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-balance text-petrikink md:text-4xl">
       {t("home.partnersTitle")}
     </h2>
   </div>
   <div
-    class="mx-auto mt-10 flex w-full max-w-[1240px] items-center gap-x-10 gap-y-12 overflow-x-auto px-5 pb-4 sm:px-10 md:grid md:grid-cols-6 md:overflow-visible"
+    class="mx-auto mt-10 flex w-full max-w-7xl items-center gap-x-10 gap-y-12 overflow-x-auto px-5 pb-4 sm:px-10 md:grid md:grid-cols-6 md:overflow-visible"
   >
     {
       PARTNER_LOGOS.map(([name, alt]) => (
@@ -35,6 +35,8 @@ const PARTNER_LOGOS: [string, string][] = [
             src={`/img/partners/${name}.png`}
             alt={alt}
             loading="lazy"
+            width="160"
+            height="128"
             class="h-32 w-40 shrink-0 object-contain md:w-full"
           />
         </picture>

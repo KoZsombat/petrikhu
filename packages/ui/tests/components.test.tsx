@@ -28,6 +28,7 @@ describe("shared Button", () => {
     expect(html).toContain("disabled");
     expect(html).toContain("bg-accent");
     expect(html).toContain("text-white");
+    expect(html).toContain("rounded-full");
     expect(html).toContain("Mentés");
   });
 
@@ -110,6 +111,7 @@ describe("shared form primitives", () => {
     expect(html).toContain('type="search"');
     expect(html).toContain("bg-petrikcard");
     expect(html).toContain("border-petrikline");
+    expect(html).toContain("rounded-xl");
     expect(html).toContain('value="q"');
   });
 
@@ -139,6 +141,7 @@ describe("shared layout and feedback primitives", () => {
 
     const tag = renderToStaticMarkup(<Badge variant="tag">12 elismerés</Badge>);
     expect(tag).toContain("text-petrikaccentdark");
+    expect(tag).not.toContain("uppercase");
 
     const outline = renderToStaticMarkup(<Badge variant="outline">PDF</Badge>);
     expect(outline).toContain("px-2 py-0.5");
@@ -163,6 +166,7 @@ describe("shared layout and feedback primitives", () => {
     expect(card).toContain("<article");
     expect(card).toContain("border-petrikline");
     expect(card).toContain("bg-petrikcard");
+    expect(card).toContain("rounded-2xl");
     expect(card).toContain("p-8");
   });
 

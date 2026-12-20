@@ -13,27 +13,27 @@ interface Props {
   ctaHref?: string;
 }
 
-const { eyebrow, title, html, image, imageSide = "left", ctaLabel, ctaHref } = Astro.props;
+const { title, html, image, imageSide = "left", ctaLabel, ctaHref } = Astro.props;
 ---
 
 <section data-component="feature" data-variant={imageSide} class=" ">
   <Container class="grid items-center gap-8 md:grid-cols-2 md:gap-14">
     {
       image && (
-        <div class:list={["relative overflow-hidden rounded-xl", imageSide === "right" && "md:order-2"]}>
+        <div class:list={["overflow-hidden rounded-2xl bg-petriktint", imageSide === "right" && "md:order-2"]}>
           <img
             src={image.src}
             alt={image.alt}
             loading="lazy"
             class="aspect-[4/3] w-full object-cover"
           />
-          <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-petrikaccent"></span>
         </div>
       )
     }
     <div class:list={[!image && "md:col-span-2"]}>
-      {eyebrow && <p class="petrik-eyebrow mb-3">{eyebrow}</p>}
-      <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance">{title}</h2>
+      <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-balance text-petrikink">
+        {title}
+      </h2>
       {html && <Prose html={html} class="mt-4" />}
       {
         ctaLabel && ctaHref && (

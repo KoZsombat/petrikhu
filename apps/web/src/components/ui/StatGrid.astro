@@ -24,14 +24,14 @@ const COLUMNS: Record<2 | 3 | 4 | 5, string> = {
 
 <section data-component="stats" class:list={[" ", className]}>
   <Container>
-    <dl class:list={["grid gap-4 gap-y-8", COLUMNS[columns]]}>
+    <dl class:list={["grid gap-x-8 gap-y-6", COLUMNS[columns]]}>
       {
         items.map((item) => (
-          <div>
-            <dd class="font-display text-[40px] font-bold leading-none text-petrikaccentdark md:text-[42px]">
+          <div class="border-t border-petrikline pt-4">
+            <dd class="font-display text-4xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-petrikink">
               {item.value}
             </dd>
-            <dt class="mt-2 font-body text-[11.5px] font-semibold uppercase tracking-[0.1em] text-petrikfaint">
+            <dt class="mt-2 font-body text-sm font-medium leading-snug text-petriksoft">
               {item.label}
             </dt>
           </div>

@@ -47,7 +47,7 @@ const coverRepeatsBody =
       ]}
     >
       <article
-        class="mx-auto w-full max-w-[820px] px-5 py-12 sm:px-10 md:py-16"
+        class="mx-auto w-full max-w-4xl px-5 py-12 sm:px-10 md:py-16"
         data-component="post"
       >
         <nav aria-label="Morzsamenü" class="font-body text-xs text-petrikfaint">
@@ -57,13 +57,13 @@ const coverRepeatsBody =
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{post.title}</span>
         </nav>
-        <p class="mt-5 font-body text-xs font-semibold uppercase tracking-[0.18em] text-petrikaccentdark">
+        <p class="mt-5 font-body text-sm font-medium text-petrikaccentdark">
           Hírek
         </p>
-        <h1 class="mt-3 font-display text-4xl font-bold leading-tight text-petrikink md:text-5xl">
+        <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-[-0.025em] text-petrikink md:text-5xl">
           {post.title}
         </h1>
-        <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs font-semibold uppercase tracking-[0.12em] text-petrikfaint">
+        <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-sm font-medium text-petrikfaint">
           <time datetime={post.publishedAt}>{longDate(post.publishedAt)}</time>
           {post.category && (
             <Badge variant="category">
@@ -76,7 +76,7 @@ const coverRepeatsBody =
           <img
             src={post.image}
             alt={post.title}
-            class="mt-8 aspect-[16/9] w-full rounded-lg object-cover"
+            class="mt-8 aspect-[16/9] w-full rounded-2xl object-cover"
           />
         )}
 
@@ -100,13 +100,13 @@ const coverRepeatsBody =
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`${post.title} – ${index + 1}. galéria kép megnyitása`}
-                  class="overflow-hidden rounded-lg bg-petriktint"
+                  class="overflow-hidden rounded-2xl bg-petriktint"
                 >
                   <img
                     src={url}
                     alt=""
                     loading="lazy"
-                    class="aspect-[4/3] w-full object-cover transition duration-300 hover:scale-[1.02]"
+                    class="aspect-[4/3] w-full object-cover"
                   />
                 </a>
               ))}
@@ -117,8 +117,8 @@ const coverRepeatsBody =
     </Layout>
   ) : (
     <Layout locale="hu" title="Az oldal nem található" noindex>
-      <div class="mx-auto w-full max-w-[820px] px-5 py-20 sm:px-10">
-        <h1 class="font-display text-3xl font-bold">Az oldal nem található</h1>
+      <div class="mx-auto w-full max-w-4xl px-5 py-20 sm:px-10">
+        <h1 class="font-display text-3xl font-semibold">Az oldal nem található</h1>
         <p class="mt-4 text-petriksoft">
           A keresett hír nem létezik vagy eltávolították.
         </p>

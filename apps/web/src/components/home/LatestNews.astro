@@ -18,8 +18,8 @@ const rows = posts.map((post) => toNewsRow(post, locale));
 {
   rows.length > 0 && (
     <section class="w-full max-w-screen overflow-x-hidden bg-petrikcream ">
-      <div class="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 sm:px-10">
-        <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance text-petrikink md:text-4xl">
+      <div class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 sm:px-10">
+        <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-balance text-petrikink md:text-4xl">
           {t("home.latestNews")}
         </h2>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -28,7 +28,7 @@ const rows = posts.map((post) => toNewsRow(post, locale));
           ))}
         </div>
         <a
-          class="w-max border-b-2 border-petrikaccentdark text-petrikaccentdark"
+          class="w-max text-sm font-semibold text-petrikaccentdark hover:underline"
           href={localizedHref(locale, "/hirek", TRANSLATIONS)}
         >
           {t("home.allNews")}

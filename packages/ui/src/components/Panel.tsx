@@ -6,7 +6,7 @@ export type PanelTag = "section" | "div" | "article";
 
 const VARIANTS: Record<PanelVariant, string> = {
   admin: "rounded-xl border border-line-soft bg-surface p-5",
-  card: "rounded-xl border border-petrikline bg-petrikcard",
+  card: "rounded-2xl border border-petrikline bg-petrikcard",
 };
 
 export function panelClass(variant: PanelVariant = "admin", className?: string): string {

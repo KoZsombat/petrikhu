@@ -17,7 +17,7 @@ const rows = posts.map((post) => toNewsRow(post));
 
 <Layout locale="hu" title="Keresés" noindex canonicalPath={`/kereses${q ? `?q=${encodeURIComponent(q)}` : ""}`}>
   <Container class="pt-12">
-    <h1 class="font-display text-3xl font-bold">Keresés</h1>
+    <h1 class="font-display text-3xl font-semibold">Keresés</h1>
     <div class="mt-4">
       <SearchBox value={q} placeholder="Keresés a hírek között…" />
     </div>

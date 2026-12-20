@@ -3,14 +3,14 @@ import { dateTag, longDate, youtubeId } from "../src/lib/format";
 
 describe("format", () => {
   test("dateTag formats Budapest time with month names", () => {
-    expect(dateTag("2026-09-21T10:00:00Z", "hu")).toBe("SZEPT. 21.");
-    expect(dateTag("2026-09-21T10:00:00Z", "en")).toBe("SEP. 21");
+    expect(dateTag("2026-09-21T10:00:00Z", "hu")).toBe("szept. 21.");
+    expect(dateTag("2026-09-21T10:00:00Z", "en")).toBe("Sep. 21");
     expect(dateTag("not-a-date")).toBe("");
   });
 
   test("dateTag uses Budapest timezone across midnight UTC", () => {
-    expect(dateTag("2025-12-31T23:30:00Z", "hu")).toBe("JAN. 1.");
-    expect(dateTag("2025-12-31T23:30:00Z", "en")).toBe("JAN. 1");
+    expect(dateTag("2025-12-31T23:30:00Z", "hu")).toBe("jan. 1.");
+    expect(dateTag("2025-12-31T23:30:00Z", "en")).toBe("Jan. 1");
   });
 
   test("longDate invalid input returns empty string", () => {

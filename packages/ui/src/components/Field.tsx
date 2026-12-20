@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-const FIELD = "flex flex-col gap-1.5 text-[12.5px] font-semibold text-soft";
+const FIELD = "flex flex-col gap-1.5 text-xs font-semibold text-soft";
 const FIELD_ERROR = "text-xs font-medium text-danger";
 
 export function fieldClass(className?: string): string {

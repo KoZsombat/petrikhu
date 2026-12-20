@@ -21,20 +21,22 @@ const COUNTERS: [string, string][] = [
 
 <section class="min-h-max w-full max-w-screen overflow-x-hidden bg-petrikcream ">
   <div
-    class="mx-auto flex w-full max-w-[1240px] flex-col items-center justify-evenly gap-10 px-5 sm:px-10 md:flex-row"
+    class="mx-auto flex w-full max-w-7xl flex-col items-center justify-evenly gap-10 px-5 sm:px-10 md:flex-row"
   >
-    <div class="aspect-video md:w-1/2">
+    <div class="aspect-video overflow-hidden rounded-2xl bg-petrikink md:w-1/2">
       <iframe
-        class="h-full w-full rounded-lg"
+        class="h-full w-full border-0"
         src="https://www.youtube.com/embed/NnanAwvV8FI"
         title={t("home.videoTitle")}
         loading="lazy"
+        width="560"
+        height="315"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
       />
     </div>
-    <div class="flex flex-col gap-5 text-center md:w-1/2 md:text-start">
-      <h2 class="font-display text-3xl font-semibold italic leading-tight text-petrikink">
+    <div class="flex flex-col gap-4 text-start md:w-1/2">
+      <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-petrikink">
         {t("home.aboutTitle")}
       </h2>
       <p class="text-base leading-relaxed text-petriksoft">{t("home.aboutText")}</p>
@@ -46,8 +48,8 @@ const COUNTERS: [string, string][] = [
     {
       COUNTERS.map(([value, label]) => (
         <div>
-          <dd class="font-display text-4xl font-bold text-petrikaccentdark">{value}</dd>
-          <dt class="mt-1 font-body text-xs font-semibold uppercase tracking-[0.12em] text-petriksoft">
+          <dd class="font-display text-3xl font-semibold tabular-nums text-petrikaccentdark md:text-4xl">{value}</dd>
+          <dt class="mt-1.5 font-body text-xs font-medium text-petriksoft md:text-sm">
             {t(label)}
           </dt>
         </div>

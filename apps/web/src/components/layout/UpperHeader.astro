@@ -14,19 +14,19 @@ const { locale } = Astro.props;
 const t = translator(locale);
 ---
 
-<div class="w-full bg-petrikink py-2">
+<div class="w-full bg-petrikink py-1.5">
   <Container>
     <nav class="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div class="flex shrink-0 items-center justify-center gap-4 whitespace-nowrap lg:justify-start">
-        <a href="tel:+36705021724" class="flex items-center gap-2 text-petriklink hover:text-white">
-          <Phone size={16} />
+        <a href="tel:+36705021724" class="inline-flex min-h-7 items-center gap-2 text-petriklink hover:text-white">
+          <Phone size={15} aria-hidden="true" />
           <span class="text-sm">+36 70 502 1724</span>
         </a>
         <a
           href="mailto:info@petrik.hu"
-          class="flex items-center gap-2 border-petriklink/40 pr-4 text-petriklink hover:text-white lg:border-r"
+          class="inline-flex min-h-7 items-center gap-2 border-petriklink/40 pr-4 text-petriklink hover:text-white lg:border-r"
         >
-          <Mail size={16} />
+          <Mail size={15} aria-hidden="true" />
           <span class="text-sm">info@petrik.hu</span>
         </a>
         <a
@@ -34,14 +34,14 @@ const t = translator(locale);
           aria-label="Facebook"
           class="hidden items-center gap-2 text-petriklink hover:text-white lg:flex"
         >
-          <FacebookOutline size={16} />
+          <FacebookOutline size={15} aria-hidden="true" />
         </a>
         <a
           href={socialLinks.instagram}
           aria-label="Instagram"
           class="hidden items-center gap-2 text-petriklink hover:text-white lg:flex"
         >
-          <InstagramOutline size={16} />
+          <InstagramOutline size={15} aria-hidden="true" />
         </a>
       </div>
       <div class="hidden flex-wrap items-center justify-end gap-x-5 gap-y-1 lg:flex">
@@ -49,7 +49,7 @@ const t = translator(locale);
           upperLinks.map((link) => (
             <a
               href={localizedHref(locale, link.href, TRANSLATIONS)}
-              class="whitespace-nowrap text-sm text-petriklink hover:text-white"
+              class="inline-flex min-h-7 items-center whitespace-nowrap text-sm text-petriklink hover:text-white"
             >
               {t(link.key)}
             </a>

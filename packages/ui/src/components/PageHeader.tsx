@@ -33,12 +33,12 @@ export function PageHeader({
       <header
         data-component="pageTitle"
         data-variant={cover ? "cover" : "default"}
-        className="border-b border-petriklinesoft pt-10 pb-8 md:pt-16 md:pb-12"
+        className="border-b border-petriklinesoft pt-10 pb-8 md:pt-14 md:pb-10"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-10">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-10">
           {breadcrumb.length > 0 ? (
             <nav aria-label={isEnglish ? "Breadcrumb" : "Morzsamenü"}>
-              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-xs">
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-sm">
                 {breadcrumb.map((item, index) => {
                   const last = index === breadcrumb.length - 1;
                   return (
@@ -49,7 +49,7 @@ export function PageHeader({
                         </span>
                       ) : null}
                       {item.href && !last ? (
-                        <a href={item.href} className="text-petrikaccentdark hover:underline">
+                        <a href={item.href} className="inline-flex min-h-6 items-center rounded-sm text-petrikaccentdark hover:underline">
                           {item.label}
                         </a>
                       ) : (
@@ -66,11 +66,11 @@ export function PageHeader({
               </ol>
             </nav>
           ) : null}
-          <h1 className="mt-5 font-display text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] text-balance sm:text-[40px] md:text-[42px]">
+          <h1 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance text-petrikink sm:text-4xl">
             {title}
           </h1>
           {intro ? (
-            <p className="mt-4 max-w-[66ch] text-[16.5px] leading-relaxed text-petriksoft md:text-[17px]">
+            <p className="mt-4 max-w-prose text-base leading-relaxed text-petriksoft md:text-lg">
               {intro}
             </p>
           ) : null}
@@ -78,7 +78,7 @@ export function PageHeader({
             <img
               src={cover.src}
               alt={cover.alt}
-              className="mt-8 aspect-[16/6] w-full rounded-lg object-cover"
+              className="mt-8 aspect-[16/6] w-full rounded-2xl object-cover"
             />
           ) : null}
         </div>
@@ -90,14 +90,14 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow ? (
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-dark">
+          <span className="text-xs font-semibold uppercase tracking-widest text-accent-dark">
             {eyebrow}
           </span>
         ) : null}
-        <h1 className="mt-1 font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em]">
+        <h1 className="mt-1 font-display text-3xl font-semibold leading-tight tracking-[-0.02em]">
           {title}
         </h1>
-        {subtitle ? <p className="mt-1.5 text-[14.5px] text-soft">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 text-sm text-soft">{subtitle}</p> : null}
       </div>
       {children}
     </header>
