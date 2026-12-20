@@ -52,7 +52,7 @@ const orbitLabels = [t("home.orbitChemistry"), t("home.orbitEnvironment"), t("ho
   <div class="absolute inset-0 bg-petrikink/80"></div>
 
   <div
-    class="relative z-10 mx-auto grid min-h-[70svh] w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-10 md:min-h-[80svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-6"
+    class="relative z-10 mx-auto grid min-h-[70svh] w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-10 md:min-h-[80svh] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6"
   >
     <div class="min-w-0">
       <p class="font-body text-sm font-medium text-petrikcream/80">
@@ -94,7 +94,7 @@ const orbitLabels = [t("home.orbitChemistry"), t("home.orbitEnvironment"), t("ho
         }
       </dl>
     </div>
-    <div class="relative hidden h-[26rem] w-full lg:block xl:h-[32rem]">
+    <div class="relative hidden h-[28rem] w-full lg:block xl:h-[34rem]">
       <canvas
         data-hero-orbit
         data-logo="/icon-192.png"
@@ -266,7 +266,7 @@ const orbitLabels = [t("home.orbitChemistry"), t("home.orbitEnvironment"), t("ho
       ctx.lineWidth = 1;
       ctx.stroke();
       if (logoReady) {
-        const size = centerR * 1.58;
+        const size = centerR * 1.5;
         ctx.drawImage(logo, -size / 2, -size / 2, size, size);
       } else {
         ctx.fillStyle = COLORS.white;
@@ -405,10 +405,10 @@ const orbitLabels = [t("home.orbitChemistry"), t("home.orbitEnvironment"), t("ho
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = width / 2;
       cy = height / 2;
-      rx = unit * 0.42;
-      ry = unit * 0.36;
-      centerR = clamp(unit * 0.16, 56, 88);
-      hubR = clamp(unit * 0.058, 22, 34);
+      rx = width * 0.425;
+      ry = height * 0.44;
+      centerR = clamp(unit * 0.1, 40, 54);
+      hubR = clamp(unit * 0.038, 16, 22);
       redraw();
     };
 
