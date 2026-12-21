@@ -23,10 +23,10 @@ apps; relative imports never escape app `src/` or a package.
 
 `README.md`. Root: `setup` (hooks+doctor) · Turbo `dev`/`build`/`typecheck`/`test`/`lint` ·
 per-package `bun run --cwd <apps|packages>/<name> <script>` · `db:seed` · `./verify.sh` (runs
-`verify --docker` + dev/prod `compose.yaml` profile config; extra args forwarded) · `verify` ·
+`verify --docker` + dev `compose.dev.yaml`/prod `compose.yaml` config; extra args forwarded) · `verify` ·
 `doctor` · `smoke` · `secret-scan` · `check:features` · `compose up|down|logs` wrapper
 (`APP_ENV=dev|prod`, default `dev`). CI `.github/workflows/ci.yml` mirrors `./verify.sh` + both
-profile configs + dev/prod image builds + dependency/CodeQL scans. After last edit run `./verify.sh`
+compose configs + dev/prod image builds + dependency/CodeQL scans. After last edit run `./verify.sh`
 (narrower gate only pure renames); report command/exit/unverified. Every code change needs tests +
 lint + typecheck. Never skip/delete gates/tests.
 
@@ -46,8 +46,9 @@ lint + typecheck. Never skip/delete gates/tests.
 - `secret-scan` + pre-commit (`.githooks/pre-commit`: staged secret scan + lint + tests): no tracked
   secrets/env files (except `*.example`)/keys/seed snapshots.
 - `./verify.sh` (`verify --docker`) / pre-push / CI: lint+tests+secret-scan+typecheck+build+feature-map
-  with strict feature map; `--docker` validates dev+prod `compose.yaml` profiles with placeholder env;
-  CI also runs blocking `bun audit --audit-level=high`, CodeQL, Dependabot and builds dev+prod images.
+  with strict feature map; `--docker` validates dev `compose.dev.yaml` + prod `compose.yaml` with
+  placeholder env; CI also runs blocking `bun audit --audit-level=high`, CodeQL, Dependabot and builds
+  dev+prod images.
 - Branch protection: `main` requires PR review, no direct pushes/force-pushes and required checks
   `CI / Lint, test, typecheck, build`, `CI / Docker images`, `CodeQL`; owner applies these GitHub
   settings manually (see README.md), never via repo code.
@@ -104,10 +105,11 @@ lint + typecheck. Never skip/delete gates/tests.
 - **Auth/deploy:** better-auth `cookiePrefix: "petrik"`; prod refuses dev `BETTER_AUTH_SECRET`/
   `ADMIN_PASSWORD`; admin behind Cloudflare Access; admin nginx security headers frontend locations
   only (never duplicate API headers), immutable `/assets/` cache, `client_max_body_size 26m` on
-  `/api/`; `ADMIN_ORIGIN` reaches API via `compose.yaml` prod profile; `SITE_ORIGIN`, `ADMIN_ORIGIN`,
+  `/api/`; `ADMIN_ORIGIN` reaches API in `compose.yaml` prod stack; `SITE_ORIGIN`, `ADMIN_ORIGIN`,
   `PUBLIC_SITE_URL`, `BETTER_AUTH_URL` real https origins; one root `.env` (`APP_ENV=dev|prod`, dev
-  wrapper injects placeholders, prod requires real values), never commit; prod profile publishes no
-  host ports, `tunnel` prod-only.
+  wrapper injects placeholders, prod requires real values), never commit; Launchpad ignores profiles,
+  so `compose.yaml` is prod-only with no host ports and `tunnel` included; local dev uses
+  `compose.dev.yaml` with loopback ports and its own volume.
 - **Seed:** content/legacy runs once via `content_seed_state` (`in_progress` resumes empty tables;
   `done` stops content/legacy); missing seed files skip both with zero network; existing content
   (except media) skips inserts then backfills once; admin/default settings run each boot;
@@ -147,7 +149,7 @@ lint + typecheck. Never skip/delete gates/tests.
 | security/trust-boundary audit | `audit-petrikhu-security` | findings severity+file:line+input+fix+test; no live probe |
 | accessibility/SEO audit | `audit-petrikhu-a11y-seo` | findings + browser/smoke evidence; verified/unverified |
 | simplify/delete dead code | `simplify-petrikhu-code` | measured baseline→result; gates pass; behavior/docs kept |
-| pre-deploy | `check-petrikhu-pre-prod` | `verify --docker` (dev+prod profiles) + live smoke/browser |
+| pre-deploy | `check-petrikhu-pre-prod` | `verify --docker` (dev+prod compose configs) + live smoke/browser |
 | launch/prove stack | `verify-petrikhu-live-stack` + `docs/feature-map.md` | launch, doctor, drive feature, evidence, cleanup |
 
 ## Workflow

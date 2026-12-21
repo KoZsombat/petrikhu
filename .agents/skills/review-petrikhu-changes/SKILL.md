@@ -39,7 +39,7 @@ enforces.
    verified in code.
 5. Findings: severity, `file:line`, concrete failure input/actor, smallest fix. List unverified checks
    and name verification run (`bun run --cwd <workspace> lint/test/typecheck`, `bun run verify
-   --docker` dev+prod profiles, smoke/browser or "not run"). Unit tests live in `apps/*/tests` and
+  --docker` dev+prod compose configs, smoke/browser or "not run"). Unit tests live in `apps/*/tests` and
    `packages/*/tests`; pure libs/helpers/contracts/UI only — routes/auth/DB flows still lack a DB
    integration harness. Use `audit-petrikhu-security`/`audit-petrikhu-a11y-seo` for focused audits,
    `simplify-petrikhu-code` for reductions; update `docs/feature-map.md`; local gitignored

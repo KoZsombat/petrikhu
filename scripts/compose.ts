@@ -1,6 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
+export function composeFileFor(mode: "dev" | "prod"): string {
+  return mode === "dev" ? "compose.dev.yaml" : "compose.yaml";
+}
+
 export function resolveAppEnv(envValue = process.env.APP_ENV, fileText?: string): "dev" | "prod" {
   const raw = envValue?.trim() || readEnvFile(fileText) || "dev";
   if (raw !== "dev" && raw !== "prod") {
@@ -44,14 +48,13 @@ function main(): never {
   };
   const result = spawnSync(
     "docker",
-    ["compose", "-f", "compose.yaml", "--profile", mode, ...args],
+    ["compose", "-f", composeFileFor(mode), ...args],
     {
       stdio: "inherit",
       env: {
         ...(mode === "dev" ? devPlaceholders : {}),
         ...process.env,
         APP_ENV: mode,
-        COMPOSE_PROFILES: mode,
       },
     },
   );

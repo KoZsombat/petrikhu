@@ -14,10 +14,10 @@ evidence.
 1. `bun run verify` exits 0 (Turbo lint, tests, secret scan, typecheck, build, feature map across
    workspaces). Web TS/compiler-binding failure is a real gate failure, not a flake (AGENTS Gotchas,
    README troubleshooting).
-2. `bun run verify --docker` validates both `compose.yaml` profiles (`dev` + `prod`) with placeholder
+2. `bun run verify --docker` validates `compose.dev.yaml` (dev) + `compose.yaml` (prod) with placeholder
    env; never print real `.env`. Done when it exits 0. Workspace build: Dockerfiles build from repo
    root, copy root `package.json`/`bun.lock` + `apps/` + `packages/`, and app builds sync
-   `packages/assets/public` into app `public/`; CI validates both profiles and builds dev images.
+   `packages/assets/public` into app `public/`; CI validates both compose files and builds dev images.
 3. Routes/auth/headers/SSR/UI changed: `verify-petrikhu-live-stack` local dev stack (`APP_ENV=dev` via
    `bun run compose`) — doctor, `bun run smoke`, affected path in browser desktop + 390 px (one `h1`,
    keyboard/focus, reduced-motion, images/alt, no console/network errors). Shared UI/contracts
@@ -25,8 +25,8 @@ evidence.
 4. SEO changed: smoke/browser confirm canonical, hreflang/x-default, JSON-LD, `/sitemap.xml`,
    `/robots.txt`, `/rss.xml`, 404 status. Done when verified or listed not run.
 5. Before production confirm AGENTS Hard rules (Auth/deploy/Workspace) hold: `APP_ENV=prod` in root
-   `.env`; prod `BETTER_AUTH_SECRET`/`ADMIN_PASSWORD` not dev defaults; prod profile publishes no host
-   ports (`tunnel` prod-only); admin behind Cloudflare Access; real https `SITE_ORIGIN`/`ADMIN_ORIGIN`/
+   `.env`; prod `BETTER_AUTH_SECRET`/`ADMIN_PASSWORD` not dev defaults; prod `compose.yaml` publishes
+   no host ports (`tunnel` included); admin behind Cloudflare Access; real https `SITE_ORIGIN`/`ADMIN_ORIGIN`/
    `BETTER_AUTH_URL`/`PUBLIC_SITE_URL`; `TRUST_PROXY` only behind proxy overwriting headers; nginx 26m
    + security headers; CSRF Origin + JSON; seed `content_seed_state=done` or first boot without seed
    files; shared packages/assets in Docker build context; compiler-binding override present. Done when
