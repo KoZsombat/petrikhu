@@ -8,7 +8,11 @@ const steps: { name: string; cmd: string[]; env?: Record<string, string> }[] = [
   { name: "secret-scan", cmd: ["bun", "run", "secret-scan"] },
   { name: "typecheck", cmd: ["bun", "run", "typecheck"] },
   { name: "build", cmd: ["bun", "run", "build"] },
-  { name: "feature-map", cmd: ["bun", "run", "check:features"] },
+  {
+    name: "feature-map",
+    cmd: ["bun", "run", "check:features"],
+    env: { STRICT: "1" },
+  },
 ];
 
 if (docker) {
