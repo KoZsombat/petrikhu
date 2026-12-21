@@ -3,15 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
     "start": "bun src/index.ts",
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "lint": "bun ../../scripts/lint.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun src/db/migrate.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "bun src/db/seed.ts"
   },
   "dependencies": {
+    "@petrikhu/contracts": "workspace:*",
     "@asteasolutions/zod-to-openapi": "^9.1.0",
     "@hono/swagger-ui": "^0.6.2",
     "@hono/zod-validator": "^0.9.1",
@@ -24,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@petrikhu/tsconfig": "workspace:*",
     "@types/bun": "^1.4.4",
     "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.11",

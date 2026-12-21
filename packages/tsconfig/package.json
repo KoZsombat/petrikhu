@@ -1,0 +1,13 @@
+{
+  "name": "@petrikhu/tsconfig",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base.json": "./base.json",
+    "./react.json": "./react.json"
+  },
+  "scripts": {
+    "test": "bun test",
+    "lint": "bun ../../scripts/lint.ts"
+  }
+}

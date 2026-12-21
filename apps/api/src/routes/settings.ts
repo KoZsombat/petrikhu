@@ -6,7 +6,7 @@ import { requirePermission } from "../middleware/auth";
 import {
   DEFAULT_STUDENT_COUNT,
   settingsInputSchema,
-} from "../types/settingsTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
 export const registerSettingsRoutes = (app: Hono) => {

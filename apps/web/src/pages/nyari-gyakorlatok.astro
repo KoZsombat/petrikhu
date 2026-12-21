@@ -6,10 +6,11 @@ import PageHero from "../components/ui/PageHero.astro";
 import RichTextSection from "../components/ui/RichTextSection.astro";
 
 export const prerender = true;
+const description = "Vállalati környezetben, életszerű munkakörülmények között";
 ---
 
-<Layout locale="hu" title={"Nyári gyakorlat"} description={"Vállalati környezetben, életszerű munkakörülmények között"} canonicalPath={"/nyari-gyakorlatok"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Nyári gyakorlatok"}]} title={"Nyári gyakorlat"} intro={"Vállalati környezetben, életszerű munkakörülmények között"} />
+<Layout locale="hu" title={"Nyári gyakorlat"} description={description} canonicalPath={"/nyari-gyakorlatok"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Nyári gyakorlatok"}]} title={"Nyári gyakorlat"} intro={description} />
   <RichTextSection html={"<h2>Nyári gyakorlathoz kapcsolodó bejegyzések</h2>"} />
   <NewsRows rows={[{"title": "Nyári gyakorlat dokumentumai", "excerpt": "Kedves Diákok! Itt találjátok a 2023. évi összefüggő nyári gyakorlathoz kapcsolódó dokumentumokat. Ezeket azoknak kell letölteni, akik saját szervezésű gyakorlati helyen töltik a gyakorlatukat! Akik az iskola által szervezett gyakorlati helyet választják, azoknak nem...", "date": "FEBR. 8.", "category": "Hírek", "image": {"src": "/api/media/legacy-b3c1d9071355b6a900b1ee0ad5e85655", "alt": "Nyári gyakorlat dokumentumai"}, "href": "/hirek/nyari-gyakorlat-dokumentumai"}]} />
   <RichTextSection html={"<h2><strong>A nyári gyakorlatok koordinátorának elérhetőség</strong></h2>"} />

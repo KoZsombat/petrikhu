@@ -1,12 +1,14 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { auth } from "../auth";
 import { db } from "../db";
 import { user } from "../db/auth-schema";
-import { userPermissions } from "../db/schema";
+import { posts, userPermissions } from "../db/schema";
 import { env } from "../env";
 import {
+  actorFrom,
   permissionsForUser,
+  requireActor,
   requireAuth,
   requirePermission,
   roleOf,
@@ -14,11 +16,14 @@ import {
 import {
   PERMISSION_CATALOG,
   ROLE_PERMISSIONS,
+  createUserSchema,
+  updateUserSchema,
   type Permission,
   type Role,
-} from "../permissions";
-import { createUserSchema, updateUserSchema } from "../types/userTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
+
+const ADMIN_EMAIL = env.ADMIN_EMAIL.toLowerCase();
 
 const toUser = (row: typeof user.$inferSelect, permissions: string[] = []) => ({
   id: row.id,
@@ -26,7 +31,7 @@ const toUser = (row: typeof user.$inferSelect, permissions: string[] = []) => ({
   email: row.email,
   role: roleOf(row),
   permissions,
-  isSeededAdmin: row.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase(),
+  isSeededAdmin: row.email.toLowerCase() === ADMIN_EMAIL,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -47,21 +52,6 @@ const extraPermissionsByUser = async () => {
   return map;
 };
 
-const actorContext = async (request: Request) => {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session) return null;
-  const role = roleOf(session.user);
-  return {
-    userId: session.user.id,
-    role,
-    permissions: await permissionsForUser(session.user.id, role),
-  };
-};
-
-/**
- * A permission grant must stay inside the actor's own effective permissions: nobody can hand out a
- * capability they do not hold, which also stops a delegated user manager from escalating to admin.
- */
 const exceedsActor = (
   actor: Set<Permission>,
   permissions: Iterable<string>,
@@ -73,20 +63,9 @@ const exceedsActor = (
 };
 
 export const registerUserRoutes = (app: Hono) => {
-  app.get("/api/me/permissions", requireAuth, async (c) => {
-    const session = await auth.api.getSession({
-      headers: c.req.raw.headers,
-    });
-
-    if (!session) return c.json({ error: "Unauthorized" }, 401);
-
-    const permissions = await permissionsForUser(
-      session.user.id,
-      roleOf(session.user),
-    );
-
-    return c.json({ permissions: [...permissions] });
-  });
+  app.get("/api/me/permissions", requireActor, async (c) =>
+    c.json({ permissions: [...actorFrom(c).permissions] }),
+  );
 
   app.get(
     "/api/admin/permissions",
@@ -120,14 +99,14 @@ export const registerUserRoutes = (app: Hono) => {
 
       if (existing) return c.json({ error: "Email already exists" }, 409);
 
-      const actor = await actorContext(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       if (input.role === "admin" && actor.role !== "admin") {
         return c.json({ error: "Only an admin can create an admin" }, 403);
       }
 
-      const granted = [...ROLE_PERMISSIONS[input.role], ...input.permissions];
+      const requestedPermissions = [...new Set(input.permissions)];
+      const granted = [...ROLE_PERMISSIONS[input.role], ...requestedPermissions];
 
       if (granted.length > 0) {
         if (!actor.permissions.has("users.permissions")) {
@@ -147,27 +126,37 @@ export const registerUserRoutes = (app: Hono) => {
         body: { name: input.name, email, password: input.password },
       });
 
-      const context = await auth.$context;
-      await context.internalAdapter.updateUser(created.user.id, {
-        role: input.role,
-      });
+      const createdUser = created.user;
+      if (!createdUser) {
+        return c.json({ error: "Failed to create user" }, 500);
+      }
 
-      if (input.permissions.length > 0) {
-        await db.insert(userPermissions).values(
-          input.permissions.map((permission) => ({
-            userId: created.user.id,
-            permission,
-          })),
-        );
+      const context = await auth.$context;
+      try {
+        await context.internalAdapter.updateUser(createdUser.id, {
+          role: input.role,
+        });
+
+        if (requestedPermissions.length > 0) {
+          await db.insert(userPermissions).values(
+            requestedPermissions.map((permission) => ({
+              userId: createdUser.id,
+              permission,
+            })),
+          );
+        }
+      } catch {
+        await context.internalAdapter.deleteUser(createdUser.id).catch(() => {});
+        return c.json({ error: "Failed to create user" }, 500);
       }
 
       const row = await db.query.user.findFirst({
-        where: eq(user.id, created.user.id),
+        where: eq(user.id, createdUser.id),
       });
 
       if (!row) return c.json({ error: "User not found" }, 404);
 
-      return c.json(toUser(row, input.permissions), 201);
+      return c.json(toUser(row, requestedPermissions), 201);
     },
   );
 
@@ -175,12 +164,31 @@ export const registerUserRoutes = (app: Hono) => {
     "/api/admin/users/:id",
     requireAuth,
     validateJson(updateUserSchema),
+    requireActor,
     async (c) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
-      const actor = await actorContext(c.req.raw);
+      const actor = actorFrom(c);
 
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const requestsProfile =
+        input.name !== undefined || input.password !== undefined;
+      const requestsRole = input.role !== undefined;
+      const requestsPermissions = input.permissions !== undefined;
+
+      if (!requestsProfile && !requestsRole && !requestsPermissions) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
+      if ((requestsProfile || requestsRole) && !actor.permissions.has("users.manage")) {
+        return c.json({ error: "Forbidden: missing users.manage" }, 403);
+      }
+
+      if (requestsPermissions && !actor.permissions.has("users.permissions")) {
+        return c.json(
+          { error: "Forbidden: missing users.permissions" },
+          403,
+        );
+      }
 
       const existing = await db.query.user.findFirst({
         where: eq(user.id, id),
@@ -189,8 +197,7 @@ export const registerUserRoutes = (app: Hono) => {
       if (!existing) return c.json({ error: "User not found" }, 404);
 
       const isSelf = actor.userId === id;
-      const isSeededAdmin =
-        existing.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
+      const isSeededAdmin = existing.email.toLowerCase() === ADMIN_EMAIL;
       const targetRole = roleOf(existing);
 
       if (isSeededAdmin && !isSelf) {
@@ -200,24 +207,31 @@ export const registerUserRoutes = (app: Hono) => {
         );
       }
 
+      if (!isSelf) {
+        if (targetRole === "admin" && actor.role !== "admin") {
+          return c.json(
+            { error: "Only an admin can manage an admin" },
+            403,
+          );
+        }
+
+        const targetPermissions = await permissionsForUser(id, targetRole);
+        const missing = exceedsActor(actor.permissions, targetPermissions);
+        if (missing) {
+          return c.json(
+            { error: `Forbidden: cannot manage a user with ${missing}` },
+            403,
+          );
+        }
+      }
+
       const changesProfile =
         input.name !== undefined || input.password !== undefined;
       const changesRole = input.role !== undefined && input.role !== targetRole;
       const changesPermissions = input.permissions !== undefined;
 
-      if (changesProfile && !actor.permissions.has("users.manage")) {
-        return c.json({ error: "Forbidden: missing users.manage" }, 403);
-      }
-
-      if (changesRole && !actor.permissions.has("users.manage")) {
-        return c.json({ error: "Forbidden: missing users.manage" }, 403);
-      }
-
-      if (changesPermissions && !actor.permissions.has("users.permissions")) {
-        return c.json(
-          { error: "Forbidden: missing users.permissions" },
-          403,
-        );
+      if (!changesProfile && !changesRole && !changesPermissions) {
+        return c.json({ error: "No changes supplied" }, 400);
       }
 
       if (isSelf && (changesRole || changesPermissions)) {
@@ -228,13 +242,6 @@ export const registerUserRoutes = (app: Hono) => {
       }
 
       if (changesRole) {
-        if (!actor.permissions.has("users.permissions")) {
-          return c.json(
-            { error: "Forbidden: missing users.permissions" },
-            403,
-          );
-        }
-
         if (
           (targetRole === "admin" || input.role === "admin") &&
           actor.role !== "admin"
@@ -266,8 +273,6 @@ export const registerUserRoutes = (app: Hono) => {
           return c.json({ error: `Forbidden: cannot grant ${exceeded}` }, 403);
         }
 
-        // Removing a permission the actor does not hold would let it strip capabilities it does
-        // not understand, so those rows are off limits too.
         for (const permission of current) {
           if (
             !requested.has(permission as Permission) &&
@@ -325,11 +330,9 @@ export const registerUserRoutes = (app: Hono) => {
     requirePermission("users.manage"),
     async (c) => {
       const id = c.req.param("id");
+      const actor = actorFrom(c);
 
-      const session = await auth.api.getSession({
-        headers: c.req.raw.headers,
-      });
-      if (session?.user.id === id) {
+      if (actor.userId === id) {
         return c.json({ error: "You cannot delete your own account" }, 400);
       }
 
@@ -339,8 +342,34 @@ export const registerUserRoutes = (app: Hono) => {
 
       if (!existing) return c.json({ error: "User not found" }, 404);
 
-      if (existing.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase()) {
+      if (existing.email.toLowerCase() === ADMIN_EMAIL) {
         return c.json({ error: "The seeded admin cannot be deleted" }, 403);
+      }
+
+      const targetRole = roleOf(existing);
+      if (targetRole === "admin" && actor.role !== "admin") {
+        return c.json({ error: "Only an admin can delete an admin" }, 403);
+      }
+
+      const targetPermissions = await permissionsForUser(id, targetRole);
+      const missing = exceedsActor(actor.permissions, targetPermissions);
+      if (missing) {
+        return c.json(
+          { error: `Forbidden: cannot delete a user with ${missing}` },
+          403,
+        );
+      }
+
+      const [{ value: authoredPosts }] = await db
+        .select({ value: count() })
+        .from(posts)
+        .where(eq(posts.authorId, id));
+
+      if (authoredPosts > 0) {
+        return c.json(
+          { error: "User has posts; reassign or delete them first" },
+          409,
+        );
       }
 
       const context = await auth.$context;

@@ -7,10 +7,8 @@ import { PER_PAGE, toNewsRow } from "../../lib/news";
 import { categoryHref } from "../../lib/site";
 
 interface Props {
-  /** Page heading and the post category it lists. */
   title: string;
   description: string;
-  /** Route of this page; pagination and canonical URLs stay on it. */
   path: string;
 }
 
@@ -32,7 +30,6 @@ const [{ posts, total }, categories] = await Promise.all([
 
 const rows = posts.map((post) => toNewsRow(post));
 
-/* The active chip always renders, even before the category table lists it. */
 const titles = categories.map((entry) => entry.title);
 if (!titles.includes(title)) titles.push(title);
 

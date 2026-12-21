@@ -26,7 +26,14 @@ const bytea = customType<{
   },
 });
 
-/** Editable public-site settings. One row per key; the admin panel owns the values. */
+const timestamps = {
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
@@ -36,7 +43,6 @@ export const siteSettings = pgTable("site_settings", {
     .$onUpdate(() => new Date()),
 });
 
-/** Additional permissions granted to a user on top of their role defaults. */
 export const userPermissions = pgTable(
   "user_permissions",
   {
@@ -55,49 +61,32 @@ export const posts = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => randomUUID()),
-    /** The munkaközösség-vezető who owns the draft; reviewers may edit but never re-own it. */
     authorId: text("authorId")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
     title: text("title").notNull(),
     slug: text("slug").notNull(),
     excerpt: text("excerpt").notNull().default(""),
-    /** Plain text: search, fallback rendering, admin editing. */
     content: text("content").notNull(),
-    /** Imported legacy HTML; rendered by the public article page when present. */
     contentHtml: text("contentHtml"),
     category: text("category").notNull().default("Hírek"),
-    /**
-     * Secondary categories assigned on the old WordPress site. `category` stays the primary label
-     * the editor manages; news filters match extras too, so archived topic pages stay complete.
-     */
     extraCategories: text("extraCategories").array().notNull().default([]),
     image: text("image"),
     gallery: jsonb("gallery").$type<string[]>().notNull().default([]),
-    /**
-     * Derived from `status` on every write; kept because the public contract exposes it.
-     * `status` is the source of truth and only the review endpoint may publish.
-     */
     published: boolean("published").notNull().default(false),
     status: text("status", {
       enum: ["draft", "pending", "revision", "published"],
     })
       .notNull()
       .default("draft"),
-    /** Rejection reason written by the reviewer; cleared on resubmit and on approval. */
     reviewNote: text("reviewNote"),
     reviewerId: text("reviewerId").references(() => user.id, {
       onDelete: "set null",
     }),
     submittedAt: timestamp("submittedAt"),
     reviewedAt: timestamp("reviewedAt"),
-    /** Set when a reviewer approves; never derived from `createdAt`. */
     publishedAt: timestamp("publishedAt"),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [
     uniqueIndex("posts_slug_idx").on(table.slug),
@@ -106,7 +95,6 @@ export const posts = pgTable(
   ],
 );
 
-/** Append-only trail of every workflow transition; `AGENT.md` documents the action names. */
 export const postAuditLog = pgTable(
   "post_audit_log",
   {
@@ -141,11 +129,7 @@ export const teachers = pgTable(
     photo: text("photo"),
     sortOrder: integer("sortOrder").notNull().default(0),
     published: boolean("published").notNull().default(true),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("teachers_name_idx").on(table.name)],
 );
@@ -157,11 +141,7 @@ export const postCategories = pgTable(
     slug: text("slug").notNull(),
     title: text("title").notNull(),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("post_categories_slug_idx").on(table.slug)],
 );
@@ -173,11 +153,7 @@ export const documentCategories = pgTable(
     slug: text("slug").notNull(),
     title: text("title").notNull(),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [uniqueIndex("document_categories_slug_idx").on(table.slug)],
 );
@@ -193,22 +169,16 @@ export const documents = pgTable(
       .references(() => documentCategories.id, { onDelete: "cascade" }),
     slug: text("slug").notNull(),
     title: text("title").notNull(),
-    /** `/media/...`, `/uploads/...` or an absolute URL; null = protected/archived. */
     file: text("file"),
     protected: boolean("protected").notNull().default(false),
     sortOrder: integer("sortOrder").notNull().default(0),
-    createdAt: timestamp("createdAt").notNull().defaultNow(),
-    updatedAt: timestamp("updatedAt")
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
+    ...timestamps,
   },
   (table) => [
     uniqueIndex("documents_category_slug_idx").on(table.categoryId, table.slug),
   ],
 );
 
-/** Uploaded images. Stored in the database so Docker volumes and pg_dump carry them. */
 export const media = pgTable(
   "media",
   {

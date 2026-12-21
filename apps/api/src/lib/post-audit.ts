@@ -1,12 +1,8 @@
 import { db } from "../db";
 import { postAuditLog } from "../db/schema";
-import type { PostStatus } from "../types/postTypes";
+import type { PostStatus } from "@petrikhu/contracts";
 
-/**
- * Every workflow mutation writes one audit row inside the same transaction as the post update,
- * so the trail can never disagree with the post. Action names are stable API surface.
- */
-export type PostAuditAction =
+type PostAuditAction =
   | "created"
   | "updated"
   | "submitted"
@@ -15,10 +11,9 @@ export type PostAuditAction =
   | "approved"
   | "deleted";
 
-/** Accepts either the pool or a transaction handle. */
 type Executor = Pick<typeof db, "insert">;
 
-export type PostAuditEntry = {
+type PostAuditEntry = {
   postId: string;
   actorId: string | null;
   action: PostAuditAction;

@@ -1,4 +1,5 @@
 ---
+import { Input } from "@petrikhu/ui";
 import type { Library } from "../../lib/api";
 
 interface Props {
@@ -22,12 +23,13 @@ const fold = (text: string) =>
   <h1 class="font-display text-4xl font-bold md:text-5xl">{title}</h1>
 
   <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-    <input
+    <Input
       id="library-search"
       type="search"
       placeholder="Keresés a dokumentumok között…"
       aria-label="Keresés a dokumentumok között"
-      class="block w-full max-w-xl rounded-md border border-petrikline bg-petrikcard px-4 py-2.5 text-[15px] focus:border-petrikaccent focus:outline-none focus:ring-2 focus:ring-petrikaccent/25"
+      variant="web"
+      className="max-w-xl"
     />
     <span class="font-body text-xs font-semibold uppercase tracking-[0.12em] text-petriksoft">
       <span id="library-total">{total}</span> dokumentum
@@ -67,7 +69,7 @@ const fold = (text: string) =>
               <ul class="grid gap-2.5">
                 {category.docs.map((doc) => (
                   <li data-library-item data-title={fold(doc.title)}>
-                    {doc.file ? (
+                    {doc.file && !doc.protected ? (
                       <a
                         href={doc.file}
                         target="_blank"

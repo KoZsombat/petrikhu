@@ -1,6 +1,5 @@
-import { and, arrayContains, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { auth } from "../auth";
 import { db } from "../db";
 import { postAuditLog, posts, user } from "../db/schema";
 import { logPostEvent } from "../lib/post-audit";
@@ -11,16 +10,16 @@ import {
 } from "../lib/notify";
 import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
 import { sanitizePostHtml } from "../lib/sanitize";
-import { permissionsForUser, roleOf } from "../middleware/auth";
-import type { Permission } from "../permissions";
+import { actorFrom, requireActor } from "../middleware/auth";
 import {
   adminPostListQuerySchema,
   postInputSchema,
   postListQuerySchema,
   postReviewSchema,
   postUpdateSchema,
+  type Permission,
   type PostStatus,
-} from "../types/postTypes";
+} from "@petrikhu/contracts";
 import { validateJson, validateQuery } from "../validation";
 
 type Actor = {
@@ -33,17 +32,41 @@ type PostRow = typeof posts.$inferSelect;
 
 const iso = (value: Date | null) => value?.toISOString() ?? null;
 
-/**
- * Mirrors the WordPress plugin's `can_edit_workflow_post`: a reviewer may touch a post only while
- * it sits in the approval queue; an author only their own draft or returned post. Submitting locks
- * the post for its author — that lock is the whole point of the workflow.
- */
+const publicPostBase = (post: PostRow) => ({
+  id: post.id,
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  category: post.category,
+  image: relativizeMedia(post.image),
+  gallery: relativizeMediaList(post.gallery),
+  publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
+  updatedAt: post.updatedAt.toISOString(),
+});
+
+const toPublicPost = (post: PostRow) => {
+  const { id, title, slug, excerpt, category, image, gallery, publishedAt, updatedAt } =
+    publicPostBase(post);
+  return {
+    id,
+    title,
+    slug,
+    excerpt,
+    content: relativizeMedia(post.content) ?? post.content,
+    contentHtml: relativizeMedia(post.contentHtml),
+    category,
+    image,
+    gallery,
+    publishedAt,
+    updatedAt,
+  };
+};
+
 const canEdit = (actor: Actor, post: PostRow): boolean =>
-  actor.permissions.has("posts.review")
-    ? post.status === "pending"
-    : actor.permissions.has("posts.update") &&
-      post.authorId === actor.userId &&
-      (post.status === "draft" || post.status === "revision");
+  (actor.permissions.has("posts.review") && post.status === "pending") ||
+  (actor.permissions.has("posts.update") &&
+    post.authorId === actor.userId &&
+    (post.status === "draft" || post.status === "revision"));
 
 const actionsFor = (actor: Actor, post: PostRow) => ({
   edit: canEdit(actor, post),
@@ -106,19 +129,6 @@ const toPost = (
   history,
 });
 
-/** Session + effective permissions. Every mutating route re-derives this; never trust the body. */
-const actorFor = async (request: Request): Promise<Actor | null> => {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session) return null;
-
-  const role = roleOf(session.user);
-  return {
-    userId: session.user.id,
-    name: session.user.name,
-    permissions: await permissionsForUser(session.user.id, role),
-  };
-};
-
 const authorOf = async (post: PostRow) => {
   const [row] = await db
     .select({ id: user.id, name: user.name, email: user.email })
@@ -174,24 +184,14 @@ export const registerPostRoutes = (app: Hono) => {
         .select()
         .from(posts)
         .where(where)
-        .orderBy(desc(posts.createdAt))
+        .orderBy(desc(sql`coalesce(${posts.publishedAt}, ${posts.createdAt})`))
         .limit(limit)
         .offset(offset),
       db.select({ total: count() }).from(posts).where(where),
     ]);
 
     return c.json({
-      posts: rows.map((post) => ({
-        id: post.id,
-        title: post.title,
-        slug: post.slug,
-        excerpt: post.excerpt,
-        category: post.category,
-        image: relativizeMedia(post.image),
-        gallery: relativizeMediaList(post.gallery),
-        publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
-        updatedAt: post.updatedAt.toISOString(),
-      })),
+      posts: rows.map(publicPostBase),
       total: totalRows[0]?.total ?? 0,
     });
   });
@@ -199,35 +199,33 @@ export const registerPostRoutes = (app: Hono) => {
   app.get("/api/posts/:slug", async (c) => {
     const slug = c.req.param("slug");
 
-    const post = await db.query.posts.findFirst({
+    let post = await db.query.posts.findFirst({
       where: and(eq(posts.slug, slug), eq(posts.status, "published")),
     });
 
+    if (!post) {
+      const encoded = encodeURIComponent(slug);
+      const lowerHex = encoded.replace(/%[0-9A-F]{2}/g, (escape) => escape.toLowerCase());
+      for (const candidate of new Set([encoded, lowerHex])) {
+        if (candidate === slug) continue;
+        post = await db.query.posts.findFirst({
+          where: and(eq(posts.slug, candidate), eq(posts.status, "published")),
+        });
+        if (post) break;
+      }
+    }
+
     if (!post) return c.json({ error: "Post not found" }, 404);
 
-    return c.json({
-      id: post.id,
-      title: post.title,
-      slug: post.slug,
-      excerpt: post.excerpt,
-      content: relativizeMedia(post.content) ?? post.content,
-      contentHtml: relativizeMedia(post.contentHtml),
-      category: post.category,
-      image: relativizeMedia(post.image),
-      gallery: relativizeMediaList(post.gallery),
-      publishedAt: (post.publishedAt ?? post.createdAt).toISOString(),
-      updatedAt: post.updatedAt.toISOString(),
-    });
+    return c.json(toPublicPost(post));
   });
-
-  /* ---------------------------------------------------------------- admin */
 
   app.get(
     "/api/admin/posts",
     validateQuery(adminPostListQuerySchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.view")) {
         return c.json(missing("posts.view"), 403);
       }
@@ -253,9 +251,8 @@ export const registerPostRoutes = (app: Hono) => {
     },
   );
 
-  app.get("/api/admin/posts/:id", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.get("/api/admin/posts/:id", requireActor, async (c) => {
+    const actor = actorFrom(c);
     if (!actor.permissions.has("posts.view")) {
       return c.json(missing("posts.view"), 403);
     }
@@ -264,7 +261,6 @@ export const registerPostRoutes = (app: Hono) => {
     const post = await db.query.posts.findFirst({ where: eq(posts.id, id) });
     if (!post) return c.json({ error: "Post not found" }, 404);
 
-    // An author never sees somebody else's post, not even through a guessed id.
     if (!actor.permissions.has("posts.review") && post.authorId !== actor.userId) {
       return c.json({ error: "Post not found" }, 404);
     }
@@ -288,9 +284,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.post(
     "/api/admin/posts",
     validateJson(postInputSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.create")) {
         return c.json(missing("posts.create"), 403);
       }
@@ -333,12 +329,16 @@ export const registerPostRoutes = (app: Hono) => {
   app.put(
     "/api/admin/posts/:id",
     validateJson(postUpdateSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
 
       const id = c.req.param("id");
       const input = c.req.valid("json");
+
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
 
       const existing = await db.query.posts.findFirst({
         where: eq(posts.id, id),
@@ -365,7 +365,6 @@ export const registerPostRoutes = (app: Hono) => {
         if (conflict) return c.json({ error: "Slug already exists" }, 409);
       }
 
-      // A plain-text edit (content without contentHtml) clears the stored HTML.
       const contentHtml =
         input.content !== undefined
           ? sanitizePostHtml(input.contentHtml ?? null)
@@ -381,7 +380,13 @@ export const registerPostRoutes = (app: Hono) => {
         const [row] = await tx
           .update(posts)
           .set(values)
-          .where(eq(posts.id, id))
+          .where(
+            and(
+              eq(posts.id, id),
+              eq(posts.status, existing.status),
+              eq(posts.authorId, existing.authorId),
+            ),
+          )
           .returning();
 
         if (row) {
@@ -396,14 +401,17 @@ export const registerPostRoutes = (app: Hono) => {
         return row;
       });
 
+      if (!updated) {
+        return c.json({ error: "Post changed; reload and retry" }, 409);
+      }
+
       const author = await authorOf(updated);
       return c.json(toPost(updated, actor, author?.name ?? null));
     },
   );
 
-  app.delete("/api/admin/posts/:id", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.delete("/api/admin/posts/:id", requireActor, async (c) => {
+    const actor = actorFrom(c);
 
     const id = c.req.param("id");
     const existing = await db.query.posts.findFirst({
@@ -418,8 +426,15 @@ export const registerPostRoutes = (app: Hono) => {
       );
     }
 
-    await db.transaction(async (tx) => {
-      // Log first: the FK nulls `postId` when the row disappears, keeping the trail identifiable.
+    const deleted = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ id: posts.id })
+        .from(posts)
+        .where(and(eq(posts.id, id), eq(posts.status, existing.status)))
+        .for("update");
+
+      if (!current) return false;
+
       await logPostEvent(tx, {
         postId: id,
         actorId: actor.userId,
@@ -429,14 +444,18 @@ export const registerPostRoutes = (app: Hono) => {
         note: existing.title,
       });
       await tx.delete(posts).where(eq(posts.id, id));
+      return true;
     });
+
+    if (!deleted) {
+      return c.json({ error: "Post changed; reload and retry" }, 409);
+    }
 
     return c.body(null, 204);
   });
 
-  app.post("/api/admin/posts/:id/submit", async (c) => {
-    const actor = await actorFor(c.req.raw);
-    if (!actor) return c.json({ error: "Unauthorized" }, 401);
+  app.post("/api/admin/posts/:id/submit", requireActor, async (c) => {
+    const actor = actorFrom(c);
     if (!actor.permissions.has("posts.submit")) {
       return c.json(missing("posts.submit"), 403);
     }
@@ -481,7 +500,13 @@ export const registerPostRoutes = (app: Hono) => {
           published: false,
           publishedAt: null,
         })
-        .where(eq(posts.id, id))
+        .where(
+          and(
+            eq(posts.id, id),
+            eq(posts.authorId, actor.userId),
+            inArray(posts.status, ["draft", "revision"]),
+          ),
+        )
         .returning();
 
       if (row) {
@@ -496,6 +521,10 @@ export const registerPostRoutes = (app: Hono) => {
       return row;
     });
 
+    if (!submitted) {
+      return c.json({ error: "Post changed; reload and retry" }, 409);
+    }
+
     void notifySubmitted({
       postId: submitted.id,
       title: submitted.title,
@@ -509,9 +538,9 @@ export const registerPostRoutes = (app: Hono) => {
   app.post(
     "/api/admin/posts/:id/review",
     validateJson(postReviewSchema),
+    requireActor,
     async (c) => {
-      const actor = await actorFor(c.req.raw);
-      if (!actor) return c.json({ error: "Unauthorized" }, 401);
+      const actor = actorFrom(c);
       if (!actor.permissions.has("posts.review")) {
         return c.json(missing("posts.review"), 403);
       }
@@ -528,7 +557,6 @@ export const registerPostRoutes = (app: Hono) => {
         return c.json({ error: "Post is not pending review" }, 409);
       }
 
-      // Approving publishes the post: it must not become a way around `posts.publish`.
       if (decision === "approve" && !actor.permissions.has("posts.publish")) {
         return c.json(missing("posts.publish"), 403);
       }
@@ -547,7 +575,7 @@ export const registerPostRoutes = (app: Hono) => {
             reviewerId: actor.userId,
             reviewedAt,
           })
-          .where(eq(posts.id, id))
+          .where(and(eq(posts.id, id), eq(posts.status, "pending")))
           .returning();
 
         if (row) {
@@ -562,6 +590,10 @@ export const registerPostRoutes = (app: Hono) => {
         }
         return row;
       });
+
+      if (!updated) {
+        return c.json({ error: "Post changed; reload and retry" }, 409);
+      }
 
       const author = await authorOf(updated);
 

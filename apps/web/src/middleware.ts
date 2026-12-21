@@ -1,15 +1,9 @@
 import { defineMiddleware } from "astro:middleware";
 
-/**
- * The public site and the API share one origin: everything under `/api/*` is proxied to the API
- * container. That keeps media URLs, auth cookies and the admin app on a single hostname, and avoids
- * CORS between the site and its data.
- */
 const API_ORIGIN = (
   process.env.API_INTERNAL_URL ?? "http://localhost:3001"
 ).replace(/\/+$/, "");
 
-/** Hop-by-hop headers and values the upstream fetch must recompute. */
 const REQUEST_SKIP = new Set([
   "host",
   "connection",
@@ -24,7 +18,6 @@ const REQUEST_SKIP = new Set([
   "proxy-authenticate",
 ]);
 
-/** Same for the response: `fetch` already decoded the body, so its framing headers are stale. */
 const RESPONSE_SKIP = new Set([
   "connection",
   "content-length",
@@ -52,7 +45,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
       headers,
       body: hasBody ? request.body : undefined,
       redirect: "manual",
-      // Streaming request bodies through undici require this flag.
       duplex: "half",
     } as RequestInit,
   );
@@ -64,7 +56,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  // A login response can set several cookies; `Headers.set` would collapse them into one.
   for (const cookie of upstream.headers.getSetCookie()) {
     responseHeaders.append("set-cookie", cookie);
   }

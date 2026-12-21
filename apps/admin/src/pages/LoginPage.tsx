@@ -1,16 +1,17 @@
 import { LogIn } from "lucide-react";
+import { useRef } from "react";
+import { Button, Field, FormError, Input } from "@petrikhu/ui";
 import {
-  FieldError,
-  SubmitButton,
   useFieldErrors,
   useFormSubmit,
 } from "../components/auth-ui";
 import { authClient } from "../lib/auth-client";
 import { loginSchema } from "../lib/schemas";
-import { field, form, formError, input } from "../lib/ui";
 
 export function LoginPage() {
   const { errors, apply, clear } = useFieldErrors();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const { pending, formError: submitError, onSubmit } = useFormSubmit(async (data) => {
     clear();
@@ -21,14 +22,15 @@ export function LoginPage() {
 
     if (!parsed.success) {
       apply(parsed.error);
+      const invalidField = parsed.error.issues[0]?.path[0];
+      if (invalidField === "email") emailRef.current?.focus();
+      else if (invalidField === "password") passwordRef.current?.focus();
       return;
     }
 
     const { error } = await authClient.signIn.email(parsed.data);
     if (error) throw new Error(error.message || "Sikertelen bejelentkezés");
 
-    // Full navigation, not a client-side redirect: the SPA must bootstrap its session
-    // store from the cookie that the sign-in response just set.
     window.location.assign("/");
   });
 
@@ -44,41 +46,37 @@ export function LoginPage() {
           Adminisztrációs felület. Új fiókot csak adminisztrátor hozhat létre.
         </p>
 
-        <form className={form} onSubmit={onSubmit} noValidate>
-          {submitError ? (
-            <p className={formError} role="alert">
-              {submitError}
-            </p>
-          ) : null}
+        <form className="flex flex-col gap-3.5" onSubmit={onSubmit} noValidate>
+          <FormError>{submitError}</FormError>
 
-          <label className={field}>
-            <span>E-mail</span>
-            <input
-              className={input}
+          <Field label="E-mail" error={errors.email} errorId="login-email-error">
+            <Input
+              ref={emailRef}
               name="email"
               type="email"
               autoComplete="username"
               placeholder="admin@petrik.hu"
               autoFocus
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
             />
-            <FieldError message={errors.email} />
-          </label>
+          </Field>
 
-          <label className={field}>
-            <span>Jelszó</span>
-            <input
-              className={input}
+          <Field label="Jelszó" error={errors.password} errorId="login-password-error">
+            <Input
+              ref={passwordRef}
               name="password"
               type="password"
               autoComplete="current-password"
               placeholder="••••••••"
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
             />
-            <FieldError message={errors.password} />
-          </label>
+          </Field>
 
-          <SubmitButton pending={pending}>
+          <Button variant="primary" block type="submit" disabled={pending}>
             <LogIn className="size-4" aria-hidden /> Belépés
-          </SubmitButton>
+          </Button>
         </form>
 
         <p className="mt-4 border-t border-line-soft pt-4 text-[12.5px] leading-relaxed text-faint">

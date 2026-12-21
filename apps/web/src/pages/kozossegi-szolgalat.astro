@@ -8,10 +8,11 @@ import PageHero from "../components/ui/PageHero.astro";
 import RichTextSection from "../components/ui/RichTextSection.astro";
 
 export const prerender = true;
+const description = "Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység";
 ---
 
-<Layout locale="hu" title={"Közösségi szolgálat"} description={"Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység"} canonicalPath={"/kozossegi-szolgalat"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Közösségi szolgálat"}]} title={"Közösségi szolgálat"} intro={"Szociális, környezetvédelmi, a tanuló helyi közösségének javát szolgáló tevékenység"} />
+<Layout locale="hu" title={"Közösségi szolgálat"} description={description} canonicalPath={"/kozossegi-szolgalat"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Közösségi szolgálat"}]} title={"Közösségi szolgálat"} intro={description} />
 
   <InPageNav
     items={[
@@ -38,7 +39,7 @@ export const prerender = true;
   <DocumentGrid
     id="dokumentumok"
     heading="Dokumentumok"
-   
+
     items={[
       { title: "Melléklet 1 – Együttműködési megállapodás", href: "https://petrik.hu/wp-content/uploads/2024/08/1.-Melleklet-IKSZ-Egyuttmukodesi-megallapodas-minta-Petrik-2024_2025.docx" },
       { title: "Melléklet 2 – Tanulói Jelentkezési Lap", href: "https://petrik.hu/wp-content/uploads/2023/09/2.-Melleklet-IKSZ-Tanuloi-jelentkezesi-lap.pdf" },

@@ -1,16 +1,8 @@
 import type { APIRoute } from "astro";
 import { getPosts } from "../lib/api";
-import { absoluteUrl, SITE_NAME, SITE_URL } from "../lib/seo";
+import { absoluteUrl, escapeXml, SITE_NAME, SITE_URL } from "../lib/seo";
 
 export const prerender = false;
-
-const escapeXml = (value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 
 export const GET: APIRoute = async () => {
   let posts: Awaited<ReturnType<typeof getPosts>>["posts"] = [];

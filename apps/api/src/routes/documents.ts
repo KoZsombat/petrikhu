@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../db";
 import { documentCategories, documents } from "../db/schema";
+import { deleteOr404 } from "../lib/http";
 import { relativizeMedia } from "../lib/media-url";
 import { requirePermission } from "../middleware/auth";
 import {
@@ -9,15 +10,21 @@ import {
   categoryUpdateSchema,
   documentInputSchema,
   documentUpdateSchema,
-} from "../types/docTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
-const toDocument = (document: typeof documents.$inferSelect) => ({
+const toDocument = (
+  document: typeof documents.$inferSelect,
+  includeProtectedFile = false,
+) => ({
   id: document.id,
   categoryId: document.categoryId,
   slug: document.slug,
   title: document.title,
-  file: relativizeMedia(document.file),
+  file:
+    document.protected && !includeProtectedFile
+      ? null
+      : relativizeMedia(document.file),
   protected: document.protected,
   sortOrder: document.sortOrder,
 });
@@ -33,30 +40,34 @@ const toCategory = (
   docs,
 });
 
-export const registerDocumentRoutes = (app: Hono) => {
-  app.get("/api/documents", async (c) => {
-    const [categories, rows] = await Promise.all([
-      db
-        .select()
-        .from(documentCategories)
-        .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
-      db
-        .select()
-        .from(documents)
-        .orderBy(asc(documents.sortOrder), asc(documents.title)),
-    ]);
+const loadLibrary = async (includeProtectedFile: boolean) => {
+  const [categories, rows] = await Promise.all([
+    db
+      .select()
+      .from(documentCategories)
+      .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
+    includeProtectedFile
+      ? db.select().from(documents)
+      : db
+          .select()
+          .from(documents)
+          .orderBy(asc(documents.sortOrder), asc(documents.title)),
+  ]);
 
-    return c.json({
-      categories: categories.map((category) =>
-        toCategory(
-          category,
-          rows
-            .filter((document) => document.categoryId === category.id)
-            .map(toDocument),
-        ),
-      ),
-    });
-  });
+  return categories.map((category) =>
+    toCategory(
+      category,
+      rows
+        .filter((document) => document.categoryId === category.id)
+        .map((document) => toDocument(document, includeProtectedFile)),
+    ),
+  );
+};
+
+export const registerDocumentRoutes = (app: Hono) => {
+  app.get("/api/documents", async (c) =>
+    c.json({ categories: await loadLibrary(false) }),
+  );
 
   app.get(
     "/api/admin/documents",
@@ -67,7 +78,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .from(documents)
         .orderBy(asc(documents.categoryId), asc(documents.sortOrder));
 
-      return c.json(rows.map(toDocument));
+      return c.json(rows.map((row) => toDocument(row, true)));
     },
   );
 
@@ -77,6 +88,13 @@ export const registerDocumentRoutes = (app: Hono) => {
     validateJson(documentInputSchema),
     async (c) => {
       const input = c.req.valid("json");
+
+      if (input.protected && input.file) {
+        return c.json(
+          { error: "A protected document cannot have a file; clear the file" },
+          400,
+        );
+      }
 
       const conflict = await db.query.documents.findFirst({
         where: (table, { and, eq }) =>
@@ -88,7 +106,7 @@ export const registerDocumentRoutes = (app: Hono) => {
       }
 
       const [created] = await db.insert(documents).values(input).returning();
-      return c.json(toDocument(created), 201);
+      return c.json(toDocument(created, true), 201);
     },
   );
 
@@ -100,11 +118,24 @@ export const registerDocumentRoutes = (app: Hono) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
 
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
       const existing = await db.query.documents.findFirst({
         where: eq(documents.id, id),
       });
 
       if (!existing) return c.json({ error: "Document not found" }, 404);
+
+      const nextProtected = input.protected ?? existing.protected;
+      const nextFile = input.file !== undefined ? input.file : existing.file;
+      if (nextProtected && nextFile) {
+        return c.json(
+          { error: "A protected document cannot have a file; clear the file" },
+          400,
+        );
+      }
 
       const categoryId = input.categoryId ?? existing.categoryId;
       const slug = input.slug ?? existing.slug;
@@ -126,7 +157,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .where(eq(documents.id, id))
         .returning();
 
-      return c.json(toDocument(updated));
+      return c.json(toDocument(updated, true));
     },
   );
 
@@ -135,43 +166,18 @@ export const registerDocumentRoutes = (app: Hono) => {
     requirePermission("documents.manage"),
     async (c) => {
       const id = c.req.param("id");
-
-      const deleted = await db
-        .delete(documents)
-        .where(eq(documents.id, id))
-        .returning({ id: documents.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Document not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () => db.delete(documents).where(eq(documents.id, id)).returning({ id: documents.id }),
+        "Document not found",
+      );
     },
   );
 
   app.get(
     "/api/admin/document-categories",
     requirePermission("documents.view"),
-    async (c) => {
-      const [categories, rows] = await Promise.all([
-        db
-          .select()
-          .from(documentCategories)
-          .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
-        db.select().from(documents),
-      ]);
-
-      return c.json(
-        categories.map((category) =>
-          toCategory(
-            category,
-            rows
-              .filter((document) => document.categoryId === category.id)
-              .map(toDocument),
-          ),
-        ),
-      );
-    },
+    async (c) => c.json(await loadLibrary(true)),
   );
 
   app.post(
@@ -213,6 +219,10 @@ export const registerDocumentRoutes = (app: Hono) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
 
+      if (Object.keys(input).length === 0) {
+        return c.json({ error: "No changes supplied" }, 400);
+      }
+
       const [updated] = await db
         .update(documentCategories)
         .set(input)
@@ -226,7 +236,7 @@ export const registerDocumentRoutes = (app: Hono) => {
         .from(documents)
         .where(eq(documents.categoryId, id));
 
-      return c.json(toCategory(updated, rows.map(toDocument)));
+      return c.json(toCategory(updated, rows.map((row) => toDocument(row, true))));
     },
   );
 
@@ -235,17 +245,15 @@ export const registerDocumentRoutes = (app: Hono) => {
     requirePermission("documents.manage"),
     async (c) => {
       const id = c.req.param("id");
-
-      const deleted = await db
-        .delete(documentCategories)
-        .where(eq(documentCategories.id, id))
-        .returning({ id: documentCategories.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Category not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () =>
+          db
+            .delete(documentCategories)
+            .where(eq(documentCategories.id, id))
+            .returning({ id: documentCategories.id }),
+        "Category not found",
+      );
     },
   );
 };

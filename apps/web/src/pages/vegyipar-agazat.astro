@@ -7,10 +7,11 @@ import RichTextSection from "../components/ui/RichTextSection.astro";
 import VideoEmbed from "../components/ui/VideoEmbed.astro";
 
 export const prerender = true;
+const description = "Kisérlet, mintavétel, mérés, számítások és még sok-sok más.";
 ---
 
-<Layout locale="hu" title={"Vegyipar"} description={"Kisérlet, mintavétel, mérés, számítások és még sok-sok más."} canonicalPath={"/vegyipar-agazat"}>
-  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Vegyipar"}]} title={"Vegyipar"} intro={"Kisérlet, mintavétel, mérés, számítások és még sok-sok más."} />
+<Layout locale="hu" title={"Vegyipar"} description={description} canonicalPath={"/vegyipar-agazat"}>
+  <PageHero breadcrumb={[{"label": "Kezdőlap", "href": "/"}, {"label": "Oktatás"}, {"label": "Szakképzés", "href": "/technikusi-kepzesek"}, {"label": "Vegyipar"}]} title={"Vegyipar"} intro={description} />
   <RichTextSection html={"<h2>A vegyésztechnikus képzést neked ajánjluk, ha</h2>"} />
   <CardGrid variant={"text"} items={[{"title": "érdekel a kémia, a laboratóriumi vagy a vegyipari munka,"}, {"title": "probléma megoldásra képes szakemberré szeretnél válni,"}, {"title": "jól felszerelt iskolai szaklaborokban sajátítanád el az alapokat,"}, {"title": "digitális szemléletű, projekt alapú feladatokat oldanál meg,"}, {"title": "gyakorlathoz kapcsolnád az ismereteket, akár valódi munkakörnyezetben,"}, {"title": "két tanítási nyelvű képzésben szaknyelvi kompetenciáddal angol vagy nemzetközi környezetben is helyt szeretnél állni."}]} columns={3} />
   <RichTextSection html={"<p></p><p>A technikumban az érettségire való készülés mellett szakmai tárgyakat is tanultok. Az első két évben vegyipari alapozásra kerül sor: a tanulók laboratóriumi munka és elméleti órák megismerkednek a vegyipari alapjaival. A szakasz ágazati alapvizsgával zárul. A tizenegyedik évfolyamon kezdődik a célirányos vegyésztechnikus képzés specifikus gyakorlatok és szakmai elmélet formájában szerves és szervetlen kémiát, általános kémiát, analitikát és biotechnológiát tanultok.</p><p>A vegyésztechnikus képzés során iskolákban két szakmairányt tudsz választani.</p>"} />

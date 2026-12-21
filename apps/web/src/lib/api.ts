@@ -1,50 +1,29 @@
-/**
- * Server-side reads from the Hono API. Static pages never call this: only news (posts) and the
- * teaching staff (teachers) live in the database.
- */
 
-export interface PostSummary {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  category: string;
-  image: string | null;
-  gallery: string[];
-  publishedAt: string;
-  updatedAt: string;
-}
+import type {
+  Document,
+  DocumentCategory,
+  PostCategory,
+  PublicPost,
+  PublicPostSummary,
+  PublicTeacher,
+  SiteStats,
+} from "@petrikhu/contracts";
 
-export interface Post extends PostSummary {
-  content: string;
-  contentHtml: string | null;
-}
-
-export interface PostCategory {
-  id: string;
-  slug: string;
-  title: string;
-  sortOrder: number;
-}
-
-export interface Teacher {
-  id: string;
-  name: string;
-  role: string;
-  email: string | null;
-  room: string | null;
-  photo: string | null;
-}
+export type PostSummary = PublicPostSummary;
+export type Post = PublicPost;
+export type { PostCategory, SiteStats };
+export type Teacher = PublicTeacher;
 
 const API_URL =
   import.meta.env.API_INTERNAL_URL ??
   process.env.API_INTERNAL_URL ??
   "http://localhost:3001";
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, notFound?: T, label = path): Promise<T> {
   const response = await fetch(`${API_URL}${path}`);
+  if (response.status === 404 && notFound !== undefined) return notFound;
   if (!response.ok) {
-    throw new Error(`API ${path}: ${response.status}`);
+    throw new Error(`API ${label}: ${response.status}`);
   }
   return response.json() as Promise<T>;
 }
@@ -66,25 +45,14 @@ export async function getPostCategories(): Promise<PostCategory[]> {
   return get<PostCategory[]>("/api/post-categories");
 }
 
-export async function getPost(slug: string): Promise<Post | null> {
-  const response = await fetch(`${API_URL}/api/posts/${encodeURIComponent(slug)}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`API post ${slug}: ${response.status}`);
-  return response.json() as Promise<Post>;
+export function getPost(slug: string): Promise<Post | null> {
+  return get<Post | null>(`/api/posts/${encodeURIComponent(slug)}`, null, `post ${slug}`);
 }
 
 export async function getTeachers(): Promise<Teacher[]> {
   return get<Teacher[]>("/api/teachers");
 }
 
-export interface SiteStats {
-  teachers: number;
-  students: string;
-  classrooms: number | null;
-  labs: number | null;
-}
-
-/** Public counters for the homepage and school profile. Null when the API is unreachable. */
 export async function getStats(): Promise<SiteStats | null> {
   try {
     return await get<SiteStats>("/api/stats");
@@ -93,27 +61,18 @@ export async function getStats(): Promise<SiteStats | null> {
   }
 }
 
-export interface LibraryDoc {
-  slug: string;
-  title: string;
-  file: string | null;
-  protected?: boolean;
-}
+export type LibraryDoc = Pick<Document, "slug" | "title" | "file"> & {
+  protected?: Document["protected"];
+};
 
-export interface LibraryCategory {
-  slug: string;
-  title: string;
+export type LibraryCategory = Pick<DocumentCategory, "slug" | "title"> & {
   docs: LibraryDoc[];
-}
+};
 
-export interface Library {
+export type Library = {
   categories: LibraryCategory[];
-}
+};
 
-/** Documents are database content too; an empty database (or a missing endpoint) shows the empty state. */
-export async function getDocuments(): Promise<Library> {
-  const response = await fetch(`${API_URL}/api/documents`);
-  if (response.status === 404) return { categories: [] };
-  if (!response.ok) throw new Error(`API documents: ${response.status}`);
-  return response.json() as Promise<Library>;
+export function getDocuments(): Promise<Library> {
+  return get<Library>("/api/documents", { categories: [] }, "documents");
 }

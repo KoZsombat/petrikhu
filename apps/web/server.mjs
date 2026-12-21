@@ -1,13 +1,3 @@
-/**
- * Node entry for the public site.
- *
- * Astro's standalone server does not add response headers to prerendered pages (they are served by
- * the static handler, before middleware), so the adapter's handler is wrapped in a server that sets
- * the baseline security headers on every response, static or server-rendered. CSP is emitted by
- * Astro itself (`security.csp` in astro.config.mjs), with hashes for the inlined scripts.
- *
- * Start with ASTRO_NODE_AUTOSTART=disabled so importing the entry does not also start its server.
- */
 import { createServer } from "node:http";
 import { handler } from "./dist/server/entry.mjs";
 

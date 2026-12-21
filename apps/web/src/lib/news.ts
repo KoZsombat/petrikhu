@@ -13,11 +13,6 @@ export interface NewsRowData {
 
 const IMG_SRC = /<img\b[^>]*\bsrc="([^"]+)"/i;
 
-/**
- * First image URL of a post body. Legacy posts without a featured image got their cover
- * backfilled from this image (see `apps/api/src/db/seed-post-images.ts`), so detail pages use
- * it to avoid rendering the same photo twice.
- */
 export function firstBodyImage(...contents: Array<string | null | undefined>) {
   for (const content of contents) {
     const src = content?.match(IMG_SRC)?.[1];
@@ -28,7 +23,6 @@ export function firstBodyImage(...contents: Array<string | null | undefined>) {
 
 export const PER_PAGE = 10;
 
-/** An API post → the row / card shape the news components render. */
 export function toNewsRow(post: PostSummary, locale: Locale = "hu"): NewsRowData {
   return {
     title: post.title,

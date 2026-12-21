@@ -2,9 +2,25 @@ import { and, count, desc, eq, ilike, like, notLike } from "drizzle-orm";
 import type { Hono } from "hono";
 import { db } from "../db";
 import { media } from "../db/schema";
+import { deleteOr404 } from "../lib/http";
 import { mediaPath } from "../lib/media-url";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
+
+const toMediaItem = (row: {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  createdAt: Date;
+}) => ({
+  id: row.id,
+  name: row.name,
+  mime: row.mime,
+  size: row.size,
+  url: mediaPath(row.id),
+  createdAt: row.createdAt.toISOString(),
+});
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const MIME_TYPES: Record<string, true> = {
@@ -80,16 +96,7 @@ export const registerMediaRoutes = (app: Hono) => {
 
       c.header("x-total-count", String(totalRows[0]?.total ?? 0));
 
-      return c.json(
-        rows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          mime: row.mime,
-          size: row.size,
-          url: mediaPath(row.id),
-          createdAt: row.createdAt.toISOString(),
-        })),
-      );
+      return c.json(rows.map(toMediaItem));
     },
   );
 
@@ -97,6 +104,14 @@ export const registerMediaRoutes = (app: Hono) => {
     "/api/admin/media",
     requirePermission("media.upload"),
     async (c) => {
+      const contentLength = c.req.header("content-length");
+      if (
+        contentLength &&
+        Number(contentLength) > MAX_BYTES + 1024 * 1024
+      ) {
+        return c.json({ error: "File is larger than 25 MB" }, 413);
+      }
+
       const body = await c.req.parseBody();
       const file = body.file;
 
@@ -104,7 +119,7 @@ export const registerMediaRoutes = (app: Hono) => {
         return c.json({ error: "Missing file" }, 400);
       }
 
-      if (!MIME_TYPES[file.type]) {
+      if (!Object.hasOwn(MIME_TYPES, file.type)) {
         return c.json(
           { error: "Only images and common document types are allowed" },
           415,
@@ -134,17 +149,7 @@ export const registerMediaRoutes = (app: Hono) => {
         })
         .returning();
 
-      return c.json(
-        {
-          id: created.id,
-          name: created.name,
-          mime: created.mime,
-          size: created.size,
-          url: mediaPath(created.id),
-          createdAt: created.createdAt.toISOString(),
-        },
-        201,
-      );
+      return c.json(toMediaItem(created), 201);
     },
   );
 
@@ -153,16 +158,11 @@ export const registerMediaRoutes = (app: Hono) => {
     requirePermission("media.delete"),
     async (c) => {
       const id = c.req.param("id");
-      const deleted = await db
-        .delete(media)
-        .where(eq(media.id, id))
-        .returning({ id: media.id });
-
-      if (deleted.length === 0) {
-        return c.json({ error: "Image not found" }, 404);
-      }
-
-      return c.body(null, 204);
+      return deleteOr404(
+        c,
+        () => db.delete(media).where(eq(media.id, id)).returning({ id: media.id }),
+        "Image not found",
+      );
     },
   );
 };

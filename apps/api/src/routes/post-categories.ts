@@ -6,7 +6,7 @@ import { requirePermission } from "../middleware/auth";
 import {
   postCategoryInputSchema,
   postCategoryUpdateSchema,
-} from "../types/categoryTypes";
+} from "@petrikhu/contracts";
 import { validateJson } from "../validation";
 
 const toCategory = (category: typeof postCategories.$inferSelect) => ({

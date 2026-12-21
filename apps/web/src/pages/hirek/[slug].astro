@@ -1,4 +1,5 @@
 ---
+import { Badge } from "@petrikhu/ui";
 import Layout from "../../layouts/Layout.astro";
 import PostContent from "../../components/ui/PostContent.astro";
 import Prose from "../../components/ui/Prose.astro";
@@ -16,7 +17,6 @@ if (!post) {
   Astro.response.status = 404;
 }
 
-/* Backfilled covers equal the body's first image; the body already shows it. */
 const coverRepeatsBody =
   !!post?.image &&
   firstBodyImage(post.contentHtml, post.content) === post.image;
@@ -66,14 +66,18 @@ const coverRepeatsBody =
         <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs font-semibold uppercase tracking-[0.12em] text-petrikfaint">
           <time datetime={post.publishedAt}>{longDate(post.publishedAt)}</time>
           {post.category && (
-            <span class="rounded-full bg-petriktint px-2.5 py-0.5 text-petrikaccentdark">
+            <Badge variant="category">
               {post.category}
-            </span>
+            </Badge>
           )}
         </p>
 
         {post.image && !coverRepeatsBody && (
-          <img src={post.image} alt="" class="mt-8 h-auto w-full rounded-lg" />
+          <img
+            src={post.image}
+            alt={post.title}
+            class="mt-8 aspect-[16/9] w-full rounded-lg object-cover"
+          />
         )}
 
         <div class="mt-8">
@@ -90,8 +94,14 @@ const coverRepeatsBody =
           <section class="mt-12 border-t border-petriklinesoft pt-8">
             <h2 class="font-display text-2xl font-semibold">Galéria</h2>
             <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {post.gallery.map((url) => (
-                <a href={url} target="_blank" rel="noreferrer" class="overflow-hidden rounded-lg bg-petriktint">
+              {post.gallery.map((url, index) => (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${post.title} – ${index + 1}. galéria kép megnyitása`}
+                  class="overflow-hidden rounded-lg bg-petriktint"
+                >
                   <img
                     src={url}
                     alt=""

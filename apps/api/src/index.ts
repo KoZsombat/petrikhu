@@ -17,12 +17,12 @@ import { registerSettingsRoutes } from "./routes/settings";
 import { registerStatsRoutes } from "./routes/stats";
 import { registerTeacherRoutes } from "./routes/teachers";
 import { registerUserRoutes } from "./routes/users";
+import { isJsonContentType, mediaType } from "./validation";
 
 const app = new Hono();
 
 app.use(logger());
 
-/* Helmet-equivalent hardening for Hono. CSP allows YouTube embeds. */
 app.use(
   "*",
   secureHeaders({
@@ -41,11 +41,10 @@ app.use(
   }),
 );
 
-/* CORS: browser clients are the admin app (cookies) and the Astro site. */
 app.use(
   "/*",
   cors({
-    origin: env.corsOrigins,
+    origin: env.adminOrigins,
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
@@ -54,11 +53,42 @@ app.use(
   }),
 );
 
-/* General API limit; stricter bucket for auth (better-auth also rate-limits internally). */
-/**
- * Client identity for rate limiting. Forwarded headers are only honoured when TRUST_PROXY is set,
- * otherwise any client could pick its own bucket by spoofing a header.
- */
+const SAFE_METHODS: Record<string, true> = {
+  GET: true,
+  HEAD: true,
+  OPTIONS: true,
+};
+
+const requireApprovedOrigin = async (
+  c: Context,
+  next: () => Promise<void>,
+) => {
+  const origin = c.req.header("origin");
+  if (origin && !env.adminOrigins.includes(origin)) {
+    return c.json({ error: "Forbidden origin" }, 403);
+  }
+  if (!Object.hasOwn(SAFE_METHODS, c.req.method)) {
+    if (!origin) {
+      return c.json({ error: "Forbidden origin" }, 403);
+    }
+    const contentType = mediaType(c.req.header("content-type"));
+    if (
+      contentType &&
+      contentType !== "multipart/form-data" &&
+      !isJsonContentType(contentType)
+    ) {
+      return c.json(
+        { error: "Content-Type must be application/json or multipart/form-data" },
+        415,
+      );
+    }
+  }
+  await next();
+};
+
+app.use("/api/admin/*", requireApprovedOrigin);
+app.use("/api/me/*", requireApprovedOrigin);
+
 const clientKey = (c: Context) => {
   if (env.TRUST_PROXY) {
     const forwarded =
@@ -69,28 +99,18 @@ const clientKey = (c: Context) => {
   return getConnInfo(c).remote.address ?? "unknown";
 };
 
-app.use(
-  "/api/*",
+const limiter = (limit: number, message: string) =>
   rateLimiter({
     windowMs: 60_000,
-    limit: 300,
+    limit,
     standardHeaders: "draft-6",
     keyGenerator: clientKey,
-    message: { error: "Too many requests" },
-  }),
-);
-app.use(
-  "/api/auth/*",
-  rateLimiter({
-    windowMs: 60_000,
-    limit: 30,
-    standardHeaders: "draft-6",
-    keyGenerator: clientKey,
-    message: { error: "Too many authentication attempts" },
-  }),
-);
+    message: { error: message },
+  });
 
-/* Public registration is disabled: only an existing admin can create accounts. */
+app.use("/api/admin/*", limiter(300, "Too many requests"));
+app.use("/api/auth/*", limiter(30, "Too many authentication attempts"));
+
 app.use("/api/auth/sign-up/email", async (c, next) => {
   if (c.req.method === "POST") {
     return c.json({ error: "Registration is disabled" }, 403);
