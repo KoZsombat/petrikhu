@@ -36,8 +36,8 @@ bun run db:migrate
 bun run dev          # Turbo: API :3001, admin :5173, web :4321
 ```
 
-Full Docker dev stack: `bun run compose up --build -d` (profile `dev`): web `:3003`, admin `:3002`, API
-`:3001` (`/health`, `/docs`, `/openapi.json`). Dev: web `:4321`, admin `:5173`, API `:3001`. Sign in
+Full Docker dev stack: `bun run compose up --build -d` (`compose.dev.yaml`): web `:3003`, admin `:3002`,
+API `:3001` (`/health`, `/docs`, `/openapi.json`). Dev: web `:4321`, admin `:5173`, API `:3001`. Sign in
 with `ADMIN_EMAIL`/`ADMIN_PASSWORD`; seeded admin has all permissions. Single servers: `dev:api`,
 `dev:admin`, `dev:web`. Hooks: pre-commit secret scan + lint + tests; pre-push verify; `setup` sets
 `core.hooksPath=.githooks`. No per-app env files.
@@ -56,7 +56,7 @@ Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 | `bun run test` | Turbo tests (`bun test` per workspace) |
 | `bun run lint` | Turbo lint across 7 workspaces (`scripts/lint.ts`) |
 | `bun run verify` | All gates: lint + tests + secret-scan + typecheck + build + feature-map |
-| `bun run verify --docker` | Also validates dev + prod compose profiles (`compose.yaml`) with placeholder env |
+| `bun run verify --docker` | Also validates dev `compose.dev.yaml` + prod `compose.yaml` with placeholder env |
 | `./verify.sh` | Root gate: runs `bun run verify --docker` and forwards extra args (used by hooks, doctor and CI) |
 | `bun run doctor` | Read-only setup health checks |
 | `bun run secret-scan` | No tracked secrets/env files/keys/seed snapshots |
@@ -64,7 +64,7 @@ Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 | `bun run check:features` | Feature map exists/marker/paths; stale warns (`STRICT=1` fails) |
 | `bun run db:generate` | After editing `apps/api/src/db/schema.ts`: writes migration |
 | `bun run db:migrate` / `bun run db:seed` | Apply migrations / seed (root `.env`) |
-| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.yaml --profile $APP_ENV ...` (`config`/`build`/`ps` too; `down -v` destroys local DB) |
+| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.dev.yaml` (dev) or `-f compose.yaml` (prod) ... (`config`/`build`/`ps` too; `down -v` destroys the selected DB volume) |
 | `bun run ci` | Alias for `bun run verify` |
 | `bun run --cwd apps/api test` | Package script without Turbo (e.g. `packages/assets sync`) |
 
@@ -76,12 +76,13 @@ Apps: `dev`/`build`/`preview`/`typecheck`/`test`/`lint` (API `start`/`db:*`; web
 ## Environment variables
 
 One root `.env` (template `.env.example`) for dev and prod; set `APP_ENV=dev|prod` (default `dev`) to
-pick the `compose.yaml` profile. Root `dev:*` pass `--env-file=.env`; API `dev` reads `../../.env`;
-admin Vite/Astro use `envDir: "../../"`; no per-app env files.
+pick `compose.dev.yaml` (local dev) or `compose.yaml` (Launchpad prod). Root `dev:*` pass
+`--env-file=.env`; API `dev` reads `../../.env`; admin Vite/Astro use `envDir: "../../"`; no per-app
+env files.
 
 | Variable | Default | Used by |
 | --- | --- |
-| `APP_ENV` | `dev` | selects `compose.yaml` profile `dev|prod` via `bun run compose` (dev injects placeholders; prod requires real values) |
+| `APP_ENV` | `dev` | selects `compose.dev.yaml` (dev) or `compose.yaml` (prod) via `bun run compose` (dev injects placeholders; prod requires real values) |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
 | `BETTER_AUTH_SECRET` | — (required, ≥32 chars) | API auth signing |
 | `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth |
@@ -97,7 +98,7 @@ admin Vite/Astro use `envDir: "../../"`; no per-app env files.
 | `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + email links (Docker `:3003`) |
 | `API_INTERNAL_URL` | `http://localhost:3001` | Astro server API reads (Docker `http://api:3001`) |
 | `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (skipped when unset) |
-| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` profile (`tunnel` prod-only; no published host ports) |
+| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` stack (`tunnel` included; no published host ports) |
 
 Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP/CSRF, Limits/proxy).
 
@@ -195,7 +196,7 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
 | Primitive/token | Shared React component in `@petrikhu/ui` / colour/font variable in `theme.css` |
 | Turbo/asset sync | `dev`/`build`/`typecheck`/`test`/`lint` across workspaces; copying `packages/assets/public` to app `public/` |
 | Migration/seed | SQL+meta in `apps/api/drizzle/` from `schema.ts`; seed tracks admin/content via `content_seed_state` |
-| Compose/better-auth | `compose.yaml` profiles `dev|prod` selected by `APP_ENV` via `bun run compose`; cookie auth with `Origin`+JSON checks |
+| Compose/better-auth | `compose.dev.yaml` (dev) and `compose.yaml` (prod, Launchpad-safe, no profiles) selected by `APP_ENV` via `bun run compose`; cookie auth with `Origin`+JSON checks |
 | Role/workflow | `admin|editor|reviewer|author|inactive` + keys in `packages/contracts`; news `draft→pending→published`, reject→`revision` |
 | `/api` proxy/media | Frontends proxy `/api/*`; media URLs root-relative `/api/media/{id}` |
 | Doctor/smoke/feature map | Read-only setup check / GET stack check / `docs/feature-map.md` + `synced-at` stale marker |
@@ -241,10 +242,12 @@ Repository settings are manual owner actions; do not change them through repo co
 
 ## Compose, deploy and troubleshooting
 
-- `compose.yaml` has profiles `dev` (`db`, `api`, `admin`, `web`; published localhost ports 5432/3001/
-  3002/3003) and `prod` (`db-prod`, `api-prod`, `admin-prod`, `web-prod`, `tunnel` with internal
-  aliases; no published host ports; `tunnel` only in prod). `bun run compose up|down|logs` reads
-  `APP_ENV` (default `dev`; dev injects placeholder env, prod requires real values).
+- `compose.yaml` is the Launchpad prod stack (`db`, `api`, `admin`, `web`, `tunnel`; no profiles, no
+  published host ports, `pgdata` volume). Launchpad starts every service in the file and ignores
+  Compose profiles, so dev services live only in `compose.dev.yaml` (`db`, `api`, `admin`, `web`;
+  loopback ports 5432/3001/3002/3003; separate `pgdata-dev` volume). `bun run compose up|down|logs`
+  reads `APP_ENV` (default `dev`; dev injects placeholder env, prod requires real values) and picks
+  `compose.dev.yaml` or `compose.yaml`.
 - Deployment is a Launchpad compose project: hostnames `petrik.zsombor.dev` (web + `/api` proxy; tunnel
   target `http://web:4321`) and `petrik-admin.zsombor.dev` (admin + `/api` proxy; tunnel target
   `http://admin:80`), via panel Traefik + Cloudflare tunnel or stack `tunnel` (never both); admin
@@ -255,8 +258,8 @@ Repository settings are manual owner actions; do not change them through repo co
   `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
   `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
   copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI
-  mirrors `./verify.sh` + dev/prod profile config + dev/prod image builds + `bun audit --audit-level=high`
-  + CodeQL/Dependabot; `./verify.sh` checks both compose profiles.
+  mirrors `./verify.sh` + dev/prod compose config + dev/prod image builds + `bun audit --audit-level=high`
+  + CodeQL/Dependabot; `./verify.sh` checks both compose files.
 - Troubleshooting: `502` site -> `web` listens `4321`, health `/`; no news -> `API_INTERNAL_URL=
   http://api:3001` + `api` health; `/api` 500 -> entry `node server.mjs` (not `dist/server/entry.mjs`);
   admin invalid origin/403 -> `ADMIN_ORIGIN` exact scheme+host (no slash) + request `Origin` allowed

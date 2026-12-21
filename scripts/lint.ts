@@ -450,6 +450,7 @@ function main() {
     ".gitignore",
     ".dockerignore",
     "compose.yaml",
+    "compose.dev.yaml",
     "apps/admin/nginx.conf",
     "apps/web/Dockerfile",
     "apps/admin/Dockerfile",

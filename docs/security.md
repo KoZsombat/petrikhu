@@ -54,8 +54,8 @@ Source of truth: [`AGENTS.md`](../AGENTS.md) Hard rules, [`docs/mistakes.md`](mi
 These require an owner check against the real deployment; do not run automated live/shared probes
 from this repo:
 
-- Compose prod profile publishes no host ports; `api`/`db` remain internal; `tunnel` is prod-only;
-  dev published ports bind `127.0.0.1`.
+- Prod `compose.yaml` publishes no host ports; `api`/`db` remain internal; `tunnel` is included there;
+  dev `compose.dev.yaml` ports bind `127.0.0.1`.
 - Cloudflare Tunnel/Access protects the admin hostname; the single edge overwrites
   `CF-Connecting-IP`; admin nginx overwrites `X-Forwarded-For`/proto; public web returns 404 for
   `/api/admin/*`, `/api/auth/*`, `/api/me/*`, `/openapi.json`, `/docs`.

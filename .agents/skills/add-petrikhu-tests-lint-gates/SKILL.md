@@ -31,8 +31,8 @@ workspace/tests. No code comments; tests must catch a real failure, not wiring/e
    changes; run `bun run lint` and report exact result.
 5. Gate wiring: pre-commit `.githooks/pre-commit` runs staged secret scan + lint + tests; pre-push
    runs `bun run verify`; `scripts/verify.ts` runs lint/tests/secret-scan/typecheck/build/feature-map
-   (`--docker` adds dev+prod `compose.yaml` profile config); CI `.github/workflows/ci.yml` runs
-   verify steps + dev/prod profile validation + dev image build; `scripts/doctor.ts` checks required
+   (`--docker` adds dev `compose.dev.yaml` + prod `compose.yaml` config); CI `.github/workflows/ci.yml` runs
+   verify steps + dev/prod compose validation + dev image build; `scripts/doctor.ts` checks required
    files/packages/skills; `turbo.json` owns `dev`/`build`/`typecheck`/`test`/`lint` tasks. Keep hooks,
    CI, `package.json` scripts and docs in sync when a gate changes.
 6. Run scoped `bun run --cwd <workspace> lint`, `test`, `typecheck`; then root `bun run lint` and

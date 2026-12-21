@@ -10,8 +10,8 @@ don't substitute for HTTP/auth/rendered pages.
 
 ## Launch
 
-Ports/setup: `README.md`; root `.env` (never print values). `APP_ENV=dev` (default) selects compose
-profile `dev`.
+Ports/setup: `README.md`; root `.env` (never print values). `APP_ENV=dev` (default) selects
+`compose.dev.yaml`.
 
 - **Docker:** `bun run compose up --build -d` (root workspace context; images copy apps + packages +
   lock); ready when `curl -s http://localhost:3001/health` returns `{"ok":true}` and
@@ -56,6 +56,6 @@ enough; no load-testing shared services.
 ## Cleanup
 
 Stop what you started (`bun run compose down`, dev jobs via handles); keep evidence; never delete
-`pgdata` or files you did not create. Helpers: `smoke` -> `scripts/smoke.ts` · `doctor` ->
+`pgdata-dev`, `pgdata` or files you did not create. Helpers: `smoke` -> `scripts/smoke.ts` · `doctor` ->
 `scripts/doctor.ts` · `verify` -> Turbo lint/tests + secret-scan/typecheck/build/feature-map (dev+prod
-compose profiles with `--docker`) · `compose` -> `scripts/compose.ts`.
+compose configs with `--docker`) · `compose` -> `scripts/compose.ts`.

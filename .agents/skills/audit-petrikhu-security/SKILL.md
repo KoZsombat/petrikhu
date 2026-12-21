@@ -36,7 +36,7 @@ comments.
    - **HTML/secrets/deploy:** every `contentHtml` write calls `sanitizePostHtml`; public `set:html`
      path safe; admin escaping before TipTap; `.env`/keys/seed snapshots untracked; prod refuses dev
      defaults; real https origins (`SITE_ORIGIN`, `ADMIN_ORIGIN`, `BETTER_AUTH_URL`,
-     `PUBLIC_SITE_URL`); prod profile no host ports, `tunnel` prod-only; seeded admin/protected doc?
+     `PUBLIC_SITE_URL`); prod `compose.yaml` no host ports, `tunnel` included; seeded admin/protected doc?
      Open items: inspect local gitignored `todos.md` for known gaps.
 3. Check each finding's exploitability with a concrete actor/input, find the smallest root-cause fix,
    and name the test/gate that would catch it (sanitize, sniff, permissions, media-url, validation,
