@@ -1,3 +1,4 @@
+export * from "./zod";
 export * from "./categoryTypes";
 export * from "./docTypes";
 export * from "./permissions";

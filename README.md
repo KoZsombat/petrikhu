@@ -144,7 +144,7 @@ Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP
 4. **Teachers/documents/media/categories:** admin **Tanárok**, **Dokumentumok**, **Hírek → + Új
    kategória**, media picker; AGENTS Uploads.
 5. **API endpoint:** `edit-petrikhu-api`: schema `packages/contracts/src/*Types.ts` → handler → AGENTS server
-   rules → mirror `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import). Run
+   rules → mirror `apps/api/src/openapi.ts` (`src/zod-openapi.ts` first import in `index.ts` and `openapi.ts`, extending the contracts Zod subpath). Run
    `bun run --cwd apps/api typecheck && bun run verify`; curl/admin UI; pure-helper tests
    (`apps/api/tests/` or `packages/contracts/tests/`). Keep Origin/JSON; add `ADMIN_ORIGIN` to env
    examples/compose for new origin vars.

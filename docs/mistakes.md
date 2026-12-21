@@ -21,3 +21,4 @@ Repeated mistake classes and gates that prevent them. Add a row only with its ga
 | Seed network/overwrite on every boot | `review-petrikhu-changes` + local boot logs (no DB harness) | second boot logs marker skip; missing seed files make no legacy fetch |
 | Secrets or seed snapshots tracked | `bun run secret-scan` + `.githooks/pre-commit` | stage fake `AKIA...` token → exit 1 |
 | Dev and prod compose services merged behind `profiles` (Launchpad ignores profiles and starts both stacks on one volume/network) | `packages/tsconfig/tests/compose.test.ts` + `bun scripts/compose.ts config --quiet` | put `compose.yaml` dev services or a `profiles:` key back → test fails; dev/prod split stays green |
+| OpenAPI extension attached to the API Zod copy while contracts schemas use another Zod instance | `apps/api/tests/openapi.test.ts` + CI prod API image OpenAPI smoke | revert `zod-openapi.ts` to `from "zod"` → CI image smoke exits 1 (`openapi is not a function`) |
