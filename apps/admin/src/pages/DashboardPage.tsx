@@ -103,13 +103,13 @@ export function DashboardPage() {
         ].map((stat) => (
           <Link
             key={stat.to}
-            className="rounded-xl border border-line-soft bg-surface px-5 py-4 transition hover:border-accent"
+            className="rounded-3xl bg-surface px-5 py-4 transition-colors hover:bg-petrikbg"
             to={stat.to}
           >
             <p className="font-display text-[38px] font-semibold leading-none tabular-nums text-accent-dark">
               {stat.value ?? "—"}
             </p>
-            <p className="mt-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+            <p className="mt-2 flex items-center gap-1 text-xs font-medium text-faint">
               <stat.icon className="size-3.5" aria-hidden /> {stat.label}
             </p>
           </Link>

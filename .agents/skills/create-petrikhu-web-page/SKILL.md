@@ -53,14 +53,25 @@ real `<a href>`/`<button type="button">`, images with `alt` (decorative `""`), i
 
 Public tokens: `petrikbg`, `petrikcream`, `petrikcard`, `petrikink`, `petriksoft`, `petrikfaint`,
 `petrikaccent`, `petrikaccentdark`, `petriktint`, `petrikpale`, `petriklight`, `petrikline`,
-`petriklinesoft` (`petrikfaint` `#5F675F` is AA tertiary text). Shared theme also owns admin palette
-tokens and `@font-face`; apps import `@petrikhu/ui/theme.css` (`@source` covers `packages/ui/src`).
-Raw hex only `packages/ui/src/theme.css` + lint-exempt `Hero.astro`/`Layout.astro`. Sections use only
-`bg-petrikcream|bg-petrikbg` (hero exempt), no `py-*` section padding (rhythm in
-`apps/web/src/styles/globals.css`); cards use `rounded-xl border border-petrikline bg-petrikcard`
-(never `rounded-lg`). Fonts: `font-display` (Newsreader) headings, `font-body` (Archivo) else; eyebrow
-`petrik-eyebrow`; container `Container` (1240 px). Prose/globals live in
-`apps/web/src/styles/globals.css`.
+`petriklinesoft` (`petrikfaint` `#66706E` is AA tertiary text), neutral surfaces (`petrikink`
+`#16211d`, `petrikbg` `#f2f4f3`, `petrikcream`/`petrikcard` `#ffffff`, `petriktint` `#e2f1ed`). Shared theme also owns
+admin palette tokens (`cream` `#f2f4f3`, `surface` `#ffffff`, `tint` `#e2f1ed`) and `@font-face`;
+apps import `@petrikhu/ui/theme.css` (`@source` covers `packages/ui/src`). Raw hex only
+`packages/ui/src/theme.css` + lint-exempt `Hero.astro`/`Layout.astro`.
+Sections use only `bg-petrikcream|bg-petrikbg` (hero exempt), no `py-*` section padding (rhythm in
+`apps/web/src/styles/globals.css`); public cards/panels/rows/hero bands/dropdowns are borderless tonal
+blocks defaulting to neutral `bg-petrikbg`/`bg-petrikcard` (`rounded-2xl` / `rounded-3xl`), with dark
+`bg-petrikink` anchors; reserve `bg-petriktint` mint for small accents, selected/hover states and one
+motif section instead of repeated rows/cards; buttons/chips/badges use `rounded-full`. `font-display`
+is Archivo from `packages/ui/src/theme.css` for admin and web alike; `font-body` is Archivo.
+`petrik-eyebrow` is a sentence-case muted label, not uppercase; prefer a heading without an eyebrow.
+No `border-*` decorative classes, `shadow-*`, glow, `backdrop-blur`, gradients, decorative reveal
+animations or hover lift/scale on public UI; focus-visible outlines stay. The landing `Hero` may use
+the school-connected constellation canvas (flat strokes, reduced-motion static, no glow/shadow).
+One dark
+ink anchor block per page is encouraged. Container `Container` (`max-w-7xl`). No arbitrary pixel
+utilities in Tailwind (`text-[13px]`, `max-w-[1240px]`, etc.); use the standard scale (`text-sm`,
+`max-w-7xl`, `size-5`) or relative units. Prose/globals live in `apps/web/src/styles/globals.css`.
 
 ## Shared React primitives (`@petrikhu/ui`)
 

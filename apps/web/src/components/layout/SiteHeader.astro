@@ -25,61 +25,61 @@ const hasActiveChild = (item: MenuItem) =>
   "children" in item && item.children.some((child) => isActive(child));
 ---
 
-<div class="w-full bg-petrikcream py-3 shadow-md">
+<div class="w-full bg-petrikcream py-3">
   <Container>
     <nav
       aria-label={locale === "en" ? "Main menu" : "Főmenü"}
       class="flex flex-col lg:flex-row lg:items-center lg:justify-between"
     >
       <div class="flex items-center justify-between">
-        <a href={localizedHref(locale, "/", TRANSLATIONS)}>
+        <a href={localizedHref(locale, "/", TRANSLATIONS)} aria-label={t("site.name")}>
           <Logo alt={t("site.logoAlt")} class="h-auto w-50" />
         </a>
         <button
           id="mobile-menu-button"
           type="button"
-          class="cursor-pointer p-2 text-black/60 lg:hidden"
+          class="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-petriksoft transition-colors hover:bg-petriktint hover:text-petrikink lg:hidden"
           aria-label={t("nav.openMenu")}
           aria-expanded="false"
           aria-controls="mobile-menu"
         >
-          <Menu className="icon-open size-7" />
-          <X className="icon-close size-7" />
+          <Menu className="icon-open size-6" aria-hidden="true" />
+          <X className="icon-close size-6" aria-hidden="true" />
         </button>
       </div>
 
-      <div id="mobile-menu" class="mt-4 hidden max-h-[calc(100vh-8rem)] overflow-y-auto lg:hidden">
-        <ul class="flex flex-col text-base">
+      <div id="mobile-menu" class="mt-4 hidden max-h-[calc(100vh-8rem)] overflow-y-auto rounded-3xl bg-petrikbg p-3 lg:hidden">
+        <ul class="flex flex-col gap-1 text-base">
           {
             menu.map((item) => (
-              <li class="border-b border-black/10">
+              <li>
                 {"children" in item ? (
                   <details class="group">
                     <summary
                       class:list={[
-                        "flex w-full cursor-pointer list-none items-center justify-between py-3 [&::-webkit-details-marker]:hidden",
+                        "flex w-full cursor-pointer list-none items-center justify-between rounded-xl px-3 py-3 transition-colors [&::-webkit-details-marker]:hidden",
                         hasActiveChild(item)
-                          ? "font-semibold text-petrikaccentdark"
-                          : "text-black/60",
+                          ? "bg-petrikink font-semibold text-petrikcard"
+                          : "text-petriksoft hover:bg-petriktint",
                       ]}
                     >
                       {item.label}
                       <ChevronDown
                         size={16}
-                        className="transition-transform group-open:rotate-180"
+                        className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
                       />
                     </summary>
-                    <ul class="pb-2 pl-4">
+                    <ul class="pb-2 pl-2">
                       {item.children.map((child) => (
                         <li>
                           <a
                             href={localizedHref(locale, child.href, TRANSLATIONS)}
                             aria-current={isActive(child) ? "page" : undefined}
                             class:list={[
-                              "block py-2",
+                              "block rounded-xl px-3 py-2",
                               isActive(child)
-                                ? "font-semibold text-petrikaccentdark"
-                                : "text-black/60",
+                                ? "bg-petrikink font-semibold text-petrikcard"
+                                : "text-petriksoft hover:bg-petriktint",
                             ]}
                           >
                             {child.label}
@@ -93,8 +93,10 @@ const hasActiveChild = (item: MenuItem) =>
                     href={localizedHref(locale, item.href, TRANSLATIONS)}
                     aria-current={isActive(item) ? "page" : undefined}
                     class:list={[
-                      "block py-3",
-                      isActive(item) ? "font-semibold text-petrikaccentdark" : "text-black/60",
+                      "block rounded-xl px-3 py-2.5",
+                      isActive(item)
+                        ? "bg-petrikink font-semibold text-petrikcard"
+                        : "text-petriksoft hover:bg-petriktint",
                     ]}
                   >
                     {item.label}
@@ -108,14 +110,14 @@ const hasActiveChild = (item: MenuItem) =>
           {
             upperLinks.map((link) => (
               <li>
-                <a href={localizedHref(locale, link.href, TRANSLATIONS)} class="block py-2 text-black/60">
+                <a href={localizedHref(locale, link.href, TRANSLATIONS)} class="block rounded-lg px-3 py-2 text-petriksoft hover:bg-petriklinesoft/60">
                   {t(link.key)}
                 </a>
               </li>
             ))
           }
         </ul>
-        <div class="mt-2 flex items-center gap-4 text-black/60">
+        <div class="mt-2 flex items-center gap-4 text-petriksoft">
           <a href={socialLinks.facebook} aria-label="Facebook">
             <FacebookOutline size={20} />
           </a>
@@ -127,7 +129,7 @@ const hasActiveChild = (item: MenuItem) =>
       </div>
 
       <div class="hidden items-center gap-6 lg:flex">
-        <ul class="flex items-center gap-6 text-sm">
+        <ul class="flex items-center gap-1 text-sm">
           {
             menu.map((item, index) => (
               <li class="relative">
@@ -135,10 +137,10 @@ const hasActiveChild = (item: MenuItem) =>
                   <details class="group" data-desktop-nav-details>
                     <summary
                       class:list={[
-                        "my-2 flex cursor-pointer list-none items-center gap-1 border-b-2 transition-colors duration-200 hover:border-petrikaccent [&::-webkit-details-marker]:hidden",
+                        "my-1 flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-2 transition-colors duration-200 [&::-webkit-details-marker]:hidden",
                         hasActiveChild(item)
-                          ? "border-petrikaccent text-petrikaccentdark"
-                          : "border-transparent text-black/60",
+                          ? "bg-petrikink text-petrikcard hover:bg-petrikaccentdark"
+                          : "text-petriksoft hover:bg-petriktint hover:text-petrikink",
                       ]}
                     >
                       {item.label}
@@ -149,7 +151,7 @@ const hasActiveChild = (item: MenuItem) =>
                     </summary>
                     <ul
                       class:list={[
-                        "invisible absolute top-8 z-50 w-60 translate-y-1 scale-[0.98] rounded-lg bg-white/95 p-2 text-left opacity-0 shadow-md transition-[opacity,transform] duration-150 ease-out group-open:visible group-open:translate-y-0 group-open:scale-100 group-open:opacity-100 motion-reduce:transition-none",
+                        "invisible absolute top-11 z-50 w-60 rounded-2xl bg-petrikcard p-2 text-left opacity-0 transition-opacity duration-150 group-open:visible group-open:opacity-100 motion-reduce:transition-none",
                         index >= menu.length - 2 ? "right-0" : "left-0",
                       ]}
                     >
@@ -159,10 +161,10 @@ const hasActiveChild = (item: MenuItem) =>
                             href={localizedHref(locale, child.href, TRANSLATIONS)}
                             aria-current={isActive(child) ? "page" : undefined}
                             class:list={[
-                              "block w-full cursor-pointer rounded-lg px-5 py-1.5 hover:bg-petrikpale/20",
+                              "block w-full cursor-pointer rounded-lg px-3 py-2 hover:bg-petriktint",
                               isActive(child)
                                 ? "font-semibold text-petrikaccentdark"
-                                : "text-black/60",
+                                : "text-petriksoft hover:text-petrikink",
                             ]}
                           >
                             {child.label}
@@ -176,10 +178,10 @@ const hasActiveChild = (item: MenuItem) =>
                     href={localizedHref(locale, item.href, TRANSLATIONS)}
                     aria-current={isActive(item) ? "page" : undefined}
                     class:list={[
-                      "my-2 flex cursor-pointer items-center gap-1 border-b-2 transition-colors duration-200 hover:border-petrikaccent",
+                      "my-1 flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-2 transition-colors duration-200",
                       isActive(item)
-                        ? "border-petrikaccent text-petrikaccentdark"
-                        : "border-transparent text-black/60",
+                        ? "bg-petrikink text-petrikcard hover:bg-petrikaccentdark"
+                        : "text-petriksoft hover:bg-petriktint hover:text-petrikink",
                     ]}
                   >
                     {item.label}

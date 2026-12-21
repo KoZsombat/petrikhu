@@ -4,18 +4,18 @@ export function LanguageSwitch() {
   const { lang, setLang } = useI18n();
 
   return (
-    <span className="inline-flex overflow-hidden rounded-md border border-line" aria-label="Language">
+    <span className="inline-flex items-center gap-0.5 rounded-full bg-cream p-0.5" aria-label="Language">
       {(["hu", "en"] as const).map((code) => (
         <button
           key={code}
           type="button"
           onClick={() => setLang(code)}
           lang={code}
-          className={
+          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
             lang === code
-              ? "bg-tint px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-dark"
-              : "bg-transparent px-2 py-1 text-[11px] font-semibold tracking-wide text-faint"
-          }
+              ? "bg-petrikink text-petrikcard"
+              : "text-soft hover:bg-tint hover:text-ink"
+          }`}
         >
           {code.toUpperCase()}
         </button>

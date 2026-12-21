@@ -17,13 +17,13 @@ const { heading, rows, class: className = "" } = Astro.props;
 
 <section data-component="facts" class:list={[" ", className]}>
   <Container>
-    {heading && <h2 class="mb-6 font-display text-2xl font-bold text-balance">{heading}</h2>}
-    <dl>
+    {heading && <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{heading}</h2>}
+    <dl class="grid gap-2">
       {
         rows.map((row) => (
-          <div class="grid gap-1 border-t border-petrikline py-3.5 text-[14.5px] last:border-b sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-6">
-            <dt class="font-semibold text-petrikink">{row.label}</dt>
-            <dd class="text-petriksoft">{row.value}</dd>
+          <div class="grid gap-1 rounded-2xl bg-petrikbg px-5 py-4 sm:grid-cols-3 sm:gap-6">
+            <dt class="font-medium text-petrikink">{row.label}</dt>
+            <dd class="text-petriksoft sm:col-span-2">{row.value}</dd>
           </div>
         ))
       }

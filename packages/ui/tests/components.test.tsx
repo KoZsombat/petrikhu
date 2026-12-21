@@ -28,6 +28,7 @@ describe("shared Button", () => {
     expect(html).toContain("disabled");
     expect(html).toContain("bg-accent");
     expect(html).toContain("text-white");
+    expect(html).toContain("rounded-full");
     expect(html).toContain("Mentés");
   });
 
@@ -72,7 +73,7 @@ describe("shared form primitives", () => {
     expect(html).toContain('id="email-error"');
     expect(html).toContain('role="alert"');
     expect(html).toContain("Hibás cím");
-    expect(html).toContain("border-line");
+    expect(html).toContain("bg-cream");
   });
 
   test("Field supports div mode and omits empty errors", () => {
@@ -95,7 +96,7 @@ describe("shared form primitives", () => {
     );
     expect(select).toContain("<select");
     expect(select).toContain('aria-label="Szerepkör"');
-    expect(select).toContain("border-line");
+    expect(select).toContain("bg-cream");
     expect(select).toContain("Szerző");
 
     const textarea = renderToStaticMarkup(<Textarea rows={4} defaultValue="Szöveg" />);
@@ -108,15 +109,16 @@ describe("shared form primitives", () => {
   test("Input web variant matches the public site control", () => {
     const html = renderToStaticMarkup(<Input type="search" variant="web" defaultValue="q" />);
     expect(html).toContain('type="search"');
-    expect(html).toContain("bg-petrikcard");
-    expect(html).toContain("border-petrikline");
+    expect(html).toContain("bg-petrikbg");
+    expect(html).not.toContain("border-petrikline");
+    expect(html).toContain("rounded-xl");
     expect(html).toContain('value="q"');
   });
 
   test("FormError renders alerts and empties for no child", () => {
     const html = renderToStaticMarkup(<FormError>Mentési hiba</FormError>);
     expect(html).toContain('role="alert"');
-    expect(html).toContain("border-danger-line");
+    expect(html).toContain("bg-danger-soft");
     expect(html).toContain("text-danger");
     expect(html).toContain("Mentési hiba");
     expect(renderToStaticMarkup(<FormError>{null}</FormError>)).toBe("");
@@ -139,6 +141,7 @@ describe("shared layout and feedback primitives", () => {
 
     const tag = renderToStaticMarkup(<Badge variant="tag">12 elismerés</Badge>);
     expect(tag).toContain("text-petrikaccentdark");
+    expect(tag).not.toContain("uppercase");
 
     const outline = renderToStaticMarkup(<Badge variant="outline">PDF</Badge>);
     expect(outline).toContain("px-2 py-0.5");
@@ -152,7 +155,8 @@ describe("shared layout and feedback primitives", () => {
       </Panel>,
     );
     expect(admin).toContain("<section");
-    expect(admin).toContain("border-line-soft");
+    expect(admin).not.toContain("border-line-soft");
+    expect(admin).toContain("rounded-3xl");
     expect(admin).toContain("bg-surface");
 
     const card = renderToStaticMarkup(
@@ -161,8 +165,9 @@ describe("shared layout and feedback primitives", () => {
       </Panel>,
     );
     expect(card).toContain("<article");
-    expect(card).toContain("border-petrikline");
+    expect(card).not.toContain("border-petrikline");
     expect(card).toContain("bg-petrikcard");
+    expect(card).toContain("rounded-2xl");
     expect(card).toContain("p-8");
   });
 

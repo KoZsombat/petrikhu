@@ -9,8 +9,8 @@ const { html, variant = "default", class: className = "" } = Astro.props;
 
 const variantClass = {
   default: "",
-  bare: "text-[15.5px] leading-relaxed [&_p+p]:mt-3",
-  post: "text-[17.5px] leading-[1.75]",
+  bare: "text-base leading-relaxed [&_p+p]:mt-3",
+  post: "text-lg leading-relaxed",
 }[variant];
 ---
 

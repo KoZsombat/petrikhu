@@ -32,20 +32,20 @@ const COLUMNS: Record<2 | 3 | 4, string> = {
   4: "grid-cols-1 sm:grid-cols-2 md:grid-cols-4",
 };
 
-const CARD = "relative rounded-xl border border-petrikline bg-petrikcard";
+const CARD = "relative rounded-3xl bg-petrikbg";
 const STRETCH = "after:absolute after:inset-0 after:content-['']";
 const CARD_FOCUS =
   "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-petrikaccent";
 
 const items = props.limit === undefined ? props.items : props.items.slice(0, Math.max(0, props.limit));
 const isEnglish = Astro.url.pathname.startsWith("/en");
-const detailLabel = isEnglish ? "DETAILS →" : "RÉSZLETEK →";
+const detailLabel = isEnglish ? "Details" : "Részletek";
 ---
 
 <section data-component="cards" data-variant={props.variant}>
   <Container>
     {props.heading && (
-      <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance">{props.heading}</h2>
+      <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{props.heading}</h2>
     )}
     <ul class:list={["grid gap-4", COLUMNS[props.columns ?? 3]]}>
       {
@@ -55,8 +55,8 @@ const detailLabel = isEnglish ? "DETAILS →" : "RÉSZLETEK →";
               <article
                 class:list={[
                   CARD,
-                  "flex w-full flex-col items-start p-[22px]",
-                  Boolean(item.href) && "motion-safe:transition-shadow hover:shadow-md",
+                  "flex w-full flex-col items-start p-5",
+                  Boolean(item.href) && "transition-colors hover:bg-petriktint",
                   Boolean(item.href) && CARD_FOCUS,
                 ]}
               >
@@ -65,18 +65,20 @@ const detailLabel = isEnglish ? "DETAILS →" : "RÉSZLETEK →";
                     <DateTag date={item.date} />
                   </div>
                 )}
-                {item.eyebrow && <p class="petrik-eyebrow mb-2">{item.eyebrow}</p>}
-                <h3 class="font-display text-[17px] font-semibold leading-snug">{item.title}</h3>
-                {item.text && <p class="mt-2 whitespace-pre-line text-sm leading-[1.55] text-petriksoft">{item.text}</p>}
+                {item.eyebrow && !/^\d+$/.test(item.eyebrow) && (
+                  <p class="mb-2 font-body text-sm font-medium text-petrikfaint">{item.eyebrow}</p>
+                )}
+                <h3 class="font-display text-lg font-semibold leading-snug text-petrikink">{item.title}</h3>
+                {item.text && <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-petriksoft">{item.text}</p>}
                 {item.href && (
                   <a
                     href={item.href}
                     class:list={[
-                      "petrik-eyebrow mt-auto pt-4 font-medium hover:underline",
+                      "mt-auto pt-4 text-sm font-semibold text-petrikaccentdark hover:underline",
                       STRETCH,
                     ]}
                   >
-                    {item.linkLabel ?? detailLabel}
+                    {(item.linkLabel ?? detailLabel).replace(/\s*→\s*$/, "")}
                   </a>
                 )}
               </article>
@@ -87,17 +89,17 @@ const detailLabel = isEnglish ? "DETAILS →" : "RÉSZLETEK →";
         props.variant === "person" &&
           (items as PersonItem[]).map((item) => (
             <li class="flex">
-              <article class:list={[CARD, "flex w-full items-start gap-4 p-[22px]"]}>
+              <article class:list={[CARD, "flex w-full items-start gap-4 p-5"]}>
                 <img
                   src={item.photo ?? "/img/teacher-placeholder.png"}
                   alt={isEnglish ? `${item.name} portrait` : `${item.name} fényképe`}
                   loading="lazy"
-                  class="h-20 w-[3.375rem] shrink-0 rounded-lg object-cover"
+                  class="h-20 w-14 shrink-0 rounded-2xl object-cover"
                 />
                 <div class="min-w-0">
-                  <h3 class="font-body text-base font-semibold leading-snug">{item.name}</h3>
-                  {item.role && <p class="petrik-eyebrow mt-1">{item.role}</p>}
-                  <div class="mt-2 space-y-0.5 text-[13px] leading-normal text-petriksoft">
+                  <h3 class="font-body text-base font-semibold leading-snug text-petrikink">{item.name}</h3>
+                  {item.role && <p class="mt-1 font-body text-sm font-medium text-petrikfaint">{item.role}</p>}
+                  <div class="mt-2 space-y-0.5 text-sm leading-normal text-petriksoft">
                     {item.room && <p class="whitespace-pre-line">{item.room}</p>}
                     {item.phone && (
                       <p>

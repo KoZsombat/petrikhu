@@ -31,9 +31,9 @@
   --color-ink: #16211d;
   --color-soft: #48524b;
   --color-faint: #5f675f;
-  --color-cream: #f1ebdf;
+  --color-cream: #f2f4f3;
   --color-surface: #ffffff;
-  --color-tint: #eef4ea;
+  --color-tint: #e2f1ed;
   --color-accent: #2b8272;
   --color-accent-dark: #1d5d51;
   --color-line: rgba(22, 33, 29, 0.18);
@@ -44,21 +44,21 @@
   --color-warning: #8a5a00;
   --color-warning-soft: #fbf3e0;
 
-  --color-petrikbg: #f7f4ec;
+  --color-petrikbg: #f2f4f3;
   --color-petrikcard: #ffffff;
   --color-petrikink: #16211d;
-  --color-petriksoft: #48524b;
-  --color-petrikfaint: #5f675f;
-  --color-petrikcream: #fbfaf6;
+  --color-petriksoft: #4f5957;
+  --color-petrikfaint: #66706e;
+  --color-petrikcream: #ffffff;
   --color-petrikaccent: #2b8272;
   --color-petrikaccentdark: #1d5d51;
-  --color-petriktint: #eef4ea;
+  --color-petriktint: #e2f1ed;
   --color-petrikpale: #85c1b6;
   --color-petriklight: #b1d258;
-  --color-petrikline: rgba(22, 33, 29, 0.14);
-  --color-petriklinesoft: rgba(22, 33, 29, 0.08);
-  --color-petriklink: rgba(251, 250, 246, 0.78);
+  --color-petrikline: #e3e6e5;
+  --color-petriklinesoft: #eceeee;
+  --color-petriklink: rgba(255, 255, 255, 0.78);
 
-  --font-display: "Newsreader", Georgia, serif;
+  --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }

@@ -46,10 +46,10 @@ const {
                   href={filter.href}
                   aria-current={filter.active ? "true" : undefined}
                   class:list={[
-                    "inline-block rounded-full border px-4 py-1.5 text-sm font-medium",
+                    "inline-block rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                     filter.active
-                      ? "border-petrikaccent bg-petrikaccent text-petrikcard"
-                      : "border-petrikline bg-petrikcard text-petrikink hover:border-petrikaccent",
+                      ? "bg-petrikink text-petrikcard"
+                      : "bg-petrikbg text-petrikink hover:bg-petriktint",
                   ]}
                 >
                   {filter.label}
@@ -65,9 +65,9 @@ const {
       rows.length === 0 ? (
         <p class="py-10 text-center text-sm text-petriksoft">{emptyLabel}</p>
       ) : (
-        <ul>
+        <ul class="grid gap-4">
           {rows.map((row) => (
-            <li class="border-t border-petrikline last:border-b">
+            <li>
               <NewsRow row={row} />
             </li>
           ))}

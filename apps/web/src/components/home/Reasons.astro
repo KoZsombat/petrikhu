@@ -1,5 +1,4 @@
 ---
-import { Blocks, Clock, Globe, Sparkle, User, Users } from "lucide-react";
 import { translator, type Locale } from "../../lib/i18n";
 
 interface Props {
@@ -9,33 +8,23 @@ interface Props {
 const { locale } = Astro.props;
 const t = translator(locale);
 
-const REASONS = [
-  { Icon: Sparkle, n: 1 },
-  { Icon: Blocks, n: 2 },
-  { Icon: Globe, n: 3 },
-  { Icon: Users, n: 4 },
-  { Icon: Clock, n: 5 },
-  { Icon: User, n: 6 },
-] as const;
+const REASONS = [1, 2, 3, 4, 5, 6] as const;
 ---
 
 <section class="min-h-max w-full max-w-screen overflow-x-hidden bg-petrikcream ">
-  <div class="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-5 sm:px-10">
-    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-balance text-petrikink md:text-4xl">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 sm:px-10">
+    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-balance text-petrikink md:text-4xl">
       {t("home.whyUs")}
     </h2>
   </div>
-  <div class="mx-auto mt-10 grid w-full max-w-[1240px] grid-cols-1 gap-x-10 gap-y-12 px-5 sm:px-10 md:grid-cols-3">
+  <div class="mx-auto mt-10 grid w-full max-w-7xl grid-cols-1 gap-x-10 gap-y-8 px-5 sm:px-10 md:grid-cols-3">
     {
-      REASONS.map(({ Icon, n }) => (
-        <article class="flex w-full flex-col items-center text-center md:items-start md:text-start">
-          <div class="flex size-12 items-center justify-center rounded-full bg-petriktint text-petrikaccentdark">
-            <Icon size={24} strokeWidth={1.5} />
-          </div>
-          <h3 class="mt-6 font-display text-xl font-semibold text-petrikink">
+      REASONS.map((n) => (
+        <article class="flex w-full flex-col rounded-3xl bg-petriktint p-6">
+          <h3 class="font-display text-xl font-semibold leading-snug text-petrikink">
             {t(`home.reason${n}Title`)}
           </h3>
-          <p class="mt-4 font-body text-[15px] leading-relaxed text-petriksoft">
+          <p class="mt-2.5 font-body text-base leading-relaxed text-petriksoft">
             {t(`home.reason${n}Text`)}
           </p>
         </article>

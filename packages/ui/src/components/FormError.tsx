@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 const FORM_ERROR =
-  "rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger";
+  "rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger";
 
 export interface FormErrorProps {
   children?: ReactNode;

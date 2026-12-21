@@ -22,7 +22,7 @@ export function DocumentField({ value, onChange }: Props) {
   return (
     <div className="flex flex-col gap-2.5">
       {value ? (
-        <div className="flex items-center gap-3 rounded-lg border border-line-soft bg-cream px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-2xl bg-cream px-3.5 py-3">
           <FileText className="size-5 shrink-0 text-accent-dark" aria-hidden />
           <a className="min-w-0 flex-1 truncate text-[13px] font-medium underline underline-offset-2" href={value} target="_blank" rel="noreferrer">
             {fileName(value)}

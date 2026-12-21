@@ -197,7 +197,7 @@ export function MediaPickerDialog({
             {items.map((item) => (
               <button
                 key={item.id}
-                className="flex items-center gap-3 rounded-lg border border-line-soft bg-cream px-3 py-2.5 text-left transition hover:border-accent hover:bg-surface"
+                className="flex items-center gap-3 rounded-2xl bg-cream px-3.5 py-3 text-left transition-colors hover:bg-petriktint"
                 type="button"
                 title={item.name}
                 onClick={() => pick(item)}
@@ -213,10 +213,10 @@ export function MediaPickerDialog({
             {items.map((item) => (
               <button
                 key={item.id}
-                className={`relative overflow-hidden rounded-lg border p-0 text-left transition ${
+                className={`relative overflow-hidden rounded-2xl p-0 text-left transition-colors ${
                   selected.has(item.url)
-                    ? "border-accent shadow-[0_0_0_2px_rgba(43,130,114,0.3)]"
-                    : "border-line-soft hover:border-accent hover:shadow-[0_0_0_2px_rgba(43,130,114,0.18)]"
+                    ? "bg-petriktint outline-2 outline-offset-2 outline-petrikaccentdark"
+                    : "bg-cream hover:bg-petriktint"
                 }`}
                 type="button"
                 title={item.name}
@@ -237,14 +237,14 @@ export function MediaPickerDialog({
 
         {hasMore ? (
           <div className="flex justify-center">
-            <button className="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-semibold text-soft transition hover:border-accent hover:text-ink" type="button" onClick={() => void refresh()}>
+            <button className="rounded-full bg-petrikbg px-4 py-2 text-xs font-semibold text-soft transition-colors hover:bg-petriktint hover:text-ink" type="button" onClick={() => void refresh()}>
               Továbbiak betöltése
             </button>
           </div>
         ) : null}
 
         {multiple ? (
-          <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream p-3">
             <span className={muted}>{selected.size} kép kiválasztva</span>
             <Button
               variant="primary"

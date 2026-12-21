@@ -7,29 +7,29 @@ interface Props {
   detailsLabel?: string;
 }
 
-const { item, detailsLabel = "Részletek →" } = Astro.props;
+const { item, detailsLabel = "Részletek" } = Astro.props;
 ---
 
-<article class="flex flex-col overflow-hidden rounded-xl border border-black/5 bg-petrikcard shadow-sm">
-  <div class="relative h-44 border-b-4 border-petrikaccent">
+<article class="flex flex-col rounded-3xl bg-petrikbg p-2">
+  <div class="relative h-44 overflow-hidden rounded-2xl bg-petriklinesoft">
     <img
       src={item.image?.src ?? "/img/hero-640.webp"}
       alt={item.image?.alt ?? ""}
       loading="lazy"
       class="size-full object-cover"
     />
-    <span class="absolute left-4 top-4">
+    <span class="absolute left-3 top-3">
       <DateTag date={item.date} />
     </span>
   </div>
-  <div class="flex flex-1 flex-col gap-2 p-5">
-    <h3 class="font-display text-lg font-semibold text-petrikink">{item.title}</h3>
-    <p class="line-clamp-4 font-body text-[15px] leading-relaxed text-petriksoft">
+  <div class="flex flex-1 flex-col gap-2 p-4 pt-3">
+    <h3 class="font-display text-lg font-semibold leading-snug text-petrikink">{item.title}</h3>
+    <p class="line-clamp-3 font-body text-sm leading-relaxed text-petriksoft">
       {item.excerpt}
     </p>
     <a
       href={item.href}
-      class="mt-auto pt-4 text-xs font-semibold uppercase tracking-wider text-petrikaccentdark"
+      class="mt-auto pt-4 text-sm font-semibold text-petrikaccentdark hover:underline"
     >
       {detailsLabel}
     </a>

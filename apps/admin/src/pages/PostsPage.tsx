@@ -473,6 +473,7 @@ export function PostsPage() {
         <span className="flex items-center gap-2">
           <Search className="size-3.5 text-faint" aria-hidden />
           <Input
+            className="bg-surface"
             type="search"
             value={query}
             placeholder="Cím / slug / kategória / szerző"
