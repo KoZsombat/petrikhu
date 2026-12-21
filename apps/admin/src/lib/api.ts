@@ -51,22 +51,7 @@ const publicCountsSchema = z.object({
 });
 
 export async function publicCounts(): Promise<z.infer<typeof publicCountsSchema>> {
-  const [postList, teacherList, library] = await Promise.all([
-    api(z.object({ total: z.number() }), "/api/posts?limit=1"),
-    api(z.array(z.object({ id: z.string() })), "/api/teachers"),
-    api(
-      z.object({
-        categories: z.array(z.object({ docs: z.array(z.object({ id: z.string() })) })),
-      }),
-      "/api/documents",
-    ),
-  ]);
-
-  return publicCountsSchema.parse({
-    posts: postList.total,
-    teachers: teacherList.length,
-    documents: library.categories.reduce((sum, c) => sum + c.docs.length, 0),
-  });
+  return api(publicCountsSchema, "/api/stats");
 }
 
 export class ApiError extends Error {

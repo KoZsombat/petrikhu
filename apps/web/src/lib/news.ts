@@ -1,3 +1,4 @@
+import { safeMediaReference } from "@petrikhu/contracts";
 import type { PostSummary } from "./api";
 import { dateTag } from "./format";
 import type { Locale } from "./i18n";
@@ -24,12 +25,13 @@ export function firstBodyImage(...contents: Array<string | null | undefined>) {
 export const PER_PAGE = 10;
 
 export function toNewsRow(post: PostSummary, locale: Locale = "hu"): NewsRowData {
+  const image = safeMediaReference(post.image);
   return {
     title: post.title,
     excerpt: post.excerpt,
     date: dateTag(post.publishedAt, locale),
     category: post.category || undefined,
-    image: post.image ? { src: post.image, alt: post.title } : undefined,
+    image: image ? { src: image, alt: post.title } : undefined,
     href: `/hirek/${post.slug}`,
   };
 }

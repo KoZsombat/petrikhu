@@ -1,9 +1,18 @@
 import { and, count, desc, eq, ilike, like, notLike } from "drizzle-orm";
 import type { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { db } from "../db";
 import { media } from "../db/schema";
 import { deleteOr404 } from "../lib/http";
+import {
+  contentDisposition,
+  isAllowedMediaType,
+  isInlineMediaType,
+  MAX_MEDIA_BYTES,
+  MEDIA_BODY_OVERHEAD_BYTES,
+} from "../lib/media-policy";
 import { mediaPath } from "../lib/media-url";
+import { containsLikePattern } from "../lib/search";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
 
@@ -22,24 +31,10 @@ const toMediaItem = (row: {
   createdAt: row.createdAt.toISOString(),
 });
 
-const MAX_BYTES = 25 * 1024 * 1024;
-const MIME_TYPES: Record<string, true> = {
-  "image/jpeg": true,
-  "image/png": true,
-  "image/webp": true,
-  "image/avif": true,
-  "image/gif": true,
-  "image/bmp": true,
-  "application/pdf": true,
-  "application/msword": true,
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": true,
-  "application/vnd.ms-excel": true,
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": true,
-  "application/vnd.ms-powerpoint": true,
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation": true,
-  "text/plain": true,
-  "text/csv": true,
-  "application/zip": true,
+const parseCount = (value: string | undefined, fallback: number, minimum: number, maximum: number): number => {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < minimum) return fallback;
+  return Math.min(maximum, parsed);
 };
 
 export const registerMediaRoutes = (app: Hono) => {
@@ -51,14 +46,24 @@ export const registerMediaRoutes = (app: Hono) => {
       return c.json({ error: "Image not found" }, 404);
     }
 
-    return new Response(new Uint8Array(row.data), {
-      headers: {
-        "content-type": row.mime,
-        "content-length": String(row.size),
-        "cache-control": "public, max-age=31536000, immutable",
-        etag: `"${row.id}"`,
-      },
-    });
+    const etag = `"${row.id}"`;
+    const headers: Record<string, string> = {
+      "content-type": row.mime,
+      "content-length": String(row.size),
+      "cache-control": "public, max-age=31536000, immutable",
+      "content-disposition": contentDisposition(row.name, row.mime),
+      "x-content-type-options": "nosniff",
+      etag,
+    };
+    if (!isInlineMediaType(row.mime)) {
+      headers["content-security-policy"] = "sandbox; default-src 'none'";
+    }
+
+    if (c.req.header("if-none-match") === etag) {
+      return new Response(null, { status: 304, headers });
+    }
+
+    return new Response(row.data, { headers });
   });
 
   app.get(
@@ -66,15 +71,15 @@ export const registerMediaRoutes = (app: Hono) => {
     requirePermission("media.view"),
     async (c) => {
       const kind = c.req.query("kind") === "document" ? "document" : "image";
-      const limit = Math.min(120, Math.max(1, Number(c.req.query("limit")) || 60));
-      const offset = Math.max(0, Number(c.req.query("offset")) || 0);
+      const limit = parseCount(c.req.query("limit"), 60, 1, 120);
+      const offset = parseCount(c.req.query("offset"), 0, 0, 100_000);
       const q = c.req.query("q")?.trim();
 
       const filters = and(
         kind === "document"
           ? notLike(media.mime, "image/%")
           : like(media.mime, "image/%"),
-        q ? ilike(media.name, `%${q}%`) : undefined,
+        q ? ilike(media.name, containsLikePattern(q)) : undefined,
       );
 
       const [rows, totalRows] = await Promise.all([
@@ -103,15 +108,11 @@ export const registerMediaRoutes = (app: Hono) => {
   app.post(
     "/api/admin/media",
     requirePermission("media.upload"),
+    bodyLimit({
+      maxSize: MAX_MEDIA_BYTES + MEDIA_BODY_OVERHEAD_BYTES,
+      onError: (c) => c.json({ error: "File is larger than 25 MB" }, 413),
+    }),
     async (c) => {
-      const contentLength = c.req.header("content-length");
-      if (
-        contentLength &&
-        Number(contentLength) > MAX_BYTES + 1024 * 1024
-      ) {
-        return c.json({ error: "File is larger than 25 MB" }, 413);
-      }
-
       const body = await c.req.parseBody();
       const file = body.file;
 
@@ -119,14 +120,14 @@ export const registerMediaRoutes = (app: Hono) => {
         return c.json({ error: "Missing file" }, 400);
       }
 
-      if (!Object.hasOwn(MIME_TYPES, file.type)) {
+      if (!isAllowedMediaType(file.type)) {
         return c.json(
           { error: "Only images and common document types are allowed" },
           415,
         );
       }
 
-      if (file.size > MAX_BYTES) {
+      if (file.size > MAX_MEDIA_BYTES) {
         return c.json({ error: "File is larger than 25 MB" }, 413);
       }
 

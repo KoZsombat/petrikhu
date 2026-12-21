@@ -9,7 +9,9 @@ import {
   notifySubmitted,
 } from "../lib/notify";
 import { relativizeMedia, relativizeMediaList } from "../lib/media-url";
+import { boundedOffset, sanitizePostUpdate } from "../lib/post-helpers";
 import { sanitizePostHtml } from "../lib/sanitize";
+import { containsLikePattern } from "../lib/search";
 import { actorFrom, requireActor } from "../middleware/auth";
 import {
   adminPostListQuerySchema,
@@ -32,7 +34,22 @@ type PostRow = typeof posts.$inferSelect;
 
 const iso = (value: Date | null) => value?.toISOString() ?? null;
 
-const publicPostBase = (post: PostRow) => ({
+const publicPostColumns = {
+  id: posts.id,
+  title: posts.title,
+  slug: posts.slug,
+  excerpt: posts.excerpt,
+  category: posts.category,
+  image: posts.image,
+  gallery: posts.gallery,
+  publishedAt: posts.publishedAt,
+  createdAt: posts.createdAt,
+  updatedAt: posts.updatedAt,
+};
+
+type PublicPostRow = Pick<PostRow, keyof typeof publicPostColumns>;
+
+const publicPostBase = (post: PublicPostRow) => ({
   id: post.id,
   title: post.title,
   slug: post.slug,
@@ -166,7 +183,9 @@ const missing = (permission: Permission) => ({
 
 export const registerPostRoutes = (app: Hono) => {
   app.get("/api/posts", validateQuery(postListQuerySchema), async (c) => {
-    const { limit, offset, category, q } = c.req.valid("query");
+    const { limit, offset: rawOffset, category, q } = c.req.valid("query");
+    const offset = boundedOffset(rawOffset);
+    const pattern = q ? containsLikePattern(q) : null;
 
     const where = and(
       eq(posts.status, "published"),
@@ -176,12 +195,14 @@ export const registerPostRoutes = (app: Hono) => {
             arrayContains(posts.extraCategories, [category]),
           )
         : undefined,
-      q ? or(ilike(posts.title, `%${q}%`), ilike(posts.content, `%${q}%`)) : undefined,
+      pattern
+        ? or(ilike(posts.title, pattern), ilike(posts.content, pattern))
+        : undefined,
     );
 
     const [rows, totalRows] = await Promise.all([
       db
-        .select()
+        .select(publicPostColumns)
         .from(posts)
         .where(where)
         .orderBy(desc(sql`coalesce(${posts.publishedAt}, ${posts.createdAt})`))
@@ -283,8 +304,8 @@ export const registerPostRoutes = (app: Hono) => {
 
   app.post(
     "/api/admin/posts",
-    validateJson(postInputSchema),
     requireActor,
+    validateJson(postInputSchema),
     async (c) => {
       const actor = actorFrom(c);
       if (!actor.permissions.has("posts.create")) {
@@ -328,8 +349,8 @@ export const registerPostRoutes = (app: Hono) => {
 
   app.put(
     "/api/admin/posts/:id",
-    validateJson(postUpdateSchema),
     requireActor,
+    validateJson(postUpdateSchema),
     async (c) => {
       const actor = actorFrom(c);
 
@@ -365,14 +386,7 @@ export const registerPostRoutes = (app: Hono) => {
         if (conflict) return c.json({ error: "Slug already exists" }, 409);
       }
 
-      const contentHtml =
-        input.content !== undefined
-          ? sanitizePostHtml(input.contentHtml ?? null)
-          : input.contentHtml === undefined
-            ? undefined
-            : sanitizePostHtml(input.contentHtml);
-      const values =
-        contentHtml === undefined ? input : { ...input, contentHtml };
+      const values = sanitizePostUpdate(input);
 
       const reviewerEditing = existing.authorId !== actor.userId;
 
@@ -537,8 +551,8 @@ export const registerPostRoutes = (app: Hono) => {
 
   app.post(
     "/api/admin/posts/:id/review",
-    validateJson(postReviewSchema),
     requireActor,
+    validateJson(postReviewSchema),
     async (c) => {
       const actor = actorFrom(c);
       if (!actor.permissions.has("posts.review")) {

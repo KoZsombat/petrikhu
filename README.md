@@ -87,8 +87,8 @@ admin Vite/Astro use `envDir: "../../"`; no per-app env files.
 | `PORT` | `3001` | API |
 | `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origins: CORS, mutations, better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site not trusted |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@petrik.hu` / dev password | seeded admin (prod refuses dev defaults) |
-| `ADMIN_RESET_PASSWORD` | `false` | reset seeded admin password next boot (once) |
-| `TRUST_PROXY` | `false` | trust `cf-connecting-ip`/`x-forwarded-for` for admin/auth rate limits (only behind overwriting proxy) |
+| `ADMIN_RESET_PASSWORD` | `false` | reset the seeded admin password once (`site_settings` marker) |
+| `TRUST_PROXY` | `false` | trust only `cf-connecting-ip` for admin/auth rate limits (behind one edge overwriting it; `x-forwarded-for` is ignored) |
 | `SEED_DIR` | `apps/api/seed` | optional legacy content seed folder |
 | `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | one-time legacy media/seed backfill |
 | `FILC_API_URL` | `https://filc.petrik.hu/api` | room counts in `/api/stats` |
@@ -236,7 +236,10 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
 - Deployment is a Launchpad compose project: hostnames `petrik.zsombor.dev` (web + `/api` proxy; tunnel
   target `http://web:4321`) and `petrik-admin.zsombor.dev` (admin + `/api` proxy; tunnel target
   `http://admin:80`), via panel Traefik + Cloudflare tunnel or stack `tunnel` (never both); admin
-  behind Cloudflare Access. Prod requires real https `SITE_ORIGIN`/`ADMIN_ORIGIN`, URL-safe
+  behind Cloudflare Access. The public web proxy forwards only allowlisted public GET/HEAD API paths
+  and blocks admin/auth/me/OpenAPI paths; admin nginx overwrites forwarded headers from the edge and
+  the API trusts only edge-overwritten `CF-Connecting-IP`. Prod requires real https
+  `SITE_ORIGIN`/`ADMIN_ORIGIN`, URL-safe
   `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
   `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
   copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI

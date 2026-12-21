@@ -46,7 +46,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       PORT: 3001
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     depends_on:
       db:
         condition: service_healthy
@@ -59,7 +59,7 @@ services:
         VITE_API_URL: http://localhost:3001
         VITE_WEB_URL: http://localhost:3003
     ports:
-      - "3002:80"
+      - "127.0.0.1:3002:80"
     depends_on:
       - api
 
@@ -75,7 +75,7 @@ services:
       HOST: 0.0.0.0
       PORT: 4321
     ports:
-      - "3003:4321"
+      - "127.0.0.1:3003:4321"
     depends_on:
       api:
         condition: service_healthy

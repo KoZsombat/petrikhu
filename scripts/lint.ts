@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join, posix, resolve } from "node:path";
 
 type Finding = { rule: string; file: string; line: number; message: string; fix: string };
 
-const ROOT = process.cwd();
+const ROOT = resolve(import.meta.dir, "..");
 const SKIP_DIRS = new Set(["node_modules", "dist", ".astro", ".git", "seed"]);
 
 function listFiles(dir: string, filter: (rel: string, name: string) => boolean, out: string[] = []): string[] {
@@ -454,7 +454,7 @@ function main() {
     "apps/web/Dockerfile",
     "apps/admin/Dockerfile",
     "apps/api/Dockerfile",
-  ].filter(existsSync);
+  ].filter((file) => existsSync(join(ROOT, file)));
   const commentFiles = [
     ...listFiles("apps", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs|css|astro|html)$/.test(name)),
     ...listFiles("packages", (_rel, name) => /\.(ts|tsx|js|jsx|mjs|cjs|css|astro|html)$/.test(name)),

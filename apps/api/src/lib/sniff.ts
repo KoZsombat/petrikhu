@@ -1,4 +1,3 @@
-
 const startsWith = (
   bytes: Uint8Array,
   signature: readonly number[],
@@ -28,16 +27,85 @@ export const detectMime = (bytes: Uint8Array): string | null => {
   return null;
 };
 
-const ZIP_CONTAINERS: Record<string, true> = {
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": true,
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": true,
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation": true,
+const ZIP_CONTAINERS: Record<string, string[]> = {
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+    "[Content_Types].xml",
+    "word/document.xml",
+  ],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+    "[Content_Types].xml",
+    "xl/workbook.xml",
+  ],
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+    "[Content_Types].xml",
+    "ppt/presentation.xml",
+  ],
 };
 
-const OLE_CONTAINERS: Record<string, true> = {
-  "application/msword": true,
-  "application/vnd.ms-excel": true,
-  "application/vnd.ms-powerpoint": true,
+const OLE_CONTAINERS: Record<string, string> = {
+  "application/msword": "WordDocument",
+  "application/vnd.ms-excel": "Workbook",
+  "application/vnd.ms-powerpoint": "PowerPoint Document",
+};
+
+const readU16 = (bytes: Uint8Array, offset: number): number =>
+  (bytes[offset] ?? 0) | ((bytes[offset + 1] ?? 0) << 8);
+
+const readU32 = (bytes: Uint8Array, offset: number): number =>
+  (bytes[offset] ?? 0) |
+  ((bytes[offset + 1] ?? 0) << 8) |
+  ((bytes[offset + 2] ?? 0) << 16) |
+  ((bytes[offset + 3] ?? 0) << 24);
+
+const zipEntries = (bytes: Uint8Array): Set<string> | null => {
+  if (bytes.length < 22) return null;
+  const minimum = Math.max(0, bytes.length - 65_557);
+  let endOffset = -1;
+  for (let offset = bytes.length - 22; offset >= minimum; offset -= 1) {
+    if (readU32(bytes, offset) === 0x06054b50) {
+      endOffset = offset;
+      break;
+    }
+  }
+  if (endOffset < 0) return null;
+
+  const entries = readU16(bytes, endOffset + 10);
+  const directorySize = readU32(bytes, endOffset + 12);
+  const directoryOffset = readU32(bytes, endOffset + 16);
+  if (directoryOffset + directorySize > bytes.length) return null;
+
+  const names = new Set<string>();
+  let cursor = directoryOffset;
+  for (let index = 0; index < entries; index += 1) {
+    if (cursor + 46 > bytes.length || readU32(bytes, cursor) !== 0x02014b50) {
+      return null;
+    }
+    const nameLength = readU16(bytes, cursor + 28);
+    const extraLength = readU16(bytes, cursor + 30);
+    const commentLength = readU16(bytes, cursor + 32);
+    const nameStart = cursor + 46;
+    const nameEnd = nameStart + nameLength;
+    if (nameEnd > bytes.length) return null;
+    names.add(Buffer.from(bytes.subarray(nameStart, nameEnd)).toString("utf8"));
+    cursor = nameEnd + extraLength + commentLength;
+  }
+  return names;
+};
+
+const hasUtf16Text = (bytes: Uint8Array, text: string): boolean => {
+  const needle = new Uint8Array(text.length * 2);
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    needle[index * 2] = code & 0xff;
+    needle[index * 2 + 1] = code >> 8;
+  }
+  outer: for (let offset = 0; offset <= bytes.length - needle.length; offset += 1) {
+    for (let index = 0; index < needle.length; index += 1) {
+      if (bytes[offset + index] !== needle[index]) continue outer;
+    }
+    return true;
+  }
+  return false;
 };
 
 export const contentMatchesMime = (
@@ -57,10 +125,14 @@ export const contentMatchesMime = (
   const detected = detectMime(bytes);
 
   if (Object.hasOwn(ZIP_CONTAINERS, declared)) {
-    return detected === "application/zip";
+    if (detected !== "application/zip") return false;
+    const entries = zipEntries(bytes);
+    return Boolean(entries && ZIP_CONTAINERS[declared]?.every((name) => entries.has(name)));
   }
   if (Object.hasOwn(OLE_CONTAINERS, declared)) {
-    return detected === "application/x-ole-storage";
+    if (detected !== "application/x-ole-storage" || bytes.length < 512) return false;
+    const marker = OLE_CONTAINERS[declared];
+    return Boolean(marker && hasUtf16Text(bytes, marker));
   }
 
   return detected === declared;

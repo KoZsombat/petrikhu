@@ -10,8 +10,19 @@ export const CATEGORY_PAGES: Record<string, string> = {
   "Versenyeredmény": "/versenyeredmeny",
 };
 
+export const categoryPage = (title: string): string | undefined =>
+  Object.hasOwn(CATEGORY_PAGES, title) ? CATEGORY_PAGES[title] : undefined;
+
 export const categoryHref = (title: string) =>
-  CATEGORY_PAGES[title] ?? `/hirek?kategoria=${encodeURIComponent(title)}`;
+  categoryPage(title) ?? `/hirek?kategoria=${encodeURIComponent(title)}`;
+
+export const MAX_NEWS_PAGE = 1000;
+
+export function parseNewsPage(value: string | null): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(Math.floor(parsed), MAX_NEWS_PAGE);
+}
 
 export const MENUS: Record<Locale, MenuItem[]> = {
   hu: [

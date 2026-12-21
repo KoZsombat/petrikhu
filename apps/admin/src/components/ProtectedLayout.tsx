@@ -1,10 +1,10 @@
-import { Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useNavigate } from "react-router";
 import { authClient } from "../lib/auth-client";
 import { getMyPermissions } from "../lib/api";
 import { PermissionsContext } from "../lib/permissions";
-import { Button } from "@petrikhu/ui";
+import { Button, FormError } from "@petrikhu/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const NAV = [
@@ -24,10 +24,23 @@ const Loading = ({ text }: { text: string }) => (
   </div>
 );
 
+const LoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <div className="grid min-h-screen place-items-center px-6">
+    <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl bg-surface p-8 text-center">
+      <FormError className="w-full">Betöltési hiba</FormError>
+      <Button type="button" onClick={onRetry}>
+        <RefreshCw className="size-4" aria-hidden /> Frissítés
+      </Button>
+    </div>
+  </div>
+);
+
 export function ProtectedLayout() {
   const { data: session, isPending, refetch } = authClient.useSession();
   const [ready, setReady] = useState(false);
   const [permissions, setPermissions] = useState<ReadonlySet<string> | null>(null);
+  const [permissionsError, setPermissionsError] = useState(false);
+  const [permissionsAttempt, setPermissionsAttempt] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,22 +56,30 @@ export function ProtectedLayout() {
   useEffect(() => {
     if (!session?.user.id) {
       setPermissions(null);
+      setPermissionsError(false);
       return;
     }
 
     let active = true;
+    setPermissions(null);
+    setPermissionsError(false);
     void getMyPermissions()
       .then((result) => {
         if (active) setPermissions(new Set(result.permissions));
       })
       .catch(() => {
-        if (active) setPermissions(new Set());
+        if (active) setPermissionsError(true);
       });
 
     return () => {
       active = false;
     };
-  }, [session?.user.id]);
+  }, [session?.user.id, permissionsAttempt]);
+
+  const retryPermissions = () => {
+    setPermissionsError(false);
+    setPermissionsAttempt((value) => value + 1);
+  };
 
   if (isPending || !ready) {
     return <Loading text="Munkamenet ellenőrzése…" />;
@@ -66,6 +87,10 @@ export function ProtectedLayout() {
 
   if (!session) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (permissionsError) {
+    return <LoadError onRetry={retryPermissions} />;
   }
 
   if (!permissions) {

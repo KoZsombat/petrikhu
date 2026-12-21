@@ -1,18 +1,24 @@
 ---
+import { safeMediaReference } from "@petrikhu/contracts";
 import Layout from "../../layouts/Layout.astro";
 import PageHero from "../../components/ui/PageHero.astro";
 import NewsRows, { type NewsFilter } from "../../components/ui/NewsRows.astro";
 import { getPostCategories, getPosts } from "../../lib/api";
 import { PER_PAGE, toNewsRow } from "../../lib/news";
-import { CATEGORY_PAGES, categoryHref } from "../../lib/site";
+import {
+  CATEGORY_PAGES,
+  categoryHref,
+  categoryPage,
+  parseNewsPage,
+} from "../../lib/site";
 
 export const prerender = false;
 
 const params = Astro.url.searchParams;
 const category = params.get("kategoria")?.trim() ?? "";
-const page = Math.max(1, Math.floor(Number(params.get("oldal"))) || 1);
+const page = parseNewsPage(params.get("oldal"));
 
-const dedicated = CATEGORY_PAGES[category];
+const dedicated = categoryPage(category);
 if (dedicated) {
   return Astro.redirect(
     page > 1 ? `${dedicated}?oldal=${page}` : dedicated,
@@ -70,7 +76,7 @@ const nextPath = page < totalPages ? hrefFor(page + 1) : undefined;
   title="Hírek"
   description="Az iskola aktuális hírei, közleményei és eseményei – kategóriák szerint szűrhető lista."
   canonicalPath={canonicalPath}
-  image={posts[0]?.image}
+  image={safeMediaReference(posts[0]?.image) ?? undefined}
   imageAlt={posts[0]?.title}
   prevPath={prevPath}
   nextPath={nextPath}

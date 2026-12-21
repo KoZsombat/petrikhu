@@ -1,24 +1,15 @@
 import { defineMiddleware } from "astro:middleware";
+import {
+  isPublicApiRequest,
+  MAX_PROXY_BODY_BYTES,
+  PROXY_REQUEST_SKIP,
+} from "./lib/api-proxy";
 
 const API_ORIGIN = (
   process.env.API_INTERNAL_URL ?? "http://localhost:3001"
 ).replace(/\/+$/, "");
 
-const REQUEST_SKIP = new Set([
-  "host",
-  "connection",
-  "content-length",
-  "accept-encoding",
-  "transfer-encoding",
-  "keep-alive",
-  "upgrade",
-  "te",
-  "trailer",
-  "proxy-authorization",
-  "proxy-authenticate",
-]);
-
-const RESPONSE_SKIP = new Set([
+const RESPONSE_SKIP = [
   "connection",
   "content-length",
   "content-encoding",
@@ -27,14 +18,23 @@ const RESPONSE_SKIP = new Set([
   "upgrade",
   "te",
   "trailer",
-]);
+];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   if (!context.url.pathname.startsWith("/api/")) return next();
 
   const { request } = context;
+  if (!isPublicApiRequest(request.method, context.url.pathname)) {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && Number(contentLength) > MAX_PROXY_BODY_BYTES) {
+    return new Response("Payload Too Large", { status: 413 });
+  }
+
   const headers = new Headers(request.headers);
-  for (const name of REQUEST_SKIP) headers.delete(name);
+  for (const name of PROXY_REQUEST_SKIP) headers.delete(name);
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
 
@@ -51,7 +51,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const responseHeaders = new Headers();
   for (const [name, value] of upstream.headers) {
-    if (!RESPONSE_SKIP.has(name) && name !== "set-cookie") {
+    if (!RESPONSE_SKIP.includes(name) && name !== "set-cookie") {
       responseHeaders.set(name, value);
     }
   }

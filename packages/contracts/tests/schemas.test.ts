@@ -15,6 +15,7 @@ import {
   postReviewSchema,
   postStatusSchema,
   postUpdateSchema,
+  adminUserSchema,
   publicPostSchema,
   publicPostSummarySchema,
   publicTeacherSchema,
@@ -129,6 +130,43 @@ describe("contracts input schemas", () => {
     }
   });
 
+  test("media URL fields reject unsafe schemes and accept media/https references", () => {
+    const base = { title: "T", slug: "t", content: "Body" };
+    expect(
+      postInputSchema.safeParse({ ...base, image: "/api/media/abc" }).success,
+    ).toBe(true);
+    expect(
+      postInputSchema.safeParse({ ...base, image: "/media/photo.jpg" }).success,
+    ).toBe(true);
+    expect(
+      postInputSchema.safeParse({ ...base, image: "https://cdn.example/photo.jpg" })
+        .success,
+    ).toBe(true);
+    expect(postInputSchema.safeParse({ ...base, image: "javascript:alert(1)" }).success).toBe(
+      false,
+    );
+    expect(postInputSchema.safeParse({ ...base, image: "//evil.example/x.png" }).success).toBe(
+      false,
+    );
+    expect(postInputSchema.safeParse({ ...base, gallery: ["data:text/html,x"] }).success).toBe(
+      false,
+    );
+    expect(
+      documentInputSchema.safeParse({
+        categoryId: "c",
+        slug: "d",
+        title: "D",
+        file: "http://petrik.hu/a.pdf",
+      }).success,
+    ).toBe(false);
+    expect(
+      teacherInputSchema.safeParse({ name: "T", photo: "javascript:alert(1)" }).success,
+    ).toBe(false);
+    expect(
+      teacherInputSchema.safeParse({ name: "T", email: "not-an-email" }).success,
+    ).toBe(false);
+  });
+
   test("user schemas enforce permission keys and defaults", () => {
     expect(
       createUserSchema.parse({
@@ -218,10 +256,23 @@ describe("contracts wire response schemas", () => {
     expect(
       siteStatsSchema.parse({
         teachers: 1,
+        documents: 2,
+        posts: 3,
         students: "1178",
         classrooms: null,
         labs: 2,
-      }).students,
-    ).toBe("1178");
+      }).posts,
+    ).toBe(3);
+    expect(
+      adminUserSchema.parse({
+        id: "u",
+        name: "User",
+        email: "user@example.com",
+        role: "author",
+        permissions: [],
+        isSeededAdmin: false,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      }).role,
+    ).toBe("author");
   });
 });

@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { sanitizePostHtml } from "../lib/sanitize";
 import { db } from "./index";
 import { posts } from "./schema";
 import { updateInBatches } from "./seed-utils";
@@ -29,7 +30,7 @@ export async function seedLegacyGalleries() {
 
   const updates = rows.flatMap((row) => {
     if (!row.contentHtml) return [];
-    const contentHtml = convert(row.contentHtml);
+    const contentHtml = sanitizePostHtml(convert(row.contentHtml));
     if (contentHtml === row.contentHtml) return [];
     return [{ id: row.id, content_html: contentHtml }];
   });

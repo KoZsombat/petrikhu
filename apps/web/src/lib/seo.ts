@@ -1,3 +1,4 @@
+import { safeMediaReference } from "@petrikhu/contracts";
 import type { Post } from "./api";
 
 const configuredUrl = (
@@ -103,8 +104,13 @@ export function articleJsonLd(post: Post) {
     inLanguage: "hu-HU",
     articleSection: post.category || undefined,
     image: [
-      ...(post.gallery ?? []).map((url) => absoluteUrl(url)),
-      post.image ? absoluteUrl(post.image) : absoluteUrl(DEFAULT_OG_IMAGE),
+      ...(post.gallery ?? [])
+        .map(safeMediaReference)
+        .filter((url): url is string => url !== null)
+        .map(absoluteUrl),
+      safeMediaReference(post.image)
+        ? absoluteUrl(safeMediaReference(post.image) ?? DEFAULT_OG_IMAGE)
+        : absoluteUrl(DEFAULT_OG_IMAGE),
     ],
   };
 }

@@ -31,18 +31,18 @@ describe("admin update schemas", () => {
     expect(documentUpdateSchema.parse({})).toEqual({});
   });
 
-  test("post input injects empty gallery default and trims provided images", () => {
-    expect(postInputSchema.parse(basePost)).toEqual({ ...basePost, gallery: [] });
-    expect(postInputSchema.parse({ ...basePost, gallery: [" a.jpg "] }).gallery).toEqual(["a.jpg"]);
+  test("post input injects empty gallery and contentHtml defaults and trims provided images", () => {
+    expect(postInputSchema.parse(basePost)).toEqual({ ...basePost, contentHtml: null, gallery: [] });
+    expect(postInputSchema.parse({ ...basePost, gallery: [" /api/media/a "] }).gallery).toEqual(["/api/media/a"]);
   });
 
   test("post input rejects more than 24 gallery images", () => {
-    const gallery = Array.from({ length: 25 }, (_, index) => `${index}.jpg`);
+    const gallery = Array.from({ length: 25 }, (_, index) => `/api/media/${index}`);
     expect(postInputSchema.safeParse({ ...basePost, gallery }).success).toBe(false);
   });
 
   test("post update validates provided gallery without injecting a default", () => {
-    expect(postUpdateSchema.parse({ gallery: ["a.jpg"] })).toEqual({ gallery: ["a.jpg"] });
+    expect(postUpdateSchema.parse({ gallery: ["/api/media/a"] })).toEqual({ gallery: ["/api/media/a"] });
     expect(postUpdateSchema.parse({})).toEqual({});
     expect(
       postUpdateSchema.safeParse({ gallery: ["x".repeat(501)] }).success,

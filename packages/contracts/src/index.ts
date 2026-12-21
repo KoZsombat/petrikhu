@@ -5,4 +5,5 @@ export * from "./postTypes";
 export * from "./responses";
 export * from "./settingsTypes";
 export * from "./teacherTypes";
+export * from "./urlTypes";
 export * from "./userTypes";

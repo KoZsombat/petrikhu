@@ -7,6 +7,7 @@ import Reasons from "./Reasons.astro";
 import Projects from "./Projects.astro";
 import Introduction from "./Introduction.astro";
 import Partners from "./Partners.astro";
+import { safeMediaReference } from "@petrikhu/contracts";
 import { getPosts, getStats, type PostSummary } from "../../lib/api";
 import type { Locale } from "../../lib/i18n";
 
@@ -16,16 +17,21 @@ interface Props {
 
 const { locale } = Astro.props;
 
-let posts: PostSummary[] = [];
-try {
-  posts = (await getPosts({ limit: 8 })).posts;
-} catch {
-}
-const stats = await getStats();
+const [posts, stats] = await Promise.all([
+  getPosts({ limit: 8 })
+    .then((result) => result.posts)
+    .catch((): PostSummary[] => []),
+  getStats(),
+]);
 
 const meta =
   locale === "hu"
-    ? { canonicalPath: "/", alternates: { en: "/en" }, image: posts[0]?.image, imageAlt: posts[0]?.title }
+    ? {
+        canonicalPath: "/",
+        alternates: { en: "/en" },
+        image: safeMediaReference(posts[0]?.image) ?? undefined,
+        imageAlt: posts[0]?.title,
+      }
     : { canonicalPath: "/en", alternates: { hu: "/" } };
 ---
 
