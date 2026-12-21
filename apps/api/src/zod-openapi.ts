@@ -1,4 +1,4 @@
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
-import { z } from "zod";
+import { z } from "@petrikhu/contracts/zod";
 
 extendZodWithOpenApi(z);

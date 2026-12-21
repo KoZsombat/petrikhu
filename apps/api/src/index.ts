@@ -1,3 +1,4 @@
+import "./zod-openapi";
 import { swaggerUI } from "@hono/swagger-ui";
 import { cors } from "hono/cors";
 import { Hono } from "hono";

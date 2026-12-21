@@ -27,7 +27,8 @@ enforces.
    data scope, untrusted HTML, workflow, users, HTTP/CSRF, uploads, limits/proxy, auth/deploy, seed,
    frontend). Done when every seam has a pass/fail verdict with `file:line`.
 3. Check cross-workspace contracts: shared Zod in `@petrikhu/contracts` ↔ API routes ↔ `src/openapi.ts`
-   (first import `zod-openapi.ts`) ↔ admin `apps/admin/src/lib/schemas.ts`/`lib/api.ts`; update
+   (`zod-openapi.ts` first import in `index.ts`/`openapi.ts` on `@petrikhu/contracts/zod`) ↔ admin
+   `apps/admin/src/lib/schemas.ts`/`lib/api.ts`; update
    schemas without default injection; shared UI/tokens in `@petrikhu/ui` ↔ admin + Astro consumers
    (no app-local duplicate); actions/permissions ↔ admin UI; emoji slug fallback ↔ web/sitemap;
    `/api/media/{id}` ↔ web rendering; i18n keys ↔ chrome; shared assets only in `packages/assets

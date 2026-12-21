@@ -86,3 +86,17 @@ jobs:
           ADMIN_EMAIL: admin@example.com
           ADMIN_PASSWORD: ci-password-123
           CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder
+
+      - name: Smoke OpenAPI startup in prod API image
+        run: bun scripts/compose.ts run --rm --no-deps api bun -e 'import { openApiDocument } from "./src/openapi.ts"; if (Object.keys(openApiDocument.paths).length === 0) process.exit(1);'
+        env:
+          APP_ENV: prod
+          SITE_ORIGIN: https://ci.example.com
+          ADMIN_ORIGIN: https://admin.ci.example.com
+          POSTGRES_USER: petrik
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: petrik
+          BETTER_AUTH_SECRET: 0123456789abcdef0123456789abcdef
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: ci-password-123
+          CLOUDFLARE_TUNNEL_TOKEN: ci-placeholder

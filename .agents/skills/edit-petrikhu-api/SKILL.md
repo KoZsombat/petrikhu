@@ -34,7 +34,8 @@ description: Change or review the petrikhu Hono API in apps/api. Use for routes,
    changed path cannot bypass a control (tests: sanitize, sniff, permissions, media-url, update
    schemas, JSON type, env/http helpers).
 4. Mirror in `apps/api/src/openapi.ts` with the same `@petrikhu/contracts` schema
-   (`src/zod-openapi.ts` first import; no handler metadata). Schema: `apps/api/src/db/schema.ts` →
+   (`src/zod-openapi.ts` first import in `index.ts` and `openapi.ts`, extending `@petrikhu/contracts/zod`;
+   no handler metadata). Schema: `apps/api/src/db/schema.ts` →
    `bun run db:generate`, commit SQL + meta snapshots in `apps/api/drizzle/`; Docker migrates on boot.
    Done when `bun run --cwd packages/contracts test` and `bun run --cwd apps/api typecheck` exit 0 and
    migration committed.

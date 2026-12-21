@@ -1,4 +1,5 @@
 import "./zod-openapi";
+import { z } from "@petrikhu/contracts/zod";
 import {
   OpenAPIRegistry,
   OpenApiGeneratorV31,
@@ -39,7 +40,6 @@ import {
   teacherUpdateSchema,
   updateUserSchema,
 } from "@petrikhu/contracts";
-import { z } from "zod";
 import { env } from "./env";
 
 const registry = new OpenAPIRegistry();
