@@ -1,5 +1,6 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useMemo } from "react";
+import { Button } from "@petrikhu/ui";
 import type { PermissionCatalog } from "../lib/schemas";
 import { checkbox, empty, muted } from "../lib/ui";
 
@@ -8,9 +9,18 @@ interface Props {
   value: string[];
   onChange: (value: string[]) => void;
   disabled?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
 }
 
-export function PermissionPicker({ catalog, value, onChange, disabled = false }: Props) {
+export function PermissionPicker({
+  catalog,
+  value,
+  onChange,
+  disabled = false,
+  error = null,
+  onRetry,
+}: Props) {
   const groups = useMemo(() => {
     if (!catalog) return [];
     const map = new Map<string, typeof catalog.permissions>();
@@ -21,6 +31,19 @@ export function PermissionPicker({ catalog, value, onChange, disabled = false }:
     }
     return [...map.entries()];
   }, [catalog]);
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl bg-cream p-4 text-center" role="alert">
+        <p className="text-xs font-medium text-danger">{error}</p>
+        {onRetry ? (
+          <Button type="button" onClick={onRetry}>
+            <RefreshCw className="size-4" aria-hidden /> Újrapróbálás
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
 
   if (catalog === null) {
     return (

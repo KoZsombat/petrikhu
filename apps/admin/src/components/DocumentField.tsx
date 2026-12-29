@@ -29,7 +29,7 @@ export function DocumentField({ value, onChange }: Props) {
           <a className="min-w-0 flex-1 truncate text-[13px] font-medium underline underline-offset-2" href={href} target="_blank" rel="noreferrer">
             {fileName(href)}
           </a>
-          <Button variant="icon" type="button" title="Dokumentum eltávolítása" onClick={() => onChange(null)}>
+          <Button variant="icon" type="button" title="Dokumentum eltávolítása" aria-label="Dokumentum eltávolítása" onClick={() => onChange(null)}>
             <X className="size-3.5" aria-hidden />
           </Button>
         </div>

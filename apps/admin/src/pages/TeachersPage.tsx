@@ -188,13 +188,13 @@ export function TeachersPage() {
                           loading="lazy"
                           decoding="async"
                         />
-                        <strong>{teacher.name}</strong>
+                        <strong data-no-translate>{teacher.name}</strong>
                       </div>
                     </td>
-                    <td className={td}>{teacher.role}</td>
+                    <td className={td}><span data-no-translate>{teacher.role}</span></td>
                     <td className={td}>
-                      <div>{teacher.email}</div>
-                      <div className={code}>{teacher.room}</div>
+                      <div data-no-translate>{teacher.email}</div>
+                      <div className={code} data-no-translate>{teacher.room}</div>
                     </td>
                     <td className={td}>
                       <Badge variant={teacher.published ? "live" : "neutral"}>
@@ -205,13 +205,13 @@ export function TeachersPage() {
                       <div className={actions}>
                         {canManage ? (
                           <>
-                            <Button variant="icon" type="button" title="Szerkesztés" onClick={() => startEdit(teacher)}>
+                            <Button variant="icon" type="button" title="Szerkesztés" aria-label="Szerkesztés" onClick={() => startEdit(teacher)}>
                               <Pencil className="size-3.5" aria-hidden />
                             </Button>
-                            <Button variant="icon" type="button" title={teacher.published ? "Elrejtés" : "Publikálás"} onClick={() => void togglePublished(teacher)}>
+                            <Button variant="icon" type="button" title={teacher.published ? "Elrejtés" : "Publikálás"} aria-label={teacher.published ? "Elrejtés" : "Publikálás"} onClick={() => void togglePublished(teacher)}>
                               {teacher.published ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
                             </Button>
-                            <Button variant="iconDanger" type="button" title="Törlés" onClick={() => void remove(teacher)}>
+                            <Button variant="iconDanger" type="button" title="Törlés" aria-label="Törlés" onClick={() => void remove(teacher)}>
                               <Trash2 className="size-3.5" aria-hidden />
                             </Button>
                           </>
@@ -239,30 +239,47 @@ export function TeachersPage() {
                 onChange={(event) => setDraft((c) => ({ ...c, name: event.target.value }))}
               />
             </Field>
-            <Field label="Munkakör / tantárgy">
-              <Input value={draft.role} onChange={(event) => setDraft((c) => ({ ...c, role: event.target.value }))} />
+            <Field label="Munkakör / tantárgy" error={fieldErrors.role} errorId="teacher-role-error">
+              <Input
+                value={draft.role}
+                aria-invalid={Boolean(fieldErrors.role)}
+                aria-describedby={fieldErrors.role ? "teacher-role-error" : undefined}
+                onChange={(event) => setDraft((c) => ({ ...c, role: event.target.value }))}
+              />
             </Field>
           </div>
 
           <div className={formRow}>
-            <Field label="E-mail">
-              <Input value={draft.email ?? ""} onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value || null }))} />
+            <Field label="E-mail" error={fieldErrors.email} errorId="teacher-email-error">
+              <Input
+                value={draft.email ?? ""}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "teacher-email-error" : undefined}
+                onChange={(event) => setDraft((c) => ({ ...c, email: event.target.value || null }))}
+              />
             </Field>
-            <Field label="Terem">
-              <Input value={draft.room ?? ""} onChange={(event) => setDraft((c) => ({ ...c, room: event.target.value || null }))} />
+            <Field label="Terem" error={fieldErrors.room} errorId="teacher-room-error">
+              <Input
+                value={draft.room ?? ""}
+                aria-invalid={Boolean(fieldErrors.room)}
+                aria-describedby={fieldErrors.room ? "teacher-room-error" : undefined}
+                onChange={(event) => setDraft((c) => ({ ...c, room: event.target.value || null }))}
+              />
             </Field>
           </div>
 
-          <Field as="div" label="Fotó">
+          <Field as="div" label="Fotó" error={fieldErrors.photo} errorId="teacher-photo-error">
             <ImageField value={draft.photo} onChange={(photo) => setDraft((c) => ({ ...c, photo }))} />
           </Field>
 
           <div className={formRow}>
-            <Field label="Sorrend">
+            <Field label="Sorrend" error={fieldErrors.sortOrder} errorId="teacher-sort-error">
               <Input
                 type="number"
                 min={0}
                 value={draft.sortOrder}
+                aria-invalid={Boolean(fieldErrors.sortOrder)}
+                aria-describedby={fieldErrors.sortOrder ? "teacher-sort-error" : undefined}
                 onChange={(event) => setDraft((c) => ({ ...c, sortOrder: Number(event.target.value) || 0 }))}
               />
             </Field>

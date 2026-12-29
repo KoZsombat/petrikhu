@@ -40,13 +40,28 @@ const CARD_FOCUS =
 const items = props.limit === undefined ? props.items : props.items.slice(0, Math.max(0, props.limit));
 const isEnglish = Astro.url.pathname.startsWith("/en");
 const detailLabel = isEnglish ? "Details" : "Részletek";
+const headingText =
+  props.heading ??
+  (props.variant === "person"
+    ? isEnglish
+      ? "People"
+      : "Munkatársak"
+    : isEnglish
+      ? "Information"
+      : "Információk");
 ---
 
 <section data-component="cards" data-variant={props.variant}>
   <Container>
-    {props.heading && (
-      <h2 class="mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{props.heading}</h2>
-    )}
+    <h2
+      class:list={[
+        props.heading
+          ? "mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl"
+          : "sr-only",
+      ]}
+    >
+      {headingText}
+    </h2>
     <ul class:list={["grid gap-4", COLUMNS[props.columns ?? 3]]}>
       {
         props.variant === "text" &&
@@ -78,7 +93,7 @@ const detailLabel = isEnglish ? "Details" : "Részletek";
                       STRETCH,
                     ]}
                   >
-                    {(item.linkLabel ?? detailLabel).replace(/\s*→\s*$/, "")}
+                    {(item.linkLabel ?? detailLabel).replace(/\s*→\s*$/, "")}<span class="sr-only">: {item.title}</span>
                   </a>
                 )}
               </article>

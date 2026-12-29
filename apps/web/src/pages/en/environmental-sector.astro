@@ -1,0 +1,24 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import FeatureSection from "../../components/ui/FeatureSection.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import RichTextSection from "../../components/ui/RichTextSection.astro";
+import VideoEmbed from "../../components/ui/VideoEmbed.astro";
+
+export const prerender = true;
+const title = "Environmental protection and water management";
+const description = "Plants, animals, tests, calculations and much more.";
+---
+
+<Layout locale="en" alternates={{ hu: "/kornyezetvedelem-agazat" }} title={title} description={description} canonicalPath={"/en/environmental-sector"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "Vocational training", "href": "/en/vocational-training"}, {"label": "Environmental protection and water management"}]} title={title} intro={description} />
+  <RichTextSection html={"<h2>We recommend the environmental technician programme if you</h2>"} />
+  <CardGrid variant={"text"} items={[{"title": "like to be outdoors and active,"}, {"title": "are interested in wild plants and animals and their protection,"}, {"title": "enjoy examining tiny living things under a microscope,"}, {"title": "like to carry out tests and measurements,"}, {"title": "are interested in what is in water, air and soil, and would enjoy testing them,"}, {"title": "are interested in laboratory instruments and equipment,"}, {"title": "are not afraid of chemistry or a little calculation,"}, {"title": "want to actively participate in preserving our environment."}]} columns={3} />
+  <RichTextSection html={"<p></p><p>You can become an environmental technician after five years of technicum education. In the technicum, alongside subjects preparing you for the school-leaving exam, you also study vocational subjects. Within this, in the first two years of the programme you take part in sectoral basic education in environmental protection and water management, at the end of which you take the sectoral basic exam. From the eleventh grade onwards, you study the vocational subjects of environmental technician. You will become familiar with the basics of environmental protection, equipment serving environmental protection, and field and laboratory tests examining the state of the environment.</p><p>During the environmental technician programme you can choose from the following specialisations.</p>"} />
+  <FeatureSection title={"Environmental protection specialisation"} imageSide={"left"} html={"<p>Recommended for those who like working in a laboratory, are precise and thorough. Those who are able to focus their attention on a task for a long time. Yet are happy to leave the laboratory for environmental sampling.</p>"} />
+  <FeatureSection title={"Nature conservation specialisation"} imageSide={"right"} html={"<p>Recommended for those who are dedicated to preserving nature. Those who like to spend a significant part of their time outdoors caring for and managing natural habitats and examining living things. They are not afraid of the physical work associated with nature conservation, nor of keeping computer records.</p>"} />
+  <RichTextSection html={"<p></p><p><strong>Administration <br></strong><strong>specialisation</strong></p><p>Recommended for those who like administrative tasks and consider the protection of our environment a matter close to their heart. Recommended for those who like to write and read, and who are happy to use a computer for this. In addition, they enjoy talking and communicating with others. Handling environmental data requires great care, so we recommend this field primarily to those who like order and are precise.</p>"} />
+  <FeatureSection title={"Waste recovery and processing specialisation"} imageSide={"left"} html={"<p>Recommended for those<strong>,</strong> who like carrying out measurements and tests. Recommended for those interested in how a machine works, who are happy to set up or operate waste management machines and equipment. We also recommend it to those who are thorough and attentive to every detail, thus able to follow the operation of a complex system well.</p><p>Watch our introductory short film:</p>"} />
+  <VideoEmbed url={"https://www.youtube.com/watch?v=pnHsQ2zMRRM"} title={"Environmental protection technician promotional video"} />
+</Layout>

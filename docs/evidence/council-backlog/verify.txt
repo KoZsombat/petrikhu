@@ -1,0 +1,36 @@
+Command: ./verify.sh
+Exit: 0
+
+Tasks:    7 successful, 7 total
+verify: PASS lint (64ms)
+@petrikhu/ui:test:  18 pass
+@petrikhu/ui:test:  0 fail
+@petrikhu/assets:test:  2 pass
+@petrikhu/assets:test:  0 fail
+@petrikhu/contracts:test:  13 pass
+@petrikhu/contracts:test:  0 fail
+@petrikhu/tsconfig:test:  17 pass
+@petrikhu/tsconfig:test:  0 fail
+@petrikhu/api:test:  79 pass
+@petrikhu/api:test:  9 skip
+@petrikhu/api:test:  0 fail
+@petrikhu/admin:test:  16 pass
+@petrikhu/admin:test:  0 fail
+@petrikhu/web:test:  50 pass
+@petrikhu/web:test:  0 fail
+verify: PASS tests (59ms)
+verify: PASS secret-scan (87ms)
+verify: PASS typecheck (55ms)
+verify: PASS build (55ms)
+verify: PASS feature-map (31ms)
+verify: PASS compose:dev (249ms)
+verify: PASS compose:prod (251ms)
+verify: OK
+
+Additional local checks:
+bun run doctor -> doctor: OK (46 checks)
+bun run --cwd apps/api test -> 79 pass, 9 skip, 0 fail (integration skip locally: no Docker/Postgres; CI workflow runs them with postgres:17 service)
+bun run --cwd apps/api typecheck -> exit 0
+bun run --cwd apps/api lint -> lint: OK (0 findings)
+
+Unverified locally: Docker image builds, Postgres integration tests/seed-on-empty-DB CI job, live stack/browser/smoke, pg_dump/restore drill.

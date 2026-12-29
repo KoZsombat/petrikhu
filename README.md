@@ -64,7 +64,8 @@ Root; per-workspace: `bun run --cwd <apps|packages>/<name> <script>`.
 | `bun run check:features` | Feature map exists/marker/paths; stale warns (`STRICT=1` fails) |
 | `bun run db:generate` | After editing `apps/api/src/db/schema.ts`: writes migration |
 | `bun run db:migrate` / `bun run db:seed` | Apply migrations / seed (root `.env`) |
-| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.dev.yaml` (dev) or `-f compose.yaml` (prod) ... (`config`/`build`/`ps` too; `down -v` destroys the selected DB volume) |
+| `bun run backup` | `pg_dump -Fc` from the selected compose `db` (`APP_ENV=prod` for prod) into gitignored `backups/petrik-<timestamp>.dump`; see [`docs/operations.md`](docs/operations.md) |
+| `bun run compose up`/`down`/`logs` | Wrapper: reads `APP_ENV` from env/`.env` (default `dev`) and runs `docker compose -f compose.dev.yaml` (dev) or `-f compose.yaml` (prod) ... (`config`/`build`/`ps` too; `down -v`/`--volumes` is rejected with `APP_ENV=prod`; in dev it destroys `pgdata-dev`) |
 | `bun run ci` | Alias for `bun run verify` |
 | `bun run --cwd apps/api test` | Package script without Turbo (e.g. `packages/assets sync`) |
 
@@ -85,20 +86,20 @@ env files.
 | `APP_ENV` | `dev` | selects `compose.dev.yaml` (dev) or `compose.yaml` (prod) via `bun run compose` (dev injects placeholders; prod requires real values) |
 | `DATABASE_URL` | `postgres://app:app@localhost:5432/app` | API / Drizzle |
 | `BETTER_AUTH_SECRET` | — (required, ≥32 chars) | API auth signing |
-| `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth |
+| `BETTER_AUTH_URL` | `http://localhost:3001` | public API origin for auth; prod must be `https://` non-local and equal one `ADMIN_ORIGIN` entry |
 | `PORT` | `3001` | API |
-| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origins: CORS, mutations, better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`); public site not trusted |
+| `ADMIN_ORIGIN` | `http://localhost:3002,http://localhost:5173` | admin origins: CORS, mutations, better-auth trusted origins (prod `${ADMIN_ORIGIN:?}`, every entry `https://` non-local); public site not trusted |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@petrik.hu` / dev password | seeded admin (prod refuses dev defaults) |
 | `ADMIN_RESET_PASSWORD` | `false` | reset the seeded admin password once (`site_settings` marker) |
-| `TRUST_PROXY` | `false` | trust only `cf-connecting-ip` for admin/auth rate limits (behind one edge overwriting it; `x-forwarded-for` is ignored) |
+| `TRUST_PROXY` | `false` | trust only `cf-connecting-ip` for admin/auth rate limits; prod `compose.yaml` sets `"true"` behind the sole tunnel that overwrites it (`x-forwarded-for` is ignored) |
 | `SEED_DIR` | `apps/api/seed` | optional legacy content seed folder |
 | `LEGACY_MEDIA_BASE_URL` | `https://petrik.hu` | one-time legacy media/seed backfill |
 | `FILC_API_URL` | `https://filc.petrik.hu/api` | room counts in `/api/stats` |
 | `VITE_API_URL` | `http://localhost:3001` | admin browser → API base |
-| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + email links (Docker `:3003`) |
+| `PUBLIC_SITE_URL` | `http://localhost:4321` | canonical/OG/sitemap/RSS origins + email links (Docker `:3003`; prod must be `https://` non-local) |
 | `API_INTERNAL_URL` | `http://localhost:3001` | Astro server API reads (Docker `http://api:3001`) |
 | `RESEND_API_KEY` / `MAIL_FROM` | — (optional) | workflow email via Resend (skipped when unset) |
-| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` stack (`tunnel` included; no published host ports) |
+| `SITE_ORIGIN` / `ADMIN_ORIGIN` / `BETTER_AUTH_URL` / `PUBLIC_SITE_URL` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `CLOUDFLARE_TUNNEL_TOKEN` | required with `APP_ENV=prod` | prod `compose.yaml` stack (`tunnel` included; no published host ports); `BETTER_AUTH_URL` equals one `ADMIN_ORIGIN` entry and all origins are real `https://` non-local |
 
 Rate limits, admin-origin, JSON content-type rules: `AGENTS.md` Hard rules (HTTP/CSRF, Limits/proxy).
 
@@ -204,9 +205,10 @@ Human: exact paths + acceptance criteria; never paste secrets; make the agent dr
 
 ## Must never happen
 
-- Commit `.env`, `apps/api/seed/` or `petrik-seed.tgz`; paste env values in prompts/issues/logs;
-  `bun run compose down -v` on a cared-about DB; hand-edit committed migrations; force-push shared
-  branches.
+- Commit `.env`, `apps/api/seed/`, `backups/` or `petrik-seed.tgz`; paste env values in
+  prompts/issues/logs; `bun run compose down -v` on a cared-about DB (prod wrapper refuses
+  `down -v`/`--volumes`; dev removes `pgdata-dev`); hand-edit committed migrations; force-push
+  shared branches.
 - Import one app from another (or apps from packages); duplicate shared schemas/primitives/tokens/
   styles/assets; edit generated `apps/*/public` copies; add a second styling system/page builder.
 - Break AGENTS Hard rules: unsanitised `contentHtml`/DB HTML, trusted declared MIME, UI-only auth,
@@ -243,30 +245,41 @@ Repository settings are manual owner actions; do not change them through repo co
 ## Compose, deploy and troubleshooting
 
 - `compose.yaml` is the Launchpad prod stack (`db`, `api`, `admin`, `web`, `tunnel`; no profiles, no
-  published host ports, `pgdata` volume). Launchpad starts every service in the file and ignores
-  Compose profiles, so dev services live only in `compose.dev.yaml` (`db`, `api`, `admin`, `web`;
-  loopback ports 5432/3001/3002/3003; separate `pgdata-dev` volume). `bun run compose up|down|logs`
-  reads `APP_ENV` (default `dev`; dev injects placeholder env, prod requires real values) and picks
-  `compose.dev.yaml` or `compose.yaml`.
+  published host ports, `pgdata` volume; `x-logging` `json-file` rotation `max-size: 10m`
+  `max-file: 3` on every service; exact pinned `postgres:17.12-alpine` and
+  `cloudflare/cloudflared:2026.12.2`; `BETTER_AUTH_URL` from its own required env var). Launchpad
+  starts every service in the file and ignores Compose profiles, so dev services live only in
+  `compose.dev.yaml` (`db`, `api`, `admin`, `web`; loopback ports 5432/3001/3002/3003; separate
+  `pgdata-dev` volume; same Postgres pin). `bun run compose up|down|logs` reads `APP_ENV` (default
+  `dev`; dev injects placeholder env, prod requires real values) and picks `compose.dev.yaml` or
+  `compose.yaml`; `down -v`/`--volumes` is blocked in prod. Backups (`bun run backup`), restore
+  drills, uptime checks, log rotation, pre-deploy backup and image rollback: [`docs/operations.md`](docs/operations.md).
 - Deployment is a Launchpad compose project: hostnames `petrik.zsombor.dev` (web + `/api` proxy; tunnel
   target `http://web:4321`) and `petrik-admin.zsombor.dev` (admin + `/api` proxy; tunnel target
   `http://admin:80`), via panel Traefik + Cloudflare tunnel or stack `tunnel` (never both); admin
   behind Cloudflare Access. The public web proxy forwards only allowlisted public GET/HEAD API paths
-  and blocks admin/auth/me/OpenAPI paths; admin nginx overwrites forwarded headers from the edge and
-  the API trusts only edge-overwritten `CF-Connecting-IP`. Prod requires real https
-  `SITE_ORIGIN`/`ADMIN_ORIGIN`, URL-safe
-  `POSTGRES_PASSWORD` (avoid `@ : / ?`), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique
-  `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root
-  copying root lock + `apps/` + `packages/`; app builds sync `packages/assets/public` first. CI
-  mirrors `./verify.sh` + dev/prod compose config + dev/prod image builds + `bun audit --audit-level=high`
-  + CodeQL/Dependabot; `./verify.sh` checks both compose files.
+  and blocks admin/auth/me/OpenAPI paths; admin nginx overwrites `X-Forwarded-For`/proto and forwards
+  the edge's `CF-Connecting-IP`; the API trusts only edge-overwritten `CF-Connecting-IP`.
+  **Prod `TRUST_PROXY="true"` invariant:** keep it true only while exactly one edge overwrites
+  `CF-Connecting-IP`, with `api`/`db` unpublished and never two tunnels/proxies (panel Traefik +
+  Cloudflare tunnel or stack `tunnel`, never both); do not add another proxy or flip `TRUST_PROXY` to
+  `false` as a workaround. Prod requires real https non-local `SITE_ORIGIN`/`ADMIN_ORIGIN`/
+  `PUBLIC_SITE_URL`/`BETTER_AUTH_URL` with `BETTER_AUTH_URL` equal to one `ADMIN_ORIGIN` entry (prod
+  `env.ts` rejects http/localhost/127.*/::1/`.local`), URL-safe `POSTGRES_PASSWORD` (avoid `@ : / ?`),
+  `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), unique `ADMIN_PASSWORD` ≥8 chars, `ADMIN_EMAIL`,
+  `CLOUDFLARE_TUNNEL_TOKEN`. Dockerfiles build from repo root copying root lock + `apps/` + `packages/`
+  (`.dockerignore` drops docs/tests/seed/agent files); app builds sync `packages/assets/public` first.
+  CI mirrors `./verify.sh` + dev/prod compose config + dev/prod image builds +
+  `bun audit --audit-level=high` + CodeQL/Dependabot; `./verify.sh` checks both compose files.
 - Troubleshooting: `502` site -> `web` listens `4321`, health `/`; no news -> `API_INTERNAL_URL=
   http://api:3001` + `api` health; `/api` 500 -> entry `node server.mjs` (not `dist/server/entry.mjs`);
   admin invalid origin/403 -> `ADMIN_ORIGIN` exact scheme+host (no slash) + request `Origin` allowed
   (public origin rejected for admin writes); JSON 415 -> `Content-Type: application/json`; admin 401
   -> `ADMIN_ORIGIN` + `VITE_API_URL` + nginx `/api/` proxy; API exits -> dev `BETTER_AUTH_SECRET`/
   `ADMIN_PASSWORD` still defaults; 429 -> `TRUST_PROXY=true` behind proxy overwriting client IP;
-  tunnel `failed to authenticate` -> rotate `CLOUDFLARE_TUNNEL_TOKEN`; missing `${VAR:?}` -> fill env;
+  tunnel `failed to authenticate` -> rotate `CLOUDFLARE_TUNNEL_TOKEN`; missing `${VAR:?}` -> fill env
+  (prod includes `BETTER_AUTH_URL` = one `ADMIN_ORIGIN` entry); backup/restore or log size -> see
+  `docs/operations.md`;
   web exit 132 -> CPU lacks AVX2; root `overrides` pins `@astrojs/compiler-binding` 0.5.2 (drop once
   upstream fixes); missing `@petrikhu/*` -> root build context copies `apps/` + `packages/`; shared
   assets missing -> sync from `packages/assets/public`.
@@ -290,5 +303,5 @@ Repository settings are manual owner actions; do not change them through repo co
 
 ## Where to look next
 
-`AGENTS.md` · `docs/feature-map.md` · local gitignored `todos.md` · `docs/mistakes.md` ·
-`.agents/skills/<name>/SKILL.md` (full list above).
+`AGENTS.md` · `docs/feature-map.md` · `docs/operations.md` · local gitignored `todos.md` ·
+`docs/mistakes.md` · `.agents/skills/<name>/SKILL.md` (full list above).

@@ -1,0 +1,18 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Callout from "../../components/ui/Callout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import LinkList from "../../components/ui/LinkList.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+
+export const prerender = true;
+const description = "Data processing notices, regulations and template documents on the protection of personal data.";
+---
+
+<Layout locale="en" alternates={{ hu: "/adatvedelem" }} title={"Privacy"} description={description} canonicalPath={"/en/privacy"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "Privacy"}]} title={"Privacy"} intro={description} />
+  <Callout title={"Legal note"} html={"<p>This page is an English translation provided for information purposes. The Hungarian-language documents and notices remain authoritative.</p>"} />
+  <CardGrid variant={"person"} items={[{"name": "Csőke Ádám", "role": "Data Protection Officer", "room": "1149 Budapest, Várna u. 23.", "email": "gdpr@petrik.hu"}]} columns={3} heading={"Data Protection Officer"} />
+  <LinkList heading={"Core documents"} items={[{"title": "Register of data processing activities", "href": "https://petrik.hu/wp-content/uploads/2023/05/adatkezelesi_tevekenysegek_nyilvantartas_NSZFH_bmszc_petrik_001121_2_2023.pdf", "meta": "PDF"}, {"title": "General data processing notice", "href": "https://petrik.hu/wp-content/uploads/2023/05/adatkezelesi_tajekoztato_NSZFH_bmszc_petrik_001121_3_2023.pdf", "meta": "PDF"}, {"title": "Institutional data processing regulations", "href": "https://petrik.hu/wp-content/uploads/2023/05/adatkezlesei_szabalyzat_NSZFH_bmszc_petrik_001121_4_2023.pdf", "meta": "PDF"}, {"title": "Records management regulations", "href": "https://petrik.hu/wp-content/uploads/2023/05/Iratkezelesi-szabalyzat_2022-23.pdf", "meta": "PDF"}, {"title": "CCTV regulations", "href": "https://petrik.hu/wp-content/uploads/2023/05/kamera_szabalyzat_NSZFH_bmszc_petrik_001121_5_2023.pdf", "meta": "PDF"}]} />
+  <LinkList heading={"Template documents"} items={[{"title": "Data processing notice based on consent for …"}, {"title": "DATA PROCESSING CONSENT for data processed on the basis of consent – legal representative", "href": "https://petrik.hu/wp-content/uploads/2023/05/ADATKEZELESI-HOZZAJARULAS-hozzajarulas-alapjan-kezelt-adatokhoz-torvenyes-kepviselo.docx", "meta": "DOCX"}, {"title": "DATA PROCESSING CONSENT for data processed on the basis of consent", "href": "https://petrik.hu/wp-content/uploads/2023/05/ADATKEZELESI-HOZZAJARULAS-hozzajarulas-alapjan-kezelt-adatokhoz.docx", "meta": "DOCX"}, {"title": "Information for the legal representative on data processed without consent", "href": "https://petrik.hu/wp-content/uploads/2023/05/Tajekoztatas-nem-hozzajarulas-alapjan-kezelt-adatok-eseteben-torvenyes-kepviselo-reszere.docx", "meta": "DOCX"}, {"title": "Information on data processed without consent", "href": "https://petrik.hu/wp-content/uploads/2023/05/Tajekoztatas-nem-hozzajarulas-alapjan-kezelt-adatok-eseteben.docx", "meta": "DOCX"}]} />
+</Layout>

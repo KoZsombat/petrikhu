@@ -1,4 +1,4 @@
-import { defineMiddleware } from "astro:middleware";
+import type { APIContext, MiddlewareNext } from "astro";
 import {
   isPublicApiRequest,
   MAX_PROXY_BODY_BYTES,
@@ -20,11 +20,15 @@ const RESPONSE_SKIP = [
   "trailer",
 ];
 
-export const onRequest = defineMiddleware(async (context, next) => {
-  if (!context.url.pathname.startsWith("/api/")) return next();
+export type ProxyFetch = (input: string, init?: RequestInit) => Promise<Response>;
 
-  const { request } = context;
-  if (!isPublicApiRequest(request.method, context.url.pathname)) {
+export async function proxyPublicApi(
+  request: Request,
+  url: URL,
+  apiOrigin = API_ORIGIN,
+  fetchImpl: ProxyFetch = fetch,
+): Promise<Response> {
+  if (!isPublicApiRequest(request.method, url.pathname)) {
     return new Response("Not found", { status: 404 });
   }
 
@@ -38,16 +42,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
 
-  const upstream = await fetch(
-    `${API_ORIGIN}${context.url.pathname}${context.url.search}`,
-    {
+  let upstream: Response;
+  try {
+    upstream = await fetchImpl(`${apiOrigin}${url.pathname}${url.search}`, {
       method: request.method,
       headers,
       body: hasBody ? request.body : undefined,
       redirect: "manual",
       duplex: "half",
-    } as RequestInit,
-  );
+    } as RequestInit);
+  } catch (error) {
+    console.error("Web API proxy: upstream unavailable", error);
+    return new Response(JSON.stringify({ error: "API unavailable" }), {
+      status: 502,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+      },
+    });
+  }
 
   const responseHeaders = new Headers();
   for (const [name, value] of upstream.headers) {
@@ -65,4 +78,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     statusText: upstream.statusText,
     headers: responseHeaders,
   });
-});
+}
+
+export const onRequest = async (
+  context: APIContext,
+  next: MiddlewareNext,
+): Promise<Response> => {
+  if (!context.url.pathname.startsWith("/api/")) return next();
+  return proxyPublicApi(context.request, context.url);
+};

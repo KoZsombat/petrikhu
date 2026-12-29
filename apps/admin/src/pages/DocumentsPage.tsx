@@ -220,10 +220,10 @@ export function DocumentsPage() {
               <div key={entry.id}>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-display text-lg font-semibold">
-                    {entry.title} <span className={muted}>({entry.docs.length})</span>
+                    <span data-no-translate>{entry.title}</span> <span className={muted}>({entry.docs.length})</span>
                   </h3>
                   {canManage ? (
-                    <Button variant="iconDanger" type="button" title="Kategória törlése" onClick={() => void removeCategory(entry)}>
+                    <Button variant="iconDanger" type="button" title="Kategória törlése" aria-label="Kategória törlése" onClick={() => void removeCategory(entry)}>
                       <Trash2 className="size-3.5" aria-hidden />
                     </Button>
                   ) : null}
@@ -244,11 +244,11 @@ export function DocumentsPage() {
                       <tbody>
                         {entry.docs.map((document) => (
                           <tr key={document.id}>
-                            <td className={td}>{document.title}</td>
+                            <td className={td}><span data-no-translate>{document.title}</span></td>
                             <td className={td}>
                               {document.file ? (
                                 <a className="underline underline-offset-2" href={safeMediaReference(document.file) ?? undefined} target="_blank" rel="noreferrer">
-                                  {document.file}
+                                  <span data-no-translate>{document.file}</span>
                                 </a>
                               ) : (
                                 <Badge>Védett</Badge>
@@ -257,10 +257,10 @@ export function DocumentsPage() {
                             <td className={td}>
                               {canManage ? (
                                 <div className={actions}>
-                                  <Button variant="icon" type="button" title="Szerkesztés" onClick={() => startEdit(document)}>
+                                  <Button variant="icon" type="button" title="Szerkesztés" aria-label="Szerkesztés" onClick={() => startEdit(document)}>
                                     <Pencil className="size-3.5" aria-hidden />
                                   </Button>
-                                  <Button variant="iconDanger" type="button" title="Törlés" onClick={() => void removeDocument(document)}>
+                                  <Button variant="iconDanger" type="button" title="Törlés" aria-label="Törlés" onClick={() => void removeDocument(document)}>
                                     <Trash2 className="size-3.5" aria-hidden />
                                   </Button>
                                 </div>
@@ -318,7 +318,7 @@ export function DocumentsPage() {
             </Field>
           </div>
 
-          <Field as="div" label="Dokumentum">
+          <Field as="div" label="Dokumentum" error={docErrors.file} errorId="document-file-error">
             <DocumentField
               value={docDraft.file}
               onChange={(file) => setDocDraft((current) => ({ ...current, file, protected: file ? false : true }))}
@@ -326,11 +326,13 @@ export function DocumentsPage() {
           </Field>
 
           <div className={formRow}>
-            <Field label="Sorrend">
+            <Field label="Sorrend" error={docErrors.sortOrder} errorId="document-sort-error">
               <Input
                 type="number"
                 min={0}
                 value={docDraft.sortOrder}
+                aria-invalid={Boolean(docErrors.sortOrder)}
+                aria-describedby={docErrors.sortOrder ? "document-sort-error" : undefined}
                 onChange={(event) => setDocDraft((current) => ({ ...current, sortOrder: Number(event.target.value) || 0 }))}
               />
             </Field>

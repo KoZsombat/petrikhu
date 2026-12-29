@@ -1,5 +1,6 @@
 import { safeMediaReference } from "@petrikhu/contracts";
 import type { Post } from "./api";
+import { postHref } from "./news";
 
 const configuredUrl = (
   process.env.PUBLIC_SITE_URL ??
@@ -75,20 +76,12 @@ export function websiteJsonLd(locale: "hu" | "en" = "hu") {
     alternateName: SITE_SHORT_NAME,
     inLanguage: ["hu-HU", "en-GB"],
     publisher: { "@id": SCHOOL_ID },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/kereses?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
     ...(locale === "en" ? { description: "Petrik Lajos Bilingual Technical School, Budapest" } : {}),
   };
 }
 
 export function articleJsonLd(post: Post) {
-  const url = absoluteUrl(`/hirek/${post.slug}`);
+  const url = absoluteUrl(postHref(post.slug));
   return {
     "@type": "NewsArticle",
     "@id": `${url}#article`,
@@ -125,4 +118,19 @@ export function breadcrumbJsonLd(items: { label: string; href?: string }[]) {
       ...(item.href ? { item: absoluteUrl(item.href) } : {}),
     })),
   };
+}
+
+export function isIndexablePage(input: {
+  noindex?: boolean;
+  status?: number;
+  pathname?: string;
+}): boolean {
+  const pathname = input.pathname ?? "";
+  const notFound =
+    input.status === 404 ||
+    pathname === "/404" ||
+    pathname.startsWith("/404/") ||
+    pathname === "/en/404" ||
+    pathname.startsWith("/en/404/");
+  return !input.noindex && !notFound;
 }

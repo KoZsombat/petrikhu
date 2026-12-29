@@ -17,6 +17,7 @@ import {
 } from "./schema";
 import { DEFAULT_STUDENT_COUNT } from "@petrikhu/contracts";
 import { sanitizePostHtml } from "../lib/sanitize";
+import { createCredentialUser } from "../lib/user-account";
 import {
   ADMIN_ACCOUNT_SETTING_KEY,
   adminResetSettingKey,
@@ -283,16 +284,17 @@ async function seedAdmin() {
   const context = await auth.$context;
 
   if (!existing) {
-    const created = await auth.api.signUpEmail({
-      body: {
+    const created = await createCredentialUser(
+      {
+        name: "Adminisztrátor",
         email,
         password: env.ADMIN_PASSWORD,
-        name: "Adminisztrátor",
+        role: "admin",
       },
-    });
+      context,
+    );
 
-    await context.internalAdapter.updateUser(created.user.id, { role: "admin" });
-    await setSiteSetting(ADMIN_ACCOUNT_SETTING_KEY, created.user.id);
+    await setSiteSetting(ADMIN_ACCOUNT_SETTING_KEY, created.id);
     if (env.ADMIN_RESET_PASSWORD) {
       await setSiteSetting(adminResetSettingKey(email), "done");
     }

@@ -1,0 +1,27 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Callout from "../../components/ui/Callout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import CheckList from "../../components/ui/CheckList.astro";
+import DataTable from "../../components/ui/DataTable.astro";
+import FactList from "../../components/ui/FactList.astro";
+import NewsRows from "../../components/ui/NewsRows.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import RichTextSection from "../../components/ui/RichTextSection.astro";
+
+export const prerender = true;
+const description = "School health and vocational fitness screening, medical care, examinations, staff and contact details.";
+---
+
+<Layout locale="en" alternates={{ hu: "/egeszsegugy" }} title={"School health service"} description={description} canonicalPath={"/en/health-service"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "School health service"}]} title={"School health service"} intro={"A healthy mind in a healthy body"} />
+  <Callout tone={"info"} title={"Dear Students and Parents!"} html={"<p>Our school provides school health and vocational fitness screening and medical care. Our aim is to help maintain good health and prevent illness, so that students can leave school as successful, balanced people working in their profession.</p>"} />
+  <DataTable heading={"Our work follows the regulations and guidelines below"} columns={["Regulation / guidance", "Subject"]} rows={[{"cells": ["Decree 33/1998. (VI. 24.) of the Minister of Welfare", "On the medical examination and assessment of occupational, professional and personal hygiene fitness"]}, {"cells": ["Decree 26/1997. (IX. 3.) of the Minister of Welfare", "On school health care"]}, {"cells": ["Medical guidance", "For assessing professional and occupational fitness and for career guidance (edited by Brunner Péter)"]}]} />
+  <FactList heading={"Examinations"} rows={[{"label": "Medical examination and screening", "value": "for new students, in years 10 and 12, and annually for technician students"}, {"label": "Laboratory tests", "value": "for years 9–12 chemistry, environmental protection and technician classes (blood and urine tests); the school provides the referral"}]} />
+  <CheckList title={"Our work also includes"} items={["monitoring and counselling students receiving care", "referring screened students for specialist care and follow-up", "care for acutely ill students", "preparing physical education group classifications and exemptions", "health promotion, healthy lifestyle education and counselling", "public health and epidemic control tasks"]} />
+  <DataTable heading={"Conditions and illnesses affecting vocational fitness"} columns={["Sector", "Conditions"]} rows={[{"cells": ["Chemistry and environmental protection", "epilepsy\ncolour vision deficiency, severe visual and hearing impairment\nsevere musculoskeletal, haematological, circulatory, nervous system and other chronic diseases\nsevere allergy, asthma"]}, {"cells": ["IT", "musculoskeletal, visual and colour vision impairments, more serious disorders – assessed individually"]}]} footnote={"If we identify a condition affecting vocational fitness, the student is referred to the Specialist Clinic for Youth Vocational Fitness Assessment (1096 Budapest, Nagyvárad tér 2, floor 6, 06/1/476-1100/68721). Changes in health status may make it necessary to review the assessment."} />
+  <CardGrid variant={"person"} items={[{"name": "Dr. Tóth-Vajna Zsombor", "role": "School doctor", "room": "Consultation hours: Monday and Wednesday 9:30–14:00", "phone": "+36 70 502 1728", "email": "orvosi@petrik.hu", "photo": "/api/media/legacy-93f591cf8c6eedc82d6bb017bee7b6bd"}, {"name": "Pezenhoffer Tímea", "role": "School nurse", "room": "Consultation hours: Monday to Thursday 9:30–14:00", "phone": "+36 70 502 1728", "email": "orvosi@petrik.hu", "photo": "/api/media/legacy-4bf0470af08a48a59f97c47e350d65b8"}]} columns={4} heading={"Staff"} />
+  <NewsRows heading={"School health service news"} rows={[{"title": "Mozdulj  a klímáért!", "excerpt": "Kedves Petrikesek! A Petrik 9.C környezetvédő diákjai is csatlakoznak az országos környezeti nevelési kampányhoz. Ebben a tanévben az Éghajlatvédelmi Szövetség Mozdulj a klímáért! Iskolai kampányában a Petrik iskolánk 9. C osztályos tanulói is bekapcsolódnak. A...", "date": "OKT. 10.", "category": "Hírek", "image": {"src": "/api/media/legacy-9f8ccd7148f559ec9f498e2a384549e8", "alt": "Mozdulj  a klímáért!"}, "href": "/hirek/mozdulj-a-klimaert"}, {"title": "Föld napja", "excerpt": "Kedves Petrikesek! A Föld napja alkalmából zöldbe öltözött diákok és tanárok – köszönjük a részvételt! A Liget körüli iskolákkal (Radnóti, Szent István, Teleki) közösen szerveztük ezt a figyelemfelhívó kiállítást. Fotó: Preisler...", "date": "ÁPR. 22.", "category": "Hírek", "image": {"src": "/api/media/legacy-abf0b36826917501a18220281350261e", "alt": "Föld napja"}, "href": "/hirek/fold-napja"}]} />
+  <RichTextSection html={"<h2>Contact</h2>"} />
+  <CardGrid variant={"person"} items={[{"name": "School doctor's office", "room": "Building B, room 020", "phone": "+36 70 502 1728", "email": "orvosi@petrik.hu"}]} columns={3} />
+</Layout>

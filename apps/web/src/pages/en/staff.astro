@@ -1,0 +1,75 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import TeacherGrid from "../../components/teachers/TeacherGrid.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { getTeachers, type Teacher } from "../../lib/api";
+
+export const prerender = false;
+
+let teachers: Teacher[] = [];
+let error = false;
+try {
+  teachers = await getTeachers();
+} catch {
+  error = true;
+}
+---
+
+<Layout
+  locale="en"
+  alternates={{ hu: "/tanari-kar" }}
+  title="Staff"
+  description="More than 100 teachers teach the school's students in public education, vocational training, and full-time and evening classes."
+  canonicalPath="/en/staff"
+>
+  <PageHero
+    breadcrumb={[
+      { label: "Home", href: "/en" },
+      { label: "Staff" },
+    ]}
+    title="Staff"
+    intro="More than 100 teachers teach the school's students in public education, vocational training, and full-time and evening classes."
+  />
+
+  <h2 class="sr-only">The school's teachers</h2>
+  <div class="bg-petrikbg py-8 md:py-10">
+    {
+      error ? (
+        <div class="mx-auto max-w-3xl px-5">
+          <EmptyState
+            title="The staff list is temporarily unavailable."
+            text="Please try again later."
+          />
+        </div>
+      ) : teachers.length === 0 ? (
+        <div class="mx-auto max-w-3xl px-5">
+          <EmptyState title="No teachers uploaded yet." />
+        </div>
+      ) : (
+        <TeacherGrid teachers={teachers} />
+      )
+    }
+  </div>
+
+  <div class="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-10">
+    <div class="grid gap-8 rounded-3xl bg-petrikink p-6 text-center text-petrikcard sm:grid-cols-3 md:p-8">
+      <div>
+        <h2 class="font-display text-xl font-semibold">Postal address</h2>
+        <p class="mt-2 text-sm leading-relaxed text-petrikcream/75">1146 Budapest, Thököly út 48-54.</p>
+      </div>
+      <div>
+        <h2 class="font-display text-xl font-semibold">Phone</h2>
+        <p class="mt-2 text-sm leading-relaxed text-petrikcream/75">
+          <a href="tel:+3613434810" class="hover:underline">+36 1 343 4810</a>
+        </p>
+      </div>
+      <div>
+        <h2 class="font-display text-xl font-semibold">E-mail</h2>
+        <p class="mt-2 text-sm leading-relaxed text-petrikcream/75">
+          <a href="mailto:info@petrik.hu" class="hover:underline">info@petrik.hu</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</Layout>

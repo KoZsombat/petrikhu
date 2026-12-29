@@ -84,11 +84,11 @@ const orbitLabels = [t("home.orbitChemistry"), t("home.orbitEnvironment"), t("ho
       <dl class="mt-10 grid max-w-xl grid-cols-3 gap-4 rounded-3xl bg-white/10 p-5">
         {
           STATS.map((stat) => (
-            <div>
-              <dd class="font-display text-3xl font-semibold tabular-nums md:text-4xl">{stat.value}</dd>
-              <dt class="mt-1.5 font-body text-xs font-medium leading-snug text-petrikcream/75 md:text-sm">
+            <div class="flex flex-col">
+              <dt class="order-2 mt-1.5 font-body text-xs font-medium leading-snug text-petrikcream/75 md:text-sm">
                 {stat.label}
               </dt>
+              <dd class="order-1 font-display text-3xl font-semibold tabular-nums md:text-4xl">{stat.value}</dd>
             </div>
           ))
         }

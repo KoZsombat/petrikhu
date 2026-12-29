@@ -7,7 +7,8 @@
     "packages/*"
   ],
   "overrides": {
-    "@astrojs/compiler-binding": "0.5.2"
+    "@astrojs/compiler-binding": "0.5.2",
+    "domutils": "4.1.2"
   },
   "devDependencies": {
     "turbo": "^2.11.13"
@@ -29,7 +30,8 @@
     "db:generate": "bun run --cwd apps/api db:generate",
     "db:migrate": "bun --env-file=.env run --cwd apps/api db:migrate",
     "docker:up": "bun scripts/compose.ts up --build",
-    "docker:down": "bun scripts/compose.ts down -v",
+    "docker:down": "bun scripts/compose.ts down",
+    "backup": "bun scripts/backup.ts",
     "dev:api": "bun --env-file=.env run --cwd apps/api dev",
     "dev:admin": "bun --env-file=.env run --cwd apps/admin dev",
     "dev:web": "bun --env-file=.env run --cwd apps/web dev",

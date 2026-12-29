@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { updateInBatches } from "../src/db/seed-utils";
+import { missingCategoryRows, updateInBatches } from "../src/db/seed-utils";
 
 describe("updateInBatches", () => {
   test("splits updates into 100-item JSON payloads in order", async () => {
@@ -42,5 +42,49 @@ describe("updateInBatches", () => {
     releaseFirst();
     await run;
     expect(started).toEqual([0, 100]);
+  });
+});
+
+describe("missingCategoryRows", () => {
+  test("adds missing secondary-only categories after the existing order", () => {
+    const rows = missingCategoryRows(
+      ["Hírek", "Sport", "Diákélet", "Sport"],
+      [
+        { id: "hirek", slug: "hirek", title: "Hírek" },
+        { id: "sport", slug: "sport", title: "Sport" },
+      ],
+      5,
+    );
+
+    expect(rows).toEqual([
+      { id: "diakelet", slug: "diakelet", title: "Diákélet", sortOrder: 5 },
+    ]);
+  });
+
+  test("resolves slug and id collisions with a numeric suffix", () => {
+    const rows = missingCategoryRows(
+      ["Diákélet"],
+      [{ id: "diakelet", slug: "diakelet", title: "Más kategória" }],
+      3,
+    );
+
+    expect(rows).toEqual([
+      {
+        id: "diakelet-2",
+        slug: "diakelet-2",
+        title: "Diákélet",
+        sortOrder: 3,
+      },
+    ]);
+  });
+
+  test("skips empty titles and already-known category names", () => {
+    const rows = missingCategoryRows(
+      ["", "Sport", "Sport"],
+      [{ id: "sport", slug: "sport", title: "Sport" }],
+      0,
+    );
+
+    expect(rows).toEqual([]);
   });
 });

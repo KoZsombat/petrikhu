@@ -1,0 +1,79 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import NewsRows, { type NewsFilter } from "../../components/ui/NewsRows.astro";
+import { getPostCategories, getPosts } from "../../lib/api";
+import { TRANSLATIONS } from "../../lib/i18n";
+import { PER_PAGE, toNewsRow } from "../../lib/news";
+import { categoryHref, localizedHref, parseNewsPage } from "../../lib/site";
+
+export const prerender = false;
+
+const title = "Evening classes";
+const description = "News about our evening classes: application, school year start and exam information.";
+const category = "Esti munkarend";
+const path = "/en/evening-classes";
+
+const requestedPage = parseNewsPage(Astro.url.searchParams.get("page"));
+const hrefFor = (nextPage: number) =>
+  nextPage > 1 ? `${path}?page=${nextPage}` : path;
+
+const [{ posts, total }, categories] = await Promise.all([
+  getPosts({
+    limit: PER_PAGE,
+    offset: (requestedPage - 1) * PER_PAGE,
+    category,
+  }),
+  getPostCategories().catch(() => []),
+]);
+
+const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+if (requestedPage > totalPages) {
+  return Astro.redirect(hrefFor(totalPages), 301);
+}
+
+const rows = posts.map((post) => toNewsRow(post, "en"));
+
+const titles = categories.map((entry) => entry.title);
+if (!titles.includes(category)) titles.push(category);
+
+const filters: NewsFilter[] = [
+  { label: "All", href: "/hirek", active: false },
+  ...titles.map((entry) => ({
+    label: entry,
+    href: localizedHref("en", categoryHref(entry), TRANSLATIONS),
+    active: entry === category,
+  })),
+];
+
+const canonicalPath = requestedPage > 1 ? `${path}?page=${requestedPage}` : path;
+---
+
+<Layout
+  locale="en"
+  title={title}
+  description={description}
+  alternates={{ hu: "/esti-munkarend" }}
+  noindex={rows.length === 0}
+  canonicalPath={canonicalPath}
+  image={rows[0]?.image?.src}
+  imageAlt={rows[0]?.image?.alt}
+  prevPath={requestedPage > 1 ? hrefFor(requestedPage - 1) : undefined}
+  nextPath={requestedPage < totalPages ? hrefFor(requestedPage + 1) : undefined}
+>
+  <PageHero
+    breadcrumb={[
+      { label: "Home", href: "/en" },
+      { label: "News", href: "/hirek" },
+      { label: title },
+    ]}
+    title={title}
+    intro={description}
+  />
+  <NewsRows
+    rows={rows}
+    filters={filters}
+    pagination={{ current: requestedPage, total: totalPages, hrefFor }}
+  />
+</Layout>

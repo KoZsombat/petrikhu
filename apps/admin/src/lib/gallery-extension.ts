@@ -1,5 +1,43 @@
 import { Node } from "@tiptap/core";
 
+export type GalleryImage = { src: string; alt: string };
+
+export const normalizeGalleryImages = (value: unknown): GalleryImage[] => {
+  if (!Array.isArray(value)) return [];
+  const images: GalleryImage[] = [];
+  for (const entry of value) {
+    if (typeof entry === "string") {
+      if (entry) images.push({ src: entry, alt: "" });
+      continue;
+    }
+    if (!entry || typeof entry !== "object") continue;
+    const candidate = entry as { src?: unknown; alt?: unknown };
+    if (typeof candidate.src !== "string" || !candidate.src) continue;
+    images.push({
+      src: candidate.src,
+      alt: typeof candidate.alt === "string" ? candidate.alt : "",
+    });
+  }
+  return images;
+};
+
+const imagesFromElement = (element: Element): GalleryImage[] => {
+  const raw = element.getAttribute("data-images");
+  if (raw) {
+    try {
+      return normalizeGalleryImages(JSON.parse(raw));
+    } catch {
+      return [];
+    }
+  }
+  return Array.from(element.querySelectorAll("img"))
+    .map((img) => ({
+      src: img.getAttribute("src") ?? "",
+      alt: img.getAttribute("alt") ?? "",
+    }))
+    .filter((image) => image.src !== "");
+};
+
 export const Gallery = Node.create({
   name: "gallery",
   group: "block",
@@ -10,15 +48,8 @@ export const Gallery = Node.create({
   addAttributes() {
     return {
       images: {
-        default: [] as string[],
-        parseHTML: (element) => {
-          try {
-            const value = element.getAttribute("data-images");
-            return value ? (JSON.parse(value) as string[]) : [];
-          } catch {
-            return [];
-          }
-        },
+        default: [] as GalleryImage[],
+        parseHTML: (element) => imagesFromElement(element),
       },
     };
   },
@@ -28,7 +59,7 @@ export const Gallery = Node.create({
   },
 
   renderHTML({ node }) {
-    const images = (node.attrs.images as string[] | undefined) ?? [];
+    const images = normalizeGalleryImages(node.attrs.images);
     return [
       "div",
       {
@@ -36,7 +67,10 @@ export const Gallery = Node.create({
         "data-images": JSON.stringify(images),
         class: "post-gallery",
       },
-      ...images.map((src) => ["img", { src, alt: "", loading: "lazy" }]),
+      ...images.map((image) => [
+        "img",
+        { src: image.src, alt: image.alt, loading: "lazy" },
+      ]),
     ];
   },
 });

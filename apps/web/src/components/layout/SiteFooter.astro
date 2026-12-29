@@ -21,7 +21,7 @@ const ROUND =
 
 <footer class="rounded-t-3xl bg-petrikink text-center text-sm text-petriklink md:text-start">
   <Container class="pt-14 pb-8">
-    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.6fr]">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_3fr_1.6fr]">
       <div>
         <div class="inline-block rounded-xl bg-white p-2">
           <Logo alt={t("site.logoAlt")} class="h-auto w-52" />
@@ -36,24 +36,29 @@ const ROUND =
         </p>
       </div>
 
-      {
-        columns.map((column) => (
-          <div>
-            <h3 class="mb-4 font-body text-sm font-semibold text-white">
-              {column.label}
-            </h3>
-            <ul class="space-y-2">
-              {column.links.map((link) => (
-                <li>
-                  <a href={localizedHref(locale, link.href, TRANSLATIONS)} class={LINK}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
+      <nav
+        aria-label={locale === "en" ? "Footer navigation" : "Lábléc navigáció"}
+        class="grid gap-10 sm:col-span-2 lg:col-span-1 lg:grid-cols-3"
+      >
+        {
+          columns.map((column) => (
+            <div>
+              <h3 class="mb-4 font-body text-sm font-semibold text-white">
+                {column.label}
+              </h3>
+              <ul class="space-y-2">
+                {column.links.map((link) => (
+                  <li>
+                    <a href={localizedHref(locale, link.href, TRANSLATIONS)} class={LINK}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
 
       <div>
         <h3 class="mb-4 font-body text-sm font-semibold text-white">
@@ -91,10 +96,10 @@ const ROUND =
       class="mt-12 flex flex-col gap-3 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <p class="text-petriklink">{t("footer.copyright")}</p>
-      <div class="flex gap-6">
+      <nav aria-label={locale === "en" ? "Legal links" : "Jogi linkek"} class="flex gap-6">
         <a href={localizedHref(locale, "/adatvedelem", TRANSLATIONS)} class={LINK}>{t("nav.privacy")}</a>
         <a href={localizedHref(locale, "/adatkezelesi-tajekoztato", TRANSLATIONS)} class={LINK}>{t("nav.privacyNotice")}</a>
-      </div>
+      </nav>
     </div>
   </Container>
 </footer>

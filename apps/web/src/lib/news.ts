@@ -24,6 +24,21 @@ export function firstBodyImage(...contents: Array<string | null | undefined>) {
 
 export const PER_PAGE = 10;
 
+export function encodePathSegments(value: string): string {
+  return value.split("/").map((segment) => encodeURIComponent(segment)).join("/");
+}
+
+export function postHref(slug: string): string {
+  return `/hirek/${encodePathSegments(slug)}`;
+}
+
+export function newsListHref(category = "", page = 1): string {
+  const parts: string[] = [];
+  if (category) parts.push(`kategoria=${encodeURIComponent(category)}`);
+  if (page > 1) parts.push(`oldal=${page}`);
+  return parts.length > 0 ? `/hirek?${parts.join("&")}` : "/hirek";
+}
+
 export function toNewsRow(post: PostSummary, locale: Locale = "hu"): NewsRowData {
   const image = safeMediaReference(post.image);
   return {
@@ -32,6 +47,6 @@ export function toNewsRow(post: PostSummary, locale: Locale = "hu"): NewsRowData
     date: dateTag(post.publishedAt, locale),
     category: post.category || undefined,
     image: image ? { src: image, alt: post.title } : undefined,
-    href: `/hirek/${post.slug}`,
+    href: postHref(post.slug),
   };
 }

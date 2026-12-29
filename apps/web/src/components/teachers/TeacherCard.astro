@@ -4,10 +4,12 @@ import type { Teacher } from "../../lib/api";
 
 interface Props {
   teacher: Teacher;
+  heading?: string;
 }
 
-const { teacher } = Astro.props;
+const { teacher, heading } = Astro.props;
 const photo = safeMediaReference(teacher.photo);
+const isEnglish = Astro.url.pathname.startsWith("/en");
 
 const initials = (name: string) => {
   const words = name.split(/\s+/).filter(Boolean);
@@ -18,12 +20,13 @@ const initials = (name: string) => {
 };
 ---
 
+{heading && <h2 class="mb-3 font-display text-xl font-semibold text-petrikink">{heading}</h2>}
 <article class="flex w-full items-start gap-4 rounded-3xl bg-petrikbg p-5">
   {
     photo ? (
       <img
         src={photo}
-        alt={`${teacher.name} fényképe`}
+        alt={isEnglish ? `${teacher.name} portrait` : `${teacher.name} fényképe`}
         loading="lazy"
         class="h-20 w-14 shrink-0 rounded-2xl object-cover"
       />

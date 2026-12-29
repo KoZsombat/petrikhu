@@ -11,8 +11,21 @@ export const prerender = false;
 const raw = Astro.url.searchParams.get("q");
 const q = raw?.trim().slice(0, 200) ?? "";
 
-const { posts, total } = q ? await getPosts({ q, limit: 50 }) : { posts: [], total: 0 };
-const rows = posts.map((post) => toNewsRow(post));
+let rows: ReturnType<typeof toNewsRow>[] = [];
+let total = 0;
+let unavailable = false;
+
+if (q) {
+  try {
+    const result = await getPosts({ q, limit: 50 });
+    rows = result.posts.map((post) => toNewsRow(post));
+    total = result.total;
+  } catch (error) {
+    unavailable = true;
+    Astro.response.status = 503;
+    console.error("Search: posts unavailable", error);
+  }
+}
 ---
 
 <Layout locale="hu" title="Keresés" noindex canonicalPath={`/kereses${q ? `?q=${encodeURIComponent(q)}` : ""}`}>
@@ -21,7 +34,13 @@ const rows = posts.map((post) => toNewsRow(post));
     <div class="mt-4">
       <SearchBox value={q} placeholder="Keresés a hírek között…" />
     </div>
-    {q && <p class="mt-3 text-sm text-petriksoft">{total} találat</p>}
+    {unavailable ? (
+      <p class="mt-3 text-sm text-petriksoft">
+        A keresés jelenleg nem érhető el. Kérjük, próbálja újra később.
+      </p>
+    ) : (
+      q && <p class="mt-3 text-sm text-petriksoft">{total} találat</p>
+    )}
   </Container>
 
   {rows.length > 0 && <NewsRows rows={rows} />}

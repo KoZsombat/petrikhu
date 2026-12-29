@@ -1,5 +1,5 @@
 ---
-import { Input } from "@petrikhu/ui";
+import { Button, Input } from "@petrikhu/ui";
 
 interface Props {
   value?: string;
@@ -7,24 +7,35 @@ interface Props {
   action?: string;
   name?: string;
   label?: string;
+  submitLabel?: string;
+  id?: string;
 }
+
+const isEnglish = Astro.url.pathname.startsWith("/en");
 
 const {
   value = "",
-  placeholder = "Keresés a hírek között…",
-  action = "/kereses",
+  placeholder = isEnglish ? "Search news…" : "Keresés a hírek között…",
+  action = isEnglish ? "/en/search" : "/kereses",
   name = "q",
-  label = "Keresés",
+  label = isEnglish ? "Search" : "Keresés",
+  submitLabel = isEnglish ? "Search" : "Keresés",
+  id = "site-search",
 } = Astro.props;
 ---
 
-<form action={action} method="get" role="search" class="w-full max-w-xl">
-  <Input
-    type="search"
-    name={name}
-    defaultValue={value}
-    aria-label={label}
-    placeholder={placeholder}
-    variant="web"
-  />
+<form action={action} method="get" role="search" aria-label={label} class="w-full max-w-xl">
+  <label for={id} class="mb-2 block font-body text-sm font-medium text-petriksoft">{label}</label>
+  <div class="flex items-center gap-2">
+    <Input
+      id={id}
+      type="search"
+      name={name}
+      defaultValue={value}
+      placeholder={placeholder}
+      variant="web"
+      className="min-w-0 flex-1"
+    />
+    <Button type="submit" variant="accent" className="shrink-0">{submitLabel}</Button>
+  </div>
 </form>

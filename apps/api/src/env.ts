@@ -4,6 +4,26 @@ import { boolEnv, optionalTrimmed } from "./env-helpers";
 const INSECURE_SECRET = "dev-only-secret-change-me-0123456789abcdef";
 const INSECURE_PASSWORD = "PetrikAdmin2026!";
 
+function isPublicHttpsUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:") return false;
+  const host = url.hostname.toLowerCase().replace(/^\[(.*)\]$/, "$1");
+  if (
+    host === "localhost" ||
+    host === "::1" ||
+    host.startsWith("127.") ||
+    host.endsWith(".local")
+  ) {
+    return false;
+  }
+  return true;
+}
+
 const envSchema = z.object({
   DATABASE_URL: z
     .string()
@@ -45,6 +65,40 @@ if (process.env.NODE_ENV === "production") {
   if (parsed.data.ADMIN_PASSWORD === INSECURE_PASSWORD) {
     problems.push(
       "ADMIN_PASSWORD is the development default. Set a unique password (or change it in the admin UI afterwards).",
+    );
+  }
+
+  const adminOrigins = parsed.data.ADMIN_ORIGIN.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  if (adminOrigins.length === 0) {
+    problems.push("ADMIN_ORIGIN must contain at least one https:// origin.");
+  }
+
+  for (const origin of adminOrigins) {
+    if (!isPublicHttpsUrl(origin)) {
+      problems.push(
+        `ADMIN_ORIGIN entry "${origin}" must be an https:// origin on a public host (not localhost, 127.*, ::1 or .local).`,
+      );
+    }
+  }
+
+  if (!isPublicHttpsUrl(parsed.data.PUBLIC_SITE_URL)) {
+    problems.push(
+      `PUBLIC_SITE_URL must be an https:// origin on a public host (got "${parsed.data.PUBLIC_SITE_URL}").`,
+    );
+  }
+
+  if (!isPublicHttpsUrl(parsed.data.BETTER_AUTH_URL)) {
+    problems.push(
+      `BETTER_AUTH_URL must be an https:// origin on a public host (got "${parsed.data.BETTER_AUTH_URL}").`,
+    );
+  }
+
+  if (!adminOrigins.includes(parsed.data.BETTER_AUTH_URL.trim())) {
+    problems.push(
+      `BETTER_AUTH_URL must equal one ADMIN_ORIGIN entry (got "${parsed.data.BETTER_AUTH_URL}").`,
     );
   }
 

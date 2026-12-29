@@ -149,4 +149,5 @@ app.get("/health", (c) => c.json({ ok: true }));
 
 console.log(`API listening on http://localhost:${env.PORT}`);
 
+export { app };
 export default { port: env.PORT, fetch: app.fetch };
