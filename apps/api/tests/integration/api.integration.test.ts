@@ -247,6 +247,49 @@ describe.skipIf(!hasDatabase)("API integration", () => {
     });
   });
 
+  test("creates an admin-managed user who can sign in", async () => {
+    const adminCookie = await login(accounts.admin);
+    const email = `created-${runId}@integration.test`;
+    const password = "CreatedUser123!";
+
+    const createdResponse = await request("/api/admin/users", {
+      method: "POST",
+      headers: jsonHeaders(adminCookie),
+      body: JSON.stringify({
+        name: "Created User",
+        email,
+        password,
+        role: "author",
+        permissions: ["posts.delete"],
+      }),
+    });
+    expect(createdResponse.status).toBe(201);
+    const created = (await createdResponse.json()) as {
+      id: string;
+      email: string;
+      role: string;
+      permissions: string[];
+    };
+    expect(created.email).toBe(email);
+    expect(created.role).toBe("author");
+    expect(created.permissions).toEqual(["posts.delete"]);
+
+    const signedIn = await request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: { origin: ADMIN_ORIGIN, "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    expect(signedIn.status).toBe(200);
+
+    const cookie = cookieHeader(signedIn);
+    const mine = await request("/api/me/permissions", {
+      headers: adminHeaders(cookie),
+    });
+    expect(mine.status).toBe(200);
+    const permissions = (await mine.json()) as PermissionResponse;
+    expect(permissions.permissions).toContain("posts.delete");
+  });
+
   test("denies admin permissions to a low-role user", async () => {
     const cookie = await login(accounts.author);
 

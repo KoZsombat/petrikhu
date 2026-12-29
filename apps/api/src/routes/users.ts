@@ -21,6 +21,7 @@ import {
   type Role,
 } from "@petrikhu/contracts";
 import { validateJson } from "../validation";
+import { createCredentialUser } from "../lib/user-account";
 
 const ADMIN_EMAIL = env.ADMIN_EMAIL.toLowerCase();
 
@@ -130,21 +131,21 @@ export const registerUserRoutes = (app: Hono) => {
         }
       }
 
-      const created = await auth.api.signUpEmail({
-        body: { name: input.name, email, password: input.password },
-      });
-
-      const createdUser = created.user;
+      const context = await auth.$context;
+      const createdUser = await createCredentialUser(
+        {
+          name: input.name,
+          email,
+          password: input.password,
+          role: input.role,
+        },
+        context,
+      ).catch(() => null);
       if (!createdUser) {
         return c.json({ error: "Failed to create user" }, 500);
       }
 
-      const context = await auth.$context;
       try {
-        await context.internalAdapter.updateUser(createdUser.id, {
-          role: input.role,
-        });
-
         if (requestedPermissions.length > 0) {
           await db.insert(userPermissions).values(
             requestedPermissions.map((permission) => ({
