@@ -53,9 +53,14 @@ async function reviewerEmails(): Promise<string[]> {
   return admins.map((row) => row.email);
 }
 
-const SITE_URL = env.PUBLIC_SITE_URL.replace(/\/$/, "");
+const SITE_URL = env.PUBLIC_SITE_URL.replace(/\/+$/, "");
 
 const publicPostUrl = (slug: string) => `${SITE_URL}/hirek/${slug}`;
+
+export const adminPostsUrl = (origins: readonly string[]) => {
+  const origin = (origins[0] ?? "").replace(/\/+$/, "");
+  return `${origin}/posts`;
+};
 
 const trimmer = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
@@ -74,7 +79,7 @@ export async function notifySubmitted(input: {
       "",
       `Cím: ${input.title}`,
       `Beküldő: ${input.authorName}`,
-      `Hírkezelő: ${SITE_URL}/admin/hirek`,
+      `Hírkezelő: ${adminPostsUrl(env.adminOrigins)}`,
     ].join("\n"),
   });
 }

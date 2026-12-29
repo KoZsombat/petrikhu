@@ -1,7 +1,8 @@
 import { Check, FileText, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button, buttonClass, Dialog, FormError, Input } from "@petrikhu/ui";
+import { Button, buttonClass, Dialog, Field, FormError, Input } from "@petrikhu/ui";
 import { deleteMedia, errorMessage, listMedia, uploadMedia } from "../lib/api";
+import type { GalleryImage } from "../lib/gallery-extension";
 import { usePermissions } from "../lib/permissions";
 import type { MediaItem } from "../lib/schemas";
 import { empty, muted } from "../lib/ui";
@@ -11,11 +12,12 @@ type Kind = "image" | "document";
 interface Props {
   open: boolean;
   onClose: () => void;
-  onSelect?: (url: string) => void;
-  onSelectMany?: (urls: string[]) => void;
+  onSelect?: (url: string, alt: string) => void;
+  onSelectMany?: (images: GalleryImage[]) => void;
   multiple?: boolean;
   title?: string;
   kind?: Kind;
+  altAuthoring?: boolean;
 }
 
 const formatSize = (bytes: number) =>
@@ -31,15 +33,19 @@ export function MediaPickerDialog({
   multiple = false,
   title,
   kind = "image",
+  altAuthoring = false,
 }: Props) {
   const [items, setItems] = useState<MediaItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [query, setQuery] = useState("");
+  const [alt, setAlt] = useState("");
+  const [alts, setAlts] = useState<Record<string, string>>({});
   const requestSeq = useRef(0);
+  const queryRef = useRef(query);
+  const offsetRef = useRef(0);
   const permissions = usePermissions();
   const canView = permissions.has("media.view");
   const canUpload = permissions.has("media.upload");
@@ -48,18 +54,24 @@ export function MediaPickerDialog({
   const isDocument = kind === "document";
   const heading = title ?? (isDocument ? "Dokumentum kiválasztása" : "Kép kiválasztása");
 
-  const refresh = async (reset = false, search = query) => {
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
+
+  const refresh = async (reset = false) => {
     const seq = ++requestSeq.current;
+    const search = queryRef.current;
     try {
       setError(null);
-      const start = reset ? 0 : offset;
+      const start = reset ? 0 : offsetRef.current;
       const page = await listMedia(kind, start, 60, search);
       if (seq !== requestSeq.current) return;
       setItems((current) => (reset ? page : [...(current ?? []), ...page]));
-      setOffset(start + page.length);
+      offsetRef.current = start + page.length;
       setHasMore(page.length === 60);
     } catch (cause) {
       if (seq !== requestSeq.current) return;
+      if (reset) setItems((current) => current ?? []);
       setError(errorMessage(cause, "Betöltési hiba"));
     }
   };
@@ -67,6 +79,19 @@ export function MediaPickerDialog({
   useEffect(() => {
     if (open) setSelected(new Set());
   }, [open, kind]);
+
+  useEffect(() => {
+    if (open) return;
+    setQuery("");
+    setAlt("");
+    setAlts({});
+    setSelected(new Set());
+    setItems(null);
+    setError(null);
+    setHasMore(false);
+    offsetRef.current = 0;
+    requestSeq.current += 1;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -77,9 +102,9 @@ export function MediaPickerDialog({
     }
 
     const timer = setTimeout(() => {
-      setOffset(0);
+      offsetRef.current = 0;
       setHasMore(false);
-      void refresh(true, query);
+      void refresh(true);
     }, query ? 250 : 0);
 
     return () => {
@@ -94,11 +119,11 @@ export function MediaPickerDialog({
     setError(null);
     try {
       const created = await uploadMedia(file);
-      await refresh(true, query);
+      await refresh(true);
       if (multiple) {
         setSelected((current) => new Set(current).add(created.url));
       } else {
-        onSelect?.(created.url);
+        onSelect?.(created.url, alt.trim());
         onClose();
       }
     } catch (cause) {
@@ -110,7 +135,7 @@ export function MediaPickerDialog({
 
   const pick = (item: MediaItem) => {
     if (!multiple) {
-      onSelect?.(item.url);
+      onSelect?.(item.url, alt.trim());
       onClose();
       return;
     }
@@ -132,15 +157,10 @@ export function MediaPickerDialog({
     }
   };
 
+  const showAlt = altAuthoring && !isDocument;
+
   return (
-    <Dialog
-      open={open}
-      title={heading}
-      onClose={() => {
-        setQuery("");
-        onClose();
-      }}
-    >
+    <Dialog open={open} title={heading} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden />
@@ -180,6 +200,16 @@ export function MediaPickerDialog({
           </div>
         ) : null}
 
+        {showAlt && !multiple ? (
+          <Field label="Leírás (alt szöveg)">
+            <Input
+              value={alt}
+              placeholder="Írd le a kép tartalmát"
+              onChange={(event) => setAlt(event.target.value)}
+            />
+          </Field>
+        ) : null}
+
         <FormError>{error}</FormError>
 
         {items === null ? (
@@ -199,7 +229,7 @@ export function MediaPickerDialog({
                 key={item.id}
                 className="flex items-center gap-3 rounded-2xl bg-cream px-3.5 py-3 text-left transition-colors hover:bg-petriktint"
                 type="button"
-                title={item.name}
+                data-no-translate
                 onClick={() => pick(item)}
               >
                 <FileText className="size-5 shrink-0 text-accent-dark" aria-hidden />
@@ -219,7 +249,7 @@ export function MediaPickerDialog({
                     : "bg-cream hover:bg-petriktint"
                 }`}
                 type="button"
-                title={item.name}
+                data-no-translate
                 aria-pressed={multiple ? selected.has(item.url) : undefined}
                 onClick={() => pick(item)}
               >
@@ -235,6 +265,26 @@ export function MediaPickerDialog({
           </div>
         )}
 
+        {showAlt && multiple && selected.size > 0 ? (
+          <div className="flex max-h-[24vh] flex-col gap-2 overflow-y-auto">
+            {[...selected].map((url) => (
+              <label key={url} className="flex flex-col gap-1 text-xs font-semibold text-soft">
+                <span className="truncate" data-no-translate>
+                  {items?.find((item) => item.url === url)?.name ?? url}
+                </span>
+                <Input
+                  aria-label="Leírás (alt szöveg)"
+                  placeholder="Írd le a kép tartalmát"
+                  value={alts[url] ?? ""}
+                  onChange={(event) =>
+                    setAlts((current) => ({ ...current, [url]: event.target.value }))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        ) : null}
+
         {hasMore ? (
           <div className="flex justify-center">
             <button className="rounded-full bg-petrikbg px-4 py-2 text-xs font-semibold text-soft transition-colors hover:bg-petriktint hover:text-ink" type="button" onClick={() => void refresh()}>
@@ -244,19 +294,23 @@ export function MediaPickerDialog({
         ) : null}
 
         {multiple ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-cream p-3">
-            <span className={muted}>{selected.size} kép kiválasztva</span>
-            <Button
-              variant="primary"
-              type="button"
-              disabled={selected.size === 0}
-              onClick={() => {
-                onSelectMany?.([...selected]);
-                onClose();
-              }}
-            >
-              Beszúrás ({selected.size})
-            </Button>
+          <div className="flex flex-col gap-3 rounded-2xl bg-cream p-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className={muted}>{selected.size} kép kiválasztva</span>
+              <Button
+                variant="primary"
+                type="button"
+                disabled={selected.size === 0}
+                onClick={() => {
+                  onSelectMany?.(
+                    [...selected].map((src) => ({ src, alt: (alts[src] ?? "").trim() })),
+                  );
+                  onClose();
+                }}
+              >
+                Beszúrás ({selected.size})
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -266,7 +320,7 @@ export function MediaPickerDialog({
             <div className="mt-2 flex max-h-[28vh] flex-col gap-2 overflow-y-auto">
               {items.map((item) => (
                 <div className="flex items-center justify-between gap-3" key={item.id}>
-                  <span className={`${muted} truncate`}>{item.name}</span>
+                  <span className={`${muted} truncate`} data-no-translate>{item.name}</span>
                   <Button
                     variant="iconDanger"
                     type="button"

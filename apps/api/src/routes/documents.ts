@@ -54,12 +54,10 @@ const loadLibrary = async (includeProtectedFile: boolean) => {
       .select()
       .from(documentCategories)
       .orderBy(asc(documentCategories.sortOrder), asc(documentCategories.title)),
-    includeProtectedFile
-      ? db.select().from(documents)
-      : db
-          .select()
-          .from(documents)
-          .orderBy(asc(documents.sortOrder), asc(documents.title)),
+    db
+      .select()
+      .from(documents)
+      .orderBy(asc(documents.sortOrder), asc(documents.title)),
   ]);
 
   return categories.map((category) =>

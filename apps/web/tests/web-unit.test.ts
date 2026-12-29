@@ -147,7 +147,7 @@ describe("navigation and footer data invariants", () => {
 
   test("footer preserves the HU health label casing and EN menu label", () => {
     const huHealth = footerGroups("hu")[2].links.find((link) => link.href === "/egeszsegugy");
-    const enHealth = footerGroups("en")[2].links.find((link) => link.href === "/egeszsegugy");
+    const enHealth = footerGroups("en")[2].links.find((link) => link.href === "/en/health-service");
     expect(huHealth?.label).toBe("Iskola-egészségügy");
     expect(enHealth?.label).toBe("School health service");
   });

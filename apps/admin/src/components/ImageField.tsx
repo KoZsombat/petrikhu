@@ -28,7 +28,7 @@ export function ImageField({ value, onChange }: Props) {
           {src ? "Kép cseréje" : "Kép kiválasztása"}
         </Button>
         {src ? (
-          <Button variant="icon" type="button" title="Kép eltávolítása" onClick={() => onChange(null)}>
+          <Button variant="icon" type="button" title="Kép eltávolítása" aria-label="Kép eltávolítása" onClick={() => onChange(null)}>
             <X className="size-3.5" aria-hidden />
           </Button>
         ) : null}

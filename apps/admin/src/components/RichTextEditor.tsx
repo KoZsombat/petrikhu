@@ -33,6 +33,13 @@ const toolbarButton =
 const toolbarActive = "bg-tint text-accent-dark";
 const TABLE_SIZES = [2, 3, 4, 5, 6, 7, 8];
 
+const ImageExtension = Image.configure({ inline: false, allowBase64: false }).extend({
+  renderHTML({ HTMLAttributes }) {
+    const alt = typeof HTMLAttributes.alt === "string" ? HTMLAttributes.alt : "";
+    return ["img", { ...HTMLAttributes, alt }];
+  },
+});
+
 export function RichTextEditor({ initialContent, onChange }: Props) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -43,7 +50,7 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
     extensions: [
       StarterKit.configure({ link: false }),
       Link.configure({ openOnClick: false, autolink: true }),
-      Image.configure({ inline: false, allowBase64: false }),
+      ImageExtension,
       Gallery,
       Table.configure({ resizable: false }),
       TableRow,
@@ -144,20 +151,22 @@ export function RichTextEditor({ initialContent, onChange }: Props) {
         {button("Újra", <Redo2 className="size-4" />, () => chain().redo().run())}
       </div>
 
-      <div className="max-h-[55vh] min-h-[240px] overflow-y-auto px-4 py-3.5">
+      <div className="max-h-[55vh] min-h-[240px] overflow-y-auto px-4 py-3.5" data-no-translate>
         <EditorContent editor={editor} />
       </div>
 
       <MediaPickerDialog
         open={pickerOpen}
+        altAuthoring
         onClose={() => setPickerOpen(false)}
         title="Kép beszúrása a tartalomba"
-        onSelect={(url) => chain().setImage({ src: url }).run()}
+        onSelect={(url, alt) => chain().setImage({ src: url, alt }).run()}
       />
 
       <MediaPickerDialog
         open={galleryOpen}
         multiple
+        altAuthoring
         onClose={() => setGalleryOpen(false)}
         title="Galéria beszúrása"
         onSelectMany={(images) =>

@@ -1,0 +1,19 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Callout from "../../components/ui/Callout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import FactList from "../../components/ui/FactList.astro";
+import LinkList from "../../components/ui/LinkList.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+
+export const prerender = true;
+const description = "Accommodation for our students from outside Budapest is provided by the BMSZC Bolyai János Dormitory.";
+---
+
+<Layout locale="en" alternates={{ hu: "/kollegiumi-lehetosegek" }} title={"Dormitory options"} description={description} canonicalPath={"/en/dormitory-options"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "Dormitory options"}]} title={"Dormitory options"} intro={description} />
+  <Callout tone={"accent"} html={"<p><strong>Students admitted to our school have the opportunity to use the services of the BMSZC Bolyai János Dormitory.</strong></p>"} />
+  <FactList heading={"Dormitory contact details"} rows={[{"label": "Address", "value": "1134 Budapest, Angyalföldi út 2."}, {"label": "Dormitory manager", "value": "+36-70/502-15-63"}, {"label": "Teachers' and duty rooms", "value": "+36-70/502-15-65 or 66"}, {"label": "Reception", "value": "+36-70/502-13-58"}, {"label": "Email", "value": "bolyai@bolyai-szakkozep.hu"}, {"label": "Website", "value": "https://bolyai.bmszc.hu/p/bolyai-kollegium"}, {"label": "Daily schedule", "value": "24-hour pedagogical supervision: 06:00–14:00, 14:00–22:00, 22:00–06:00"}]} />
+  <CardGrid variant={"person"} items={[{"name": "Vassné Stevlik Teréz", "role": "Meals", "phone": "+36-20/852-85-97", "email": "ebedlemondas.obudal@gmail.com"}]} columns={3} heading={"Meal contact"} />
+  <LinkList items={[{"title": "Dormitory information (PDF)", "href": "https://petrik.hu/wp-content/uploads/2024/04/BMSZC_Bolyai_Janos_Kollegium.pdf"}, {"title": "Dormitory website", "href": "https://bolyai.bmszc.hu/p/bolyai-kollegium"}]} />
+</Layout>

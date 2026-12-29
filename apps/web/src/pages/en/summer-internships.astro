@@ -1,0 +1,17 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import NewsRows from "../../components/ui/NewsRows.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import RichTextSection from "../../components/ui/RichTextSection.astro";
+
+export const prerender = true;
+const description = "Summer internship: in a corporate environment, under realistic working conditions; documents, posts and the coordinator's contact details.";
+---
+
+<Layout locale="en" alternates={{ hu: "/nyari-gyakorlatok" }} title={"Summer internship"} description={description} canonicalPath={"/en/summer-internships"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "Summer internships"}]} title={"Summer internship"} intro={"In a corporate environment, under realistic working conditions"} />
+  <NewsRows heading={"Posts related to the summer internship"} rows={[{"title": "Nyári gyakorlat dokumentumai", "excerpt": "Kedves Diákok! Itt találjátok a 2023. évi összefüggő nyári gyakorlathoz kapcsolódó dokumentumokat. Ezeket azoknak kell letölteni, akik saját szervezésű gyakorlati helyen töltik a gyakorlatukat! Akik az iskola által szervezett gyakorlati helyet választják, azoknak nem...", "date": "FEBR. 8.", "category": "Hírek", "image": {"src": "/api/media/legacy-b3c1d9071355b6a900b1ee0ad5e85655", "alt": "Nyári gyakorlat dokumentumai"}, "href": "/hirek/nyari-gyakorlat-dokumentumai"}]} />
+  <RichTextSection html={"<h2><strong>Contact details of the coordinator of summer internships</strong></h2>"} />
+  <CardGrid variant={"person"} items={[{"name": "Szolnok Ádám", "room": "A.017 teacher's room", "email": "szolnok@petrik.hu", "photo": "/api/media/legacy-eed436bc26e12fe9d38ce28b31cfff95"}]} columns={3} />
+</Layout>

@@ -9,6 +9,7 @@ import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_WIDTH,
+  isIndexablePage,
   jsonLd,
   schoolJsonLd,
   SITE_URL,
@@ -63,6 +64,11 @@ const metaDescription = description ?? t("site.description");
 
 const currentPath = canonicalPath ?? Astro.url.pathname;
 const canonical = absoluteUrl(currentPath);
+const indexable = isIndexablePage({
+  noindex,
+  status: Astro.response.status,
+  pathname: Astro.url.pathname,
+});
 const imageUrl = absoluteUrl(image ?? DEFAULT_OG_IMAGE);
 const imageDescription = imageAlt ?? title ?? siteName;
 const usingDefaultImage = !image;
@@ -105,15 +111,18 @@ const structuredData = {
         ? "noindex, nofollow"
         : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
     />
-    <link rel="canonical" href={canonical} />
-    {Object.entries(alternatePaths)
-      .filter(([, path]) => path)
-      .map(([lang, path]) => (
-        <link rel="alternate" hreflang={lang} href={absoluteUrl(path!)} />
-      ))}
-    <link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultPath)} />
-    {prevPath && <link rel="prev" href={absoluteUrl(prevPath)} />}
-    {nextPath && <link rel="next" href={absoluteUrl(nextPath)} />}
+    {indexable && <link rel="canonical" href={canonical} />}
+    {indexable &&
+      Object.entries(alternatePaths)
+        .filter(([, path]) => path)
+        .map(([lang, path]) => (
+          <link rel="alternate" hreflang={lang} href={absoluteUrl(path!)} />
+        ))}
+    {indexable && (
+      <link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultPath)} />
+    )}
+    {indexable && prevPath && <link rel="prev" href={absoluteUrl(prevPath)} />}
+    {indexable && nextPath && <link rel="next" href={absoluteUrl(nextPath)} />}
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />

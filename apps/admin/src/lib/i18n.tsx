@@ -24,6 +24,9 @@ const EN: Record<string, string> = {
   "Inaktív": "Inactive",
   "Munkamenet ellenőrzése…": "Checking session…",
   "Admin menü": "Admin menu",
+  "Ugrás a tartalomra": "Skip to content",
+  "Nyelv": "Language",
+  "Ehhez az oldalhoz nincs jogosultságod.": "You do not have permission to view this page.",
 
   "Belépés": "Sign in",
   "Adminisztrációs felület. Új fiókot csak adminisztrátor hozhat létre.":
@@ -167,6 +170,15 @@ const EN: Record<string, string> = {
     "Create accounts and change roles.",
   "Új jelszó": "New password",
   "A jelszó legalább 8 karakter legyen.": "The password must be at least 8 characters.",
+  "Érvényes e-mail címet adj meg": "Enter a valid email",
+  "Csak kisbetűk, számok és kötőjelek használhatók": "Use lowercase letters, numbers and dashes",
+  "Ismeretlen jogosultság": "Unknown permission",
+  "Elutasításhoz indoklás szükséges": "Rejection requires a note",
+  "A diákok száma kötelező": "Student count is required",
+  "Túl rövid: legalább 1 karakter szükséges": "Too small: expected string to have >=1 characters",
+  "Érvénytelen e-mail cím": "Invalid email address",
+  "Kötelező mező": "Invalid input: expected string, received undefined",
+  "A szám nem lehet negatív": "Too small: expected number to be >=0",
 
   "Oldal beállításainak kezelése": "Manage site settings",
   "A nyilvános oldal statisztikáiban megjelenő értékek.":
@@ -217,6 +229,7 @@ const EN: Record<string, string> = {
   "Jogosultságok betöltése…": "Loading permissions…",
   "Jogosultságok mentése": "Save permissions",
   "Jogosultságlista hiba": "Permission catalog failed to load",
+  "Újrapróbálás": "Retry",
   "egyedi": "custom",
   "(szerepkör)": "(role)",
   "A felhasználók kezeléséhez `users.view` jogosultság szükséges.":
@@ -229,10 +242,20 @@ const EN: Record<string, string> = {
   "Feltöltés…": "Uploading…",
   "Képek törlése": "Delete images",
   "Még nincs feltöltött kép.": "No images uploaded yet.",
-  "JPEG, PNG, WebP, AVIF, GIF · max 10 MB": "JPEG, PNG, WebP, AVIF, GIF · max 10 MB",
+  "JPEG, PNG, WebP, AVIF, GIF · max 25 MB": "JPEG, PNG, WebP, AVIF, GIF · max 25 MB",
   "Feltöltési hiba": "Upload failed",
+  "Kép keresése": "Search images",
+  "Kép keresése…": "Search images…",
+  "Dokumentum keresése": "Search documents",
+  "Dokumentum keresése…": "Search documents…",
+  "Nincs találat.": "No results.",
+  "Nincs médiatár-megtekintési jogosultságod.": "Your account cannot view the media library.",
+  "Továbbiak betöltése": "Load more",
+  "Leírás (alt szöveg)": "Description (alt text)",
+  "Írd le a kép tartalmát": "Describe what the image shows",
   "Kép beszúrása": "Insert image",
   "Kép beszúrása a tartalomba": "Insert image into content",
+  "Galéria beszúrása": "Insert gallery",
   "Hivatkozás": "Link",
   "Hivatkozás URL-je": "Link URL",
   "Félkövér": "Bold",
@@ -262,6 +285,10 @@ type Ctx = {
 const I18nContext = createContext<Ctx>({ lang: "hu", setLang: () => {} });
 
 const DYNAMIC_EN: [RegExp, string][] = [
+  [/^Törlés: (.+)$/, "Delete: $1"],
+  [/^Szerepkör — (.+)$/, "Role — $1"],
+  [/^(\d+) kép kiválasztva$/, "$1 images selected"],
+  [/^Beszúrás \((\d+)\)$/, "Insert ($1)"],
   [/^(\d+) hír · (\d+) jóváhagyásra vár$/, "$1 posts · $2 awaiting review"],
   [/^(\d+) hír · (\d+) publikálva$/, "$1 posts · $2 published"],
   [/^(\d+) tanár$/, "$1 teachers"],
@@ -272,7 +299,7 @@ const DYNAMIC_EN: [RegExp, string][] = [
   [/^(\d+) jogosultság$/, "$1 permissions"],
 ];
 
-const translateValue = (value: string, lang: Lang) => {
+export const translateValue = (value: string, lang: Lang) => {
   if (lang === "en") {
     for (const [pattern, replacement] of DYNAMIC_EN) {
       if (pattern.test(value.trim())) return value.trim().replace(pattern, replacement);
@@ -286,11 +313,25 @@ const translateValue = (value: string, lang: Lang) => {
   return value.replace(key, translated);
 };
 
+const TEXT_SKIP_SELECTOR =
+  "[data-no-translate], [contenteditable], input, textarea, select, script, style";
+const ATTRIBUTE_SKIP_SELECTOR = "[data-no-translate], [contenteditable], script, style";
+
+export const isSkippedTextParent = (parent: Element | null) => {
+  if (!parent) return true;
+  if ("isContentEditable" in parent && (parent as HTMLElement).isContentEditable) return true;
+  return parent.closest(TEXT_SKIP_SELECTOR) !== null;
+};
+
+export const isSkippedAttributeElement = (element: Element) => {
+  if ("isContentEditable" in element && (element as HTMLElement).isContentEditable) return true;
+  return element.closest(ATTRIBUTE_SKIP_SELECTOR) !== null;
+};
+
 const translateNode = (node: Node, lang: Lang) => {
   if (node.nodeType === Node.TEXT_NODE) {
     const parent = node.parentElement;
-    if (!parent || parent.closest("[data-no-translate]")) return;
-    if (["SCRIPT", "STYLE"].includes(parent.tagName)) return;
+    if (isSkippedTextParent(parent)) return;
     const text = node.nodeValue ?? "";
     const next = translateValue(text, lang);
     if (next !== text) node.nodeValue = next;
@@ -298,7 +339,7 @@ const translateNode = (node: Node, lang: Lang) => {
   }
 
   if (!(node instanceof Element)) return;
-  if (node.closest("[data-no-translate]")) return;
+  if (isSkippedAttributeElement(node)) return;
 
   for (const attribute of ATTRIBUTES) {
     const value = node.getAttribute(attribute);

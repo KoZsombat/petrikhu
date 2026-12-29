@@ -33,6 +33,13 @@ Source of truth: [`AGENTS.md`](../AGENTS.md) Hard rules, [`docs/mistakes.md`](mi
   `CF-Connecting-IP` when `TRUST_PROXY=true`; the single edge must overwrite it. `/openapi.json` and
   `/docs` require admin auth; CSP is strict for normal API responses and allows Swagger UI assets only
   on `/docs`.
+- **Prod proxy trust invariant:** `compose.yaml` keeps `TRUST_PROXY="true"` intentionally. It is safe
+  only while exactly one edge fronts the API and overwrites `CF-Connecting-IP`: either Launchpad
+  Traefik + Cloudflare tunnel or the compose `tunnel` service, never both, with `api`/`db` never
+  published. Admin nginx overwrites `X-Forwarded-For`/proto and forwards the edge-set
+  `CF-Connecting-IP`; public web strips client proxy headers. Adding a second proxy, publishing the
+  API, or passing a client-supplied `CF-Connecting-IP` breaks rate-limit identity. Do not flip
+  `TRUST_PROXY` to `false` as a workaround: fix the edge topology or stop exposing the API.
 - **Limits and caching:** `/api/auth/*` 30/min and `/api/admin/*` 300/min; stats cached 60 s with
   `max-age`/`stale-while-revalidate`; media ETag/304, immutable cache and zero-copy response; literal
   LIKE escaping and offset bounds. No anonymous public limiter was added; load-test before adding
@@ -59,13 +66,17 @@ from this repo:
 - Cloudflare Tunnel/Access protects the admin hostname; the single edge overwrites
   `CF-Connecting-IP`; admin nginx overwrites `X-Forwarded-For`/proto; public web returns 404 for
   `/api/admin/*`, `/api/auth/*`, `/api/me/*`, `/openapi.json`, `/docs`.
-- Real HTTPS origins for `SITE_ORIGIN`, `ADMIN_ORIGIN`, `PUBLIC_SITE_URL`, `BETTER_AUTH_URL`;
-  PostgreSQL TLS/backups/restore drill; SMTP/Resend delivery; secret rotation; host firewalling;
-  unique production admin password; no dev defaults.
+- Real HTTPS non-local origins for `SITE_ORIGIN`, `ADMIN_ORIGIN`, `PUBLIC_SITE_URL`,
+  `BETTER_AUTH_URL`; `BETTER_AUTH_URL` equals one `ADMIN_ORIGIN` entry; prod `env.ts` refuses
+  http/localhost/loopback/`.local` values and dev defaults. `compose.yaml` prod logging uses the
+  `json-file` rotation anchor and pinned `postgres`/`cloudflared` tags. PostgreSQL TLS/off-host
+  backups/restore drill per [`docs/operations.md`](operations.md); SMTP/Resend delivery; secret
+  rotation; host firewalling; unique production admin password; no dev defaults.
 - Public statistics/media/search cache and bounds hold under expected load; owner decides whether
   edge/API public limits are needed; record results and any residual risk in `todos.md`.
 - Confirm branch protection and required checks in GitHub settings per `README.md`/`AGENTS.md`;
   repository settings are manual owner actions, not changed by repo code.
 
 See also: [`docs/CONSTRAINTS.md`](CONSTRAINTS.md), [`docs/CONTEXT.md`](CONTEXT.md),
-[`docs/decisions.md`](decisions.md), [`docs/mistakes.md`](mistakes.md).
+[`docs/decisions.md`](decisions.md), [`docs/mistakes.md`](mistakes.md),
+[`docs/operations.md`](operations.md).

@@ -1,7 +1,11 @@
 import { sql } from "drizzle-orm";
 import { db } from "./index";
-import { posts } from "./schema";
-import { legacyFetch, updateInBatches } from "./seed-utils";
+import { postCategories, posts } from "./schema";
+import {
+  legacyFetch,
+  missingCategoryRows,
+  updateInBatches,
+} from "./seed-utils";
 
 interface WpCategory {
   id: number;
@@ -77,6 +81,40 @@ export async function seedLegacyCategories() {
         WHERE p.slug = v.slug
       `),
     );
+
+    const legacyTitles = new Set<string>();
+    for (const row of rows) {
+      const ids = memberships.get(row.slug);
+      if (!ids) continue;
+      for (const id of ids) {
+        const name = nameById.get(id);
+        if (name) legacyTitles.add(name);
+      }
+    }
+
+    const existingCategories = await db
+      .select({
+        id: postCategories.id,
+        slug: postCategories.slug,
+        title: postCategories.title,
+        sortOrder: postCategories.sortOrder,
+      })
+      .from(postCategories);
+    const startOrder =
+      existingCategories.reduce(
+        (max, category) => Math.max(max, category.sortOrder),
+        -1,
+      ) + 1;
+    const newCategories = missingCategoryRows(
+      legacyTitles,
+      existingCategories,
+      startOrder,
+    );
+
+    if (newCategories.length > 0) {
+      await db.insert(postCategories).values(newCategories).onConflictDoNothing();
+      console.log(`Legacy categories added to filter list: ${newCategories.length}.`);
+    }
 
     console.log(`Legacy categories set on ${updates.length} posts.`);
   } catch (error) {

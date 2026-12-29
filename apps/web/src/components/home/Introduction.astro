@@ -26,7 +26,7 @@ const COUNTERS: [string, string][] = [
     <div class="aspect-video overflow-hidden rounded-3xl bg-petrikink md:w-1/2">
       <iframe
         class="size-full"
-        src="https://www.youtube.com/embed/NnanAwvV8FI"
+        src="https://www.youtube-nocookie.com/embed/NnanAwvV8FI"
         title={t("home.videoTitle")}
         loading="lazy"
         width="560"
@@ -47,11 +47,11 @@ const COUNTERS: [string, string][] = [
   >
     {
       COUNTERS.map(([value, label]) => (
-        <div>
-          <dd class="font-display text-3xl font-semibold tabular-nums text-petrikcard md:text-4xl">{value}</dd>
-          <dt class="mt-1.5 font-body text-xs font-medium text-petrikcream/75 md:text-sm">
+        <div class="flex flex-col">
+          <dt class="order-2 mt-1.5 font-body text-xs font-medium text-petrikcream/75 md:text-sm">
             {t(label)}
           </dt>
+          <dd class="order-1 font-display text-3xl font-semibold tabular-nums text-petrikcard md:text-4xl">{value}</dd>
         </div>
       ))
     }

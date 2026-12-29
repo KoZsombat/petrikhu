@@ -30,7 +30,7 @@ const isEnglish = Astro.url.pathname.startsWith("/en");
         </div>
       ) : (
         <a href={url} target="_blank" rel="noopener noreferrer" class="font-semibold text-petrikaccentdark underline">
-          {title ?? url}
+          {title ?? url}<span class="sr-only"> {isEnglish ? "(opens in a new tab)" : "(új lapon nyílik meg)"}</span>
         </a>
       )
     }

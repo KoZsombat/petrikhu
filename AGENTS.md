@@ -24,9 +24,11 @@ apps; relative imports never escape app `src/` or a package.
 `README.md`. Root: `setup` (hooks+doctor) · Turbo `dev`/`build`/`typecheck`/`test`/`lint` ·
 per-package `bun run --cwd <apps|packages>/<name> <script>` · `db:seed` · `./verify.sh` (runs
 `verify --docker` + dev `compose.dev.yaml`/prod `compose.yaml` config; extra args forwarded) · `verify` ·
-`doctor` · `smoke` · `secret-scan` · `check:features` · `compose up|down|logs` wrapper
-(`APP_ENV=dev|prod`, default `dev`). CI `.github/workflows/ci.yml` mirrors `./verify.sh` + both
-compose configs + dev/prod image builds + dependency/CodeQL scans. After last edit run `./verify.sh`
+`doctor` · `smoke` · `secret-scan` · `check:features` · `backup` (pg_dump via selected compose db;
+see `docs/operations.md`) · `compose up|down|logs` wrapper (`APP_ENV=dev|prod`, default `dev`).
+CI `.github/workflows/ci.yml` mirrors `./verify.sh` + both compose configs + dev/prod image builds +
+dependency/CodeQL scans; `.github/workflows/integration.yml` runs Postgres-backed auth/CSRF/
+permission/workflow/upload integration tests when `TEST_DATABASE_URL` is set. After last edit run `./verify.sh`
 (narrower gate only pure renames); report command/exit/unverified. Every code change needs tests +
 lint + typecheck. Never skip/delete gates/tests.
 
@@ -42,7 +44,8 @@ lint + typecheck. Never skip/delete gates/tests.
 - `bun run test` (Turbo `bun test` per workspace; tests `apps/*/tests/`, `packages/*/tests/`):
   sanitizer, MIME sniff, permissions, media URLs, dates/YouTube, update schemas, JSON type, env/http
   helpers, DB timestamps, seed utils, admin schemas/error helper, asset sync, tsconfig bases, UI
-  components/theme, contracts.
+  components/theme, contracts; Postgres integration tests (`apps/api/tests/integration/`, CI service
+  job) cover login/session on the admin origin, CSRF, permissions, workflow races, protected uploads.
 - `secret-scan` + pre-commit (`.githooks/pre-commit`: staged secret scan + lint + tests): no tracked
   secrets/env files (except `*.example`)/keys/seed snapshots.
 - `./verify.sh` (`verify --docker`) / pre-push / CI: lint+tests+secret-scan+typecheck+build+feature-map
@@ -118,7 +121,7 @@ lint + typecheck. Never skip/delete gates/tests.
   all changes incl. empty + keep secondary categories primary elsewhere; post category mutations
   require `posts.review` and rename/delete handle `extraCategories`.
 - **Frontend:** one `h1`, skip link + `main#main`, keyboard nav (`<details>/<summary>`), real
-  links/buttons, alt text, reduced motion, EN defaults on `/en/*`; `petrikfaint` = `#66706e`;
+  links/buttons, alt text, reduced motion, EN defaults on `/en/*`; `petrikfaint` = `#606a68`;
   public and admin surfaces borderless with neutral tonal fills (`petrikink` `#16211d`, `rounded-2xl`/`rounded-3xl`,
   one dark ink anchor per page), mint reserved for small accents/hover states, buttons/chips pill-shaped;
   no border/shadow/glow/blur/gradient classes, uppercase eyebrows, decorative reveal motion, hover-lift

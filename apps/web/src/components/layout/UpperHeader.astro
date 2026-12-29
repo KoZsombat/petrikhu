@@ -16,7 +16,10 @@ const t = translator(locale);
 
 <div class="w-full bg-petrikink py-1.5">
   <Container>
-    <nav class="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+    <nav
+      aria-label={locale === "en" ? "Utility links" : "Kiegészítő linkek"}
+      class="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
+    >
       <div class="flex shrink-0 items-center justify-center gap-4 whitespace-nowrap lg:justify-start">
         <a href="tel:+36705021724" class="inline-flex min-h-7 items-center gap-2 text-petriklink hover:text-white">
           <Phone size={15} aria-hidden="true" />

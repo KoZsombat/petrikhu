@@ -93,8 +93,8 @@ export const userSchema = adminUserSchema;
 export const usersSchema = z.array(adminUserSchema);
 
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email"),
-  password: z.string().min(8, "At least 8 characters"),
+  email: z.email("Érvényes e-mail címet adj meg"),
+  password: z.string().min(8, "A jelszó legalább 8 karakter legyen."),
 });
 
 export type Post = z.infer<typeof postSchema>;

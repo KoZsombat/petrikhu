@@ -14,7 +14,9 @@ interface Props {
   items: Item[];
 }
 
-const { heading = "További olvasnivaló", intro, items } = Astro.props;
+const isEnglish = Astro.url.pathname.startsWith("/en");
+const newTabLabel = isEnglish ? "(opens in a new tab)" : "(új lapon nyílik meg)";
+const { heading = isEnglish ? "Further reading" : "További olvasnivaló", intro, items } = Astro.props;
 ---
 
 <section data-component="furtherReading" class=" ">
@@ -32,6 +34,7 @@ const { heading = "További olvasnivaló", intro, items } = Astro.props;
             >
               <span class="block font-display text-lg font-semibold leading-snug text-petrikink">
                 {item.title}
+                {item.href?.startsWith("http") && <span class="sr-only"> {newTabLabel}</span>}
               </span>
               {item.meta && (
                 <span class="mt-1.5 block font-body text-sm text-petrikfaint">

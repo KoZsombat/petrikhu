@@ -4,11 +4,13 @@ import DateTag from "./DateTag.astro";
 
 interface Props {
   row: NewsRowData;
+  heading?: string;
 }
 
-const { row } = Astro.props;
+const { row, heading } = Astro.props;
 ---
 
+{heading && <h2 class="mb-4 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl">{heading}</h2>}
 <article class="group relative grid gap-4 rounded-3xl bg-petrikbg p-5 sm:grid-cols-4 sm:gap-6 md:grid-cols-5">
   <div class="relative aspect-video w-full self-center overflow-hidden rounded-2xl bg-petriklinesoft sm:col-span-1">
     {

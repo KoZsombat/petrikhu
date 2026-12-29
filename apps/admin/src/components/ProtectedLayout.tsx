@@ -7,7 +7,7 @@ import { PermissionsContext } from "../lib/permissions";
 import { Button, FormError } from "@petrikhu/ui";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-const NAV = [
+export const ADMIN_NAV = [
   { to: "/", label: "Áttekintés", end: true, permission: "dashboard.view" },
   { to: "/posts", label: "Hírek", permission: "posts.view" },
   { to: "/teachers", label: "Tanárok", permission: "teachers.view" },
@@ -97,7 +97,7 @@ export function ProtectedLayout() {
     return <Loading text="Jogosultságok betöltése…" />;
   }
 
-  const links = NAV.filter((link) => permissions.has(link.permission));
+  const links = ADMIN_NAV.filter((link) => permissions.has(link.permission));
 
   return (
     <PermissionsContext.Provider value={permissions}>
@@ -119,7 +119,7 @@ export function ProtectedLayout() {
 
             <div className="ml-auto flex items-center gap-3">
               <LanguageSwitch />
-              <span className="text-xs text-faint">{session.user.email}</span>
+              <span className="text-xs text-faint" data-no-translate>{session.user.email}</span>
               <Button
                 type="button"
                 onClick={async () => {

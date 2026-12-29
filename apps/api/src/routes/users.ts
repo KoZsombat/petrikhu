@@ -9,7 +9,6 @@ import {
   actorFrom,
   permissionsForUser,
   requireActor,
-  requireAuth,
   requirePermission,
   roleOf,
 } from "../middleware/auth";
@@ -50,6 +49,15 @@ const extraPermissionsByUser = async () => {
     map.set(row.userId, list);
   }
   return map;
+};
+
+const extraPermissionsForUser = async (userId: string) => {
+  const rows = await db
+    .select({ permission: userPermissions.permission })
+    .from(userPermissions)
+    .where(eq(userPermissions.userId, userId));
+
+  return rows.map((row) => row.permission);
 };
 
 const exceedsActor = (
@@ -162,18 +170,19 @@ export const registerUserRoutes = (app: Hono) => {
 
   app.put(
     "/api/admin/users/:id",
-    requireAuth,
-    validateJson(updateUserSchema),
     requireActor,
+    validateJson(updateUserSchema),
     async (c) => {
       const id = c.req.param("id");
       const input = c.req.valid("json");
       const actor = actorFrom(c);
 
+      const requestedPermissions =
+        input.permissions === undefined ? null : [...new Set(input.permissions)];
       const requestsProfile =
         input.name !== undefined || input.password !== undefined;
       const requestsRole = input.role !== undefined;
-      const requestsPermissions = input.permissions !== undefined;
+      const requestsPermissions = requestedPermissions !== null;
 
       if (!requestsProfile && !requestsRole && !requestsPermissions) {
         return c.json({ error: "No changes supplied" }, 400);
@@ -263,10 +272,8 @@ export const registerUserRoutes = (app: Hono) => {
       }
 
       if (changesPermissions) {
-        const requested = new Set(input.permissions);
-        const current = new Set(
-          (await extraPermissionsByUser()).get(id) ?? [],
-        );
+        const requested = new Set(requestedPermissions ?? []);
+        const current = new Set(await extraPermissionsForUser(id));
 
         const exceeded = exceedsActor(actor.permissions, requested);
         if (exceeded) {
@@ -300,15 +307,14 @@ export const registerUserRoutes = (app: Hono) => {
         await context.internalAdapter.updatePassword(id, input.password);
       }
 
-      if (input.permissions !== undefined) {
-        const unique = [...new Set(input.permissions)];
+      if (requestedPermissions !== null) {
         await db.transaction(async (tx) => {
           await tx
             .delete(userPermissions)
             .where(eq(userPermissions.userId, id));
-          if (unique.length > 0) {
+          if (requestedPermissions.length > 0) {
             await tx.insert(userPermissions).values(
-              unique.map((permission) => ({ userId: id, permission })),
+              requestedPermissions.map((permission) => ({ userId: id, permission })),
             );
           }
         });
@@ -319,7 +325,7 @@ export const registerUserRoutes = (app: Hono) => {
       });
 
       const extras =
-        input.permissions ?? (await extraPermissionsByUser()).get(id) ?? [];
+        requestedPermissions ?? (await extraPermissionsForUser(id));
 
       return c.json(toUser(row ?? existing, extras));
     },

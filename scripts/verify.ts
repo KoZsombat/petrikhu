@@ -29,6 +29,7 @@ if (docker) {
         APP_ENV: "prod",
         SITE_ORIGIN: "https://ci.example.com",
         ADMIN_ORIGIN: "https://admin.ci.example.com",
+        BETTER_AUTH_URL: "https://admin.ci.example.com",
         POSTGRES_USER: "petrik",
         POSTGRES_PASSWORD: "ci-password",
         POSTGRES_DB: "petrik",

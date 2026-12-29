@@ -4,7 +4,7 @@ import PageHero from "./PageHero.astro";
 import NewsRows, { type NewsFilter } from "./NewsRows.astro";
 import { getPostCategories, getPosts } from "../../lib/api";
 import { PER_PAGE, toNewsRow } from "../../lib/news";
-import { categoryHref } from "../../lib/site";
+import { categoryHref, parseNewsPage } from "../../lib/site";
 
 interface Props {
   title: string;
@@ -14,20 +14,26 @@ interface Props {
 
 const { title, description, path } = Astro.props;
 
-const page = Math.max(
-  1,
-  Math.floor(Number(Astro.url.searchParams.get("oldal"))) || 1,
-);
+const requestedPage = parseNewsPage(Astro.url.searchParams.get("oldal"));
+const hrefFor = (nextPage: number) =>
+  nextPage > 1 ? `${path}?oldal=${nextPage}` : path;
 
 const [{ posts, total }, categories] = await Promise.all([
   getPosts({
     limit: PER_PAGE,
-    offset: (page - 1) * PER_PAGE,
+    offset: (requestedPage - 1) * PER_PAGE,
     category: title,
   }),
   getPostCategories().catch(() => []),
 ]);
 
+const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+if (requestedPage > totalPages) {
+  return Astro.redirect(hrefFor(totalPages), 301);
+}
+
+const page = requestedPage;
 const rows = posts.map((post) => toNewsRow(post));
 
 const titles = categories.map((entry) => entry.title);
@@ -42,11 +48,6 @@ const filters: NewsFilter[] = [
   })),
 ];
 
-const hrefFor = (nextPage: number) =>
-  nextPage > 1 ? `${path}?oldal=${nextPage}` : path;
-
-const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
-const currentPage = Math.min(page, totalPages);
 const canonicalPath = page > 1 ? `${path}?oldal=${page}` : path;
 ---
 
@@ -54,6 +55,7 @@ const canonicalPath = page > 1 ? `${path}?oldal=${page}` : path;
   locale="hu"
   title={title}
   description={description}
+  noindex={rows.length === 0}
   canonicalPath={canonicalPath}
   image={rows[0]?.image?.src}
   imageAlt={rows[0]?.image?.alt}
@@ -72,6 +74,6 @@ const canonicalPath = page > 1 ? `${path}?oldal=${page}` : path;
   <NewsRows
     rows={rows}
     filters={filters}
-    pagination={{ current: currentPage, total: totalPages, hrefFor }}
+    pagination={{ current: page, total: totalPages, hrefFor }}
   />
 </Layout>

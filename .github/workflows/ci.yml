@@ -5,7 +5,7 @@ on:
   pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -60,6 +60,7 @@ jobs:
           APP_ENV: prod
           SITE_ORIGIN: https://ci.example.com
           ADMIN_ORIGIN: https://admin.ci.example.com
+          BETTER_AUTH_URL: https://admin.ci.example.com
           POSTGRES_USER: petrik
           POSTGRES_PASSWORD: ci-password
           POSTGRES_DB: petrik
@@ -79,6 +80,7 @@ jobs:
           APP_ENV: prod
           SITE_ORIGIN: https://ci.example.com
           ADMIN_ORIGIN: https://admin.ci.example.com
+          BETTER_AUTH_URL: https://admin.ci.example.com
           POSTGRES_USER: petrik
           POSTGRES_PASSWORD: ci-password
           POSTGRES_DB: petrik
@@ -93,6 +95,7 @@ jobs:
           APP_ENV: prod
           SITE_ORIGIN: https://ci.example.com
           ADMIN_ORIGIN: https://admin.ci.example.com
+          BETTER_AUTH_URL: https://admin.ci.example.com
           POSTGRES_USER: petrik
           POSTGRES_PASSWORD: ci-password
           POSTGRES_DB: petrik

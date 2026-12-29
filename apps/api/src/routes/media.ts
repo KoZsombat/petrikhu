@@ -1,9 +1,10 @@
-import { and, count, desc, eq, ilike, like, notLike } from "drizzle-orm";
+import { and, count, desc, eq, ilike, like, notLike, or, sql } from "drizzle-orm";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { db } from "../db";
-import { media } from "../db/schema";
+import { documents, media, posts, teachers } from "../db/schema";
 import { deleteOr404 } from "../lib/http";
+import { referencesMedia } from "../lib/media-references";
 import {
   contentDisposition,
   isAllowedMediaType,
@@ -12,7 +13,7 @@ import {
   MEDIA_BODY_OVERHEAD_BYTES,
 } from "../lib/media-policy";
 import { mediaPath } from "../lib/media-url";
-import { containsLikePattern } from "../lib/search";
+import { containsLikePattern, escapeLikePattern } from "../lib/search";
 import { contentMatchesMime } from "../lib/sniff";
 import { requirePermission } from "../middleware/auth";
 
@@ -159,6 +160,61 @@ export const registerMediaRoutes = (app: Hono) => {
     requirePermission("media.delete"),
     async (c) => {
       const id = c.req.param("id");
+      const existing = await db.query.media.findFirst({
+        where: eq(media.id, id),
+        columns: { id: true },
+      });
+
+      if (!existing) {
+        return c.json({ error: "Image not found" }, 404);
+      }
+
+      const pattern = `%${escapeLikePattern(id)}%`;
+      const [postRows, documentRows, teacherRows] = await Promise.all([
+        db
+          .select({
+            image: posts.image,
+            gallery: posts.gallery,
+            contentHtml: posts.contentHtml,
+          })
+          .from(posts)
+          .where(
+            or(
+              ilike(posts.image, pattern),
+              ilike(posts.contentHtml, pattern),
+              sql`${posts.gallery}::text ilike ${pattern}`,
+            ),
+          ),
+        db
+          .select({ file: documents.file })
+          .from(documents)
+          .where(ilike(documents.file, pattern)),
+        db
+          .select({ photo: teachers.photo })
+          .from(teachers)
+          .where(ilike(teachers.photo, pattern)),
+      ]);
+
+      const referenced =
+        postRows.some(
+          (row) =>
+            referencesMedia(row.image, id) ||
+            row.gallery.some((url) => referencesMedia(url, id)) ||
+            referencesMedia(row.contentHtml, id),
+        ) ||
+        documentRows.some((row) => referencesMedia(row.file, id)) ||
+        teacherRows.some((row) => referencesMedia(row.photo, id));
+
+      if (referenced) {
+        return c.json(
+          {
+            error:
+              "Media is still referenced by a post, document or teacher; remove those references first",
+          },
+          409,
+        );
+      }
+
       return deleteOr404(
         c,
         () => db.delete(media).where(eq(media.id, id)).returning({ id: media.id }),

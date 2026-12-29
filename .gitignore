@@ -10,6 +10,7 @@ apps/web/.astro/
 todos.md
 *.tsbuildinfo
 coverage/
+backups/
 
 .env
 .env.*

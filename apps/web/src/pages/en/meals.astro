@@ -1,0 +1,19 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import CardGrid from "../../components/ui/CardGrid.astro";
+import NewsRows from "../../components/ui/NewsRows.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import RichTextSection from "../../components/ui/RichTextSection.astro";
+
+export const prerender = true;
+---
+
+<Layout locale="en" alternates={{ hu: "/ebed" }} title={"Meals"} description={"Subsidised meals"} canonicalPath={"/en/meals"}>
+  <PageHero breadcrumb={[{"label": "Home", "href": "/en"}, {"label": "Meals"}]} title={"Meals"} intro={"Subsidised meals"} />
+  <RichTextSection html={"<p>Dear Petrik students!</p><p>You can eat at subsidised prices in the dormitory canteen one street away.</p>"} />
+  <NewsRows heading={"Meals-related news"} rows={[{"title": "Étkezés igénybevételének feltételei a 2026/2027 tanévben", "excerpt": "Kedves Szülők! Alább találják az ÉSZGSZ 2024/2025 tanévre szóló étkezéssel kapcsolatos tájlkoztatását. Általános tájékoztatás étkezés igénybevételéről 2024/22025 tanévben Szülői tájékoztató Kedvezményes étkezés ÉSZGSZ igénylőlap 8.sz.melléklet 9.sz.melléklet ...", "date": "ÁPR. 27.", "category": "Étkezések", "image": {"src": "/api/media/legacy-0fd4b61e095296d910827ce9d52f9800", "alt": "Étkezés igénybevételének feltételei a 2026/2027 tanévben"}, "href": "/hirek/etkezzes-igenybevetelenek-feltetelei-a-2026-2027-tanevben"}, {"title": "FIGYELEM! Változás az ebédeltetési rendben!", "excerpt": "Tisztelt Szülők! Tájékoztatom Önöket, hogy 2023. december 31. napjával megszűnt az Étkeztetési Szolgáltató Gazdasági Szervezet és iskolánk munkatársa közötti szerződés. Ennek értelmében az ebédbefizetésekkel, ill. lemondásokkal kapcsolatban 2024. január 01-től...", "date": "JAN. 5.", "category": "Étkezések", "image": {"src": "/api/media/legacy-83eece07e5b6665727c77fd77038f883", "alt": "FIGYELEM! Változás az ebédeltetési rendben!"}, "href": "/hirek/figyelem-valtozas-az-ebedeltetesi-rendben"}, {"title": "Étkezési térítési díj – 2024 január", "excerpt": "Tisztelt Szülő/Gondviselő/Étkezést igénylő! A 2024. január havi étkezési térítési díjat az ÉSZGSZ központi pénztárában (1134 Budapest Róbert K. krt.49-51.) az alábbi napokon tudják készpénzben vagy bankkártyával befizetni a befizetési információkban előre meghirdetett...", "date": "DEC. 11.", "category": "Étkezések", "image": {"src": "/api/media/legacy-ec3d1174020585a62c0277e516771d78", "alt": "Étkezési térítési díj – 2024 január"}, "href": "/hirek/etkezesi-teritesi-dij-2024-januar"}]} />
+  <RichTextSection html={"<h2>Documents required for the application</h2>"} />
+  <CardGrid variant={"text"} items={[{"title": "Parent information sheet for the 2025-2026 school year"}, {"title": "Information on subsidised meals"}, {"title": "Form for requesting a special diet"}, {"title": "Application form for the 2025-26 school year"}, {"title": "Annex 8"}, {"title": "Annex 9"}]} columns={3} />
+  <RichTextSection html={"<h2>Contact</h2>"} />
+  <CardGrid variant={"person"} items={[{"name": "Tolnai Ferencné", "room": "1134 Budapest, Róbert Károly krt. 49-51.", "email": "tolnai.ferencne@eszgsz.hu"}]} columns={3} />
+</Layout>

@@ -5,7 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import PostContent from "../../components/ui/PostContent.astro";
 import Prose from "../../components/ui/Prose.astro";
 import { getPost } from "../../lib/api";
-import { firstBodyImage } from "../../lib/news";
+import { firstBodyImage, postHref } from "../../lib/news";
 import { longDate } from "../../lib/format";
 import { articleJsonLd, breadcrumbJsonLd } from "../../lib/seo";
 
@@ -34,7 +34,7 @@ const coverRepeatsBody =
       locale="hu"
       title={post.title}
       description={post.excerpt || undefined}
-      canonicalPath={`/hirek/${post.slug}`}
+      canonicalPath={postHref(post.slug)}
       ogType="article"
       image={coverImage ?? undefined}
       imageAlt={post.title}
@@ -47,7 +47,7 @@ const coverRepeatsBody =
         breadcrumbJsonLd([
           { label: "Kezdőlap", href: "/" },
           { label: "Hírek", href: "/hirek" },
-          { label: post.title, href: `/hirek/${post.slug}` },
+          { label: post.title, href: postHref(post.slug) },
         ]),
       ]}
     >

@@ -22,6 +22,7 @@ interface Props {
   pagination?: NewsPagination;
   filtersLabel?: string;
   emptyLabel?: string;
+  heading?: string;
 }
 
 const isEnglish = Astro.url.pathname.startsWith("/en");
@@ -31,11 +32,22 @@ const {
   pagination,
   filtersLabel = isEnglish ? "Filters" : "Szűrők",
   emptyLabel = isEnglish ? "No results." : "Nincs találat.",
+  heading,
 } = Astro.props;
+const headingText = heading ?? (isEnglish ? "News" : "Hírek");
 ---
 
 <section data-component="newsList" class=" ">
   <Container>
+    <h2
+      class:list={[
+        heading
+          ? "mb-6 font-display text-2xl font-semibold tracking-[-0.015em] text-balance text-petrikink md:text-3xl"
+          : "sr-only",
+      ]}
+    >
+      {headingText}
+    </h2>
     {
       filters && filters.length > 0 && (
         <nav aria-label={filtersLabel} class="mb-8">

@@ -9,10 +9,11 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const isEnglish = Astro.url.pathname.startsWith("/en");
 ---
 
 <nav
-  aria-label="Oldalnavigáció"
+  aria-label={isEnglish ? "Page navigation" : "Oldalnavigáció"}
   data-in-page-nav
   class="sticky top-24 z-30 bg-petrikbg"
 >

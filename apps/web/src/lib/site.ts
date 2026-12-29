@@ -165,23 +165,23 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "General education",
-          "href": "/kozoktatas"
+          "href": "/en/general-education"
         },
         {
           "label": "Vocational training",
-          "href": "/technikusi-kepzesek"
+          "href": "/en/vocational-training"
         },
         {
           "label": "Evening classes",
-          "href": "/esti-munkarend"
+          "href": "/en/evening-classes"
         },
         {
           "label": "Community service",
-          "href": "/kozossegi-szolgalat"
+          "href": "/en/community-service"
         },
         {
           "label": "Summer internships",
-          "href": "/nyari-gyakorlatok"
+          "href": "/en/summer-internships"
         }
       ]
     },
@@ -190,23 +190,23 @@ export const MENUS: Record<Locale, MenuItem[]> = {
       "children": [
         {
           "label": "School-leaving exam",
-          "href": "/erettsegi-vizsga"
+          "href": "/en/school-leaving-exam"
         },
         {
           "label": "Sectoral basic exam",
-          "href": "/agazati-alapvizsga"
+          "href": "/en/sectoral-basic-exam"
         },
         {
           "label": "Additional qualification",
-          "href": "/mellek-szakkepesites"
+          "href": "/en/additional-qualification"
         },
         {
           "label": "Vocational exam",
-          "href": "/szakmai-vizsga"
+          "href": "/en/vocational-exam"
         },
         {
           "label": "LanguageCert exam",
-          "href": "/languagecert-vizsgak"
+          "href": "/en/languagecert-exams"
         }
       ]
     },
@@ -215,35 +215,35 @@ export const MENUS: Record<Locale, MenuItem[]> = {
       "children": [
         {
           "label": "Job offers",
-          "href": "/allas"
+          "href": "/en/jobs"
         },
         {
           "label": "Meals",
-          "href": "/ebed"
+          "href": "/en/meals"
         },
         {
           "label": "School health service",
-          "href": "/egeszsegugy"
+          "href": "/en/health-service"
         },
         {
           "label": "In memoriam",
-          "href": "/in-memoriam"
+          "href": "/en/in-memoriam"
         },
         {
           "label": "Dormitory",
-          "href": "/kollegiumi-lehetosegek"
+          "href": "/en/dormitory-options"
         },
         {
           "label": "Eco-school",
-          "href": "/orokos-okoiskola"
+          "href": "/en/permanent-eco-school"
         },
         {
           "label": "Projects",
-          "href": "/projekt"
+          "href": "/en/projects"
         },
         {
           "label": "Competition results",
-          "href": "/versenyeredmeny"
+          "href": "/en/competition-results"
         }
       ]
     },
@@ -256,7 +256,7 @@ export const MENUS: Record<Locale, MenuItem[]> = {
         },
         {
           "label": "Teaching staff",
-          "href": "/tanari-kar"
+          "href": "/en/staff"
         }
       ]
     }

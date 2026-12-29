@@ -69,6 +69,8 @@ export function UsersPage() {
 
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [catalog, setCatalog] = useState<PermissionCatalog | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<CreateUserInput>(emptyDraft);
   const [formOpen, setFormOpen] = useState(false);
@@ -94,10 +96,30 @@ export function UsersPage() {
   useEffect(() => {
     if (!canView) return;
     void refresh();
-    void getPermissionCatalog()
-      .then(setCatalog)
-      .catch((cause) => setError(errorMessage(cause, "Jogosultságlista hiba")));
   }, [canView]);
+
+  useEffect(() => {
+    if (!canView) return;
+    let active = true;
+    setCatalog(null);
+    setCatalogError(null);
+    void getPermissionCatalog()
+      .then((result) => {
+        if (active) setCatalog(result);
+      })
+      .catch((cause) => {
+        if (active) setCatalogError(errorMessage(cause, "Jogosultságlista hiba"));
+      });
+    return () => {
+      active = false;
+    };
+  }, [canView, catalogAttempt]);
+
+  const retryCatalog = () => {
+    setCatalog(null);
+    setCatalogError(null);
+    setCatalogAttempt((value) => value + 1);
+  };
 
   if (!canView) {
     return (
@@ -234,14 +256,14 @@ export function UsersPage() {
                 {users.map((entry) => (
                   <tr key={entry.id}>
                     <td className={td}>
-                      <strong>{entry.name}</strong>
+                      <strong data-no-translate>{entry.name}</strong>
                       {entry.isSeededAdmin ? (
                         <div><Badge variant="pending">Rendszer-admin</Badge></div>
                       ) : null}
                     </td>
-                    <td className={td}>{entry.email}</td>
+                    <td className={td}><span data-no-translate>{entry.email}</span></td>
                     <td className={td}>
-                      {canManage && !entry.isSeededAdmin && entry.id !== currentId ? (
+                      {canManage && canGrant && !entry.isSeededAdmin && entry.id !== currentId ? (
                         <Select
                           value={entry.role}
                           aria-label={`Szerepkör — ${entry.email}`}
@@ -264,25 +286,26 @@ export function UsersPage() {
                     <td className={td}>
                       <div className={actions}>
                         {canGrant ? (
-                          <Button variant="icon" type="button" title="Jogosultságok" onClick={() => openGrants(entry)}>
+                          <Button variant="icon" type="button" title="Jogosultságok" aria-label="Jogosultságok" onClick={() => openGrants(entry)}>
                             <ShieldCheck className="size-3.5" aria-hidden />
                           </Button>
                         ) : null}
+                        {canManage && (!entry.isSeededAdmin || entry.id === currentId) ? (
+                          <Button variant="icon" type="button" title="Jelszó visszaállítása" aria-label="Jelszó visszaállítása" onClick={() => void resetPassword(entry)}>
+                            <KeyRound className="size-3.5" aria-hidden />
+                          </Button>
+                        ) : null}
                         {canManage ? (
-                          <>
-                            <Button variant="icon" type="button" title="Jelszó visszaállítása" onClick={() => void resetPassword(entry)}>
-                              <KeyRound className="size-3.5" aria-hidden />
-                            </Button>
-                            <Button
-                              variant="iconDanger"
-                              type="button"
-                              title="Törlés"
-                              disabled={entry.isSeededAdmin || entry.id === currentId}
-                              onClick={() => void remove(entry)}
-                            >
-                              <Trash2 className="size-3.5" aria-hidden />
-                            </Button>
-                          </>
+                          <Button
+                            variant="iconDanger"
+                            type="button"
+                            title="Törlés"
+                            aria-label="Törlés"
+                            disabled={entry.isSeededAdmin || entry.id === currentId}
+                            onClick={() => void remove(entry)}
+                          >
+                            <Trash2 className="size-3.5" aria-hidden />
+                          </Button>
                         ) : null}
                       </div>
                     </td>
@@ -356,6 +379,8 @@ export function UsersPage() {
             <PermissionPicker
               catalog={catalog}
               value={draft.permissions}
+              error={catalogError}
+              onRetry={retryCatalog}
               onChange={(next) => setDraft((c) => ({ ...c, permissions: next }))}
             />
           </Field>
@@ -382,10 +407,12 @@ export function UsersPage() {
           <PermissionPicker
             catalog={catalog}
             value={[...grantSelection]}
+            error={catalogError}
+            onRetry={retryCatalog}
             onChange={(next) => setGrantSelection(new Set(next))}
           />
 
-          <Button variant="primary" type="button" disabled={grantSaving || catalog === null} onClick={() => void saveGrants()}>
+          <Button variant="primary" type="button" disabled={grantSaving || catalog === null || catalogError !== null} onClick={() => void saveGrants()}>
             {grantSaving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ShieldCheck className="size-4" aria-hidden />}
             Jogosultságok mentése
           </Button>

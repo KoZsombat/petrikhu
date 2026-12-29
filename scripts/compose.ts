@@ -5,6 +5,22 @@ export function composeFileFor(mode: "dev" | "prod"): string {
   return mode === "dev" ? "compose.dev.yaml" : "compose.yaml";
 }
 
+export function prodVolumeRemovalError(
+  mode: "dev" | "prod",
+  args: string[],
+): string | undefined {
+  if (mode !== "prod" || args[0] !== "down") return undefined;
+  const removesVolumes = args.slice(1).some(
+    (arg) =>
+      arg === "--volumes" ||
+      (arg.startsWith("-") &&
+        !arg.startsWith("--") &&
+        arg.slice(1).includes("v")),
+  );
+  if (!removesVolumes) return undefined;
+  return "Refusing to remove volumes with APP_ENV=prod: `down -v`/`--volumes` deletes the PostgreSQL data volume. Run `bun run compose down` without volume removal or restore from backup.";
+}
+
 export function resolveAppEnv(envValue = process.env.APP_ENV, fileText?: string): "dev" | "prod" {
   const raw = envValue?.trim() || readEnvFile(fileText) || "dev";
   if (raw !== "dev" && raw !== "prod") {
@@ -33,6 +49,11 @@ function main(): never {
     mode = resolveAppEnv();
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  const volumeError = prodVolumeRemovalError(mode, args);
+  if (volumeError) {
+    console.error(volumeError);
     process.exit(1);
   }
   const devPlaceholders = {

@@ -1,0 +1,41 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import DocumentLibrary from "../../components/ui/DocumentLibrary.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { getDocuments, type Library } from "../../lib/api";
+
+export const prerender = false;
+
+let library: Library = { categories: [] };
+let error = false;
+
+try {
+  library = await getDocuments();
+} catch {
+  error = true;
+}
+---
+
+<Layout
+  locale="en"
+  alternates={{ hu: "/dokumentumtar" }}
+  title="Document Library"
+  description="The school's documents: founding documents, regulations, teaching materials and statistical information."
+  canonicalPath="/en/documents"
+>
+  {
+    error ? (
+      <div class="mx-auto w-full max-w-7xl px-5 py-12 sm:px-10 md:py-16">
+        <h1 class="font-display text-4xl font-semibold tracking-[-0.025em] text-petrikink md:text-5xl">Document Library</h1>
+        <div class="mt-10">
+          <EmptyState
+            title="The document library is currently unavailable."
+            text="Documents are loaded from the API; please try again later."
+          />
+        </div>
+      </div>
+    ) : (
+      <DocumentLibrary title="Document Library" library={library} />
+    )
+  }
+</Layout>

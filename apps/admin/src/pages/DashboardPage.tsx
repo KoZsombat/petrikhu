@@ -27,7 +27,11 @@ import {
 export function DashboardPage() {
   const permissions = usePermissions();
   const canReview = permissions.has("posts.review");
+  const canPublish = permissions.has("posts.publish");
   const canWritePosts = permissions.has("posts.view");
+  const canCreatePosts = permissions.has("posts.create");
+  const canViewTeachers = permissions.has("teachers.view");
+  const canViewDocuments = permissions.has("documents.view");
   const canViewUsers = permissions.has("users.view");
   const canManageUsers = permissions.has("users.manage");
   const canManageTeachers = permissions.has("teachers.manage");
@@ -94,9 +98,15 @@ export function DashboardPage() {
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
         {[
-          { to: "/posts", value: counts?.posts, label: "Hírek", icon: FileText },
-          { to: "/teachers", value: counts?.teachers, label: "Tanárok", icon: GraduationCap },
-          { to: "/documents", value: counts?.documents, label: "Dokumentumok", icon: BookOpen },
+          ...(canWritePosts
+            ? [{ to: "/posts", value: counts?.posts, label: "Hírek", icon: FileText }]
+            : []),
+          ...(canViewTeachers
+            ? [{ to: "/teachers", value: counts?.teachers, label: "Tanárok", icon: GraduationCap }]
+            : []),
+          ...(canViewDocuments
+            ? [{ to: "/documents", value: counts?.documents, label: "Dokumentumok", icon: BookOpen }]
+            : []),
           ...(canViewUsers
             ? [{ to: "/users", value: counts?.users, label: "Felhasználók", icon: Users }]
             : []),
@@ -146,32 +156,38 @@ export function DashboardPage() {
                   {pending.map((post) => (
                     <tr key={post.id}>
                       <td className={td}>
-                        <strong>{post.title}</strong>
-                        <div className={code}>/{post.slug}</div>
+                        <strong data-no-translate>{post.title}</strong>
+                        <div className={code} data-no-translate>/{post.slug}</div>
                       </td>
-                      <td className={td}>{post.category}</td>
+                      <td className={td}><span data-no-translate>{post.category}</span></td>
                       <td className={td}>
                         <Badge variant="pending">{STATUS_LABEL.pending}</Badge>
                       </td>
                       {canReview ? (
                         <td className={td}>
                           <div className={actions}>
-                            <Button
-                              variant="icon"
-                              type="button"
-                              title="Jóváhagyás"
-                              onClick={() => void decide(post, "approve")}
-                            >
-                              <Check className="size-3.5" aria-hidden />
-                            </Button>
-                            <Button
-                              variant="icon"
-                              type="button"
-                              title="Visszaküldés"
-                              onClick={() => void decide(post, "reject")}
-                            >
-                              <RotateCcw className="size-3.5" aria-hidden />
-                            </Button>
+                            {canPublish ? (
+                              <Button
+                                variant="icon"
+                                type="button"
+                                title="Jóváhagyás"
+                                aria-label="Jóváhagyás"
+                                onClick={() => void decide(post, "approve")}
+                              >
+                                <Check className="size-3.5" aria-hidden />
+                              </Button>
+                            ) : null}
+                            {canReview ? (
+                              <Button
+                                variant="icon"
+                                type="button"
+                                title="Visszaküldés"
+                                aria-label="Visszaküldés"
+                                onClick={() => void decide(post, "reject")}
+                              >
+                                <RotateCcw className="size-3.5" aria-hidden />
+                              </Button>
+                            ) : null}
                           </div>
                         </td>
                       ) : null}
@@ -187,7 +203,7 @@ export function DashboardPage() {
       <Panel>
         <h2 className={panelTitle}>Gyors műveletek</h2>
         <div className="flex flex-wrap gap-2.5">
-          {canWritePosts ? (
+          {canCreatePosts ? (
             <Link className={buttonClass({ variant: "primary" })} to="/posts">
               Új hír
             </Link>

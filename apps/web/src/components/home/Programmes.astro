@@ -64,7 +64,7 @@ const PROGRAMMES = [
             href={localizedHref(locale, href, TRANSLATIONS)}
             class:list={["mt-auto pt-7 text-sm font-semibold hover:underline", linkClass]}
           >
-            {t("home.learnMore")}
+            {t("home.learnMore")}<span class="sr-only">: {t(title)}</span>
           </a>
         </article>
       ))

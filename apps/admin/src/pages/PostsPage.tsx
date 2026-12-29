@@ -132,6 +132,7 @@ export function PostsPage() {
   const permissions = usePermissions();
   const canCreate = permissions.has("posts.create");
   const canReview = permissions.has("posts.review");
+  const canPublish = permissions.has("posts.publish");
 
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [categories, setCategories] = useState<PostCategory[]>([]);
@@ -173,6 +174,7 @@ export function PostsPage() {
       setPosts(postList);
       setCategories(categoryList);
     } catch (cause) {
+      setPosts((current) => current ?? []);
       setLoadError(errorMessage(cause, "Betöltési hiba"));
     }
   };
@@ -383,6 +385,7 @@ export function PostsPage() {
           variant="icon"
           type="button"
           title="Szerkesztés"
+          aria-label="Szerkesztés"
           disabled={busyId === post.id}
           onClick={() => void startEdit(post)}
         >
@@ -394,6 +397,7 @@ export function PostsPage() {
           variant="icon"
           type="button"
           title="Beküldés jóváhagyásra"
+          aria-label="Beküldés jóváhagyásra"
           disabled={busyId === post.id}
           onClick={() => void submitForReview(post)}
         >
@@ -402,19 +406,23 @@ export function PostsPage() {
       ) : null}
       {post.actions.review ? (
         <>
-          <Button
-            variant="icon"
-            type="button"
-            title="Jóváhagyás és publikálás"
-            disabled={busyId === post.id}
-            onClick={() => openReview(post, "approve")}
-          >
-            <Check className="size-3.5" aria-hidden />
-          </Button>
+          {canPublish ? (
+            <Button
+              variant="icon"
+              type="button"
+              title="Jóváhagyás és publikálás"
+              aria-label="Jóváhagyás és publikálás"
+              disabled={busyId === post.id}
+              onClick={() => openReview(post, "approve")}
+            >
+              <Check className="size-3.5" aria-hidden />
+            </Button>
+          ) : null}
           <Button
             variant="icon"
             type="button"
             title="Visszaküldés javításra"
+            aria-label="Visszaküldés javításra"
             disabled={busyId === post.id}
             onClick={() => openReview(post, "reject")}
           >
@@ -427,6 +435,7 @@ export function PostsPage() {
           variant="iconDanger"
           type="button"
           title="Törlés"
+          aria-label="Törlés"
           disabled={busyId === post.id}
           onClick={() => void remove(post)}
         >
@@ -506,11 +515,11 @@ export function PostsPage() {
                   {queue.map((post) => (
                     <tr key={post.id}>
                       <td className={td}>
-                        <strong>{post.title}</strong>
-                        <div className={code}>/{post.slug}</div>
+                        <strong data-no-translate>{post.title}</strong>
+                        <div className={code} data-no-translate>/{post.slug}</div>
                       </td>
-                      <td className={td}>{post.authorName ?? "—"}</td>
-                      <td className={td}>{post.category}</td>
+                      <td className={td}><span data-no-translate>{post.authorName ?? "—"}</span></td>
+                      <td className={td}><span data-no-translate>{post.category}</span></td>
                       <td className={td}>{formatDate(post.submittedAt)}</td>
                       <td className={td}>{renderActions(post)}</td>
                     </tr>
@@ -550,14 +559,14 @@ export function PostsPage() {
                 {shown.map((post) => (
                   <tr key={post.id}>
                     <td className={td}>
-                      <strong>{post.title}</strong>
-                      <div className={code}>/{post.slug}</div>
+                      <strong data-no-translate>{post.title}</strong>
+                      <div className={code} data-no-translate>/{post.slug}</div>
                       {post.status === "revision" && post.reviewNote ? (
-                        <div className={code}>Visszaküldve: {post.reviewNote}</div>
+                        <div className={code}>Visszaküldve: <span data-no-translate>{post.reviewNote}</span></div>
                       ) : null}
                     </td>
-                    <td className={td}>{post.authorName ?? "—"}</td>
-                    <td className={td}>{post.category}</td>
+                    <td className={td}><span data-no-translate>{post.authorName ?? "—"}</span></td>
+                    <td className={td}><span data-no-translate>{post.category}</span></td>
                     <td className={td}>
                       <Badge variant={STATUS_BADGE[post.status]}>{STATUS_LABEL[post.status]}</Badge>
                     </td>
@@ -664,9 +673,11 @@ export function PostsPage() {
             </div>
           </div>
 
-          <Field label="Kivonat">
+          <Field label="Kivonat" error={fieldErrors.excerpt} errorId="post-excerpt-error">
             <Input
               value={draft.excerpt}
+              aria-invalid={Boolean(fieldErrors.excerpt)}
+              aria-describedby={fieldErrors.excerpt ? "post-excerpt-error" : undefined}
               onChange={(event) => setDraft((current) => ({ ...current, excerpt: event.target.value }))}
             />
           </Field>
@@ -692,8 +703,8 @@ export function PostsPage() {
                 {history.map((entry) => (
                   <li key={entry.id}>
                     {formatDateTime(entry.createdAt)} · {AUDIT_LABEL[entry.action] ?? entry.action}
-                    {entry.actorName ? ` · ${entry.actorName}` : ""}
-                    {entry.note ? ` · ${entry.note}` : ""}
+                    {entry.actorName ? <> · <span data-no-translate>{entry.actorName}</span></> : ""}
+                    {entry.note ? <> · <span data-no-translate>{entry.note}</span></> : ""}
                   </li>
                 ))}
               </ul>
@@ -723,8 +734,8 @@ export function PostsPage() {
           <FormError>{reviewError}</FormError>
 
           <p className="text-[13.5px] text-soft">
-            {review?.post.title}
-            <span className={code}> · {review?.post.authorName ?? "ismeretlen szerző"}</span>
+            <span data-no-translate>{review?.post.title}</span>
+            <span className={code}> · <span data-no-translate>{review?.post.authorName ?? "ismeretlen szerző"}</span></span>
           </p>
 
           <Field label={review?.decision === "approve" ? "Megjegyzés (nem kötelező)" : "Indoklás (kötelező)"}>

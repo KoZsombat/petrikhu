@@ -113,8 +113,8 @@ for (const [name, schema] of Object.entries(components)) {
 registry.registerComponent("securitySchemes", "cookieAuth", {
   type: "apiKey",
   in: "cookie",
-  name: "better-auth.session_token",
-  description: "Admin session cookie issued by better-auth.",
+  name: "petrik.session_token",
+  description: "Admin session cookie issued by better-auth with cookiePrefix petrik.",
 });
 
 route("get", "/api/posts", ["Posts"], "List published posts", {
@@ -352,7 +352,11 @@ route("post", "/api/admin/media", ["Media"], "Upload an image or document", {
 route("delete", "/api/admin/media/{id}", ["Media"], "Delete media", {
   security,
   request: { params: IdParams },
-  responses: { 204: ok("Deleted"), 404: ErrorResponse },
+  responses: {
+    204: ok("Deleted"),
+    404: ErrorResponse,
+    409: ErrorResponse,
+  },
 });
 route("get", "/api/media/{id}", ["Media"], "Read public media bytes", {
   request: { params: IdParams },

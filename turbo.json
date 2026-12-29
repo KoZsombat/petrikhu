@@ -3,18 +3,49 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/assets/src/**",
+        "$TURBO_ROOT$/packages/assets/public/**",
+        "$TURBO_ROOT$/packages/tsconfig/*.json"
+      ],
       "outputs": ["dist/**", ".astro/**"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/assets/src/**",
+        "$TURBO_ROOT$/packages/tsconfig/*.json"
+      ],
       "outputs": []
     },
     "test": {
       "dependsOn": ["^test"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/assets/src/**",
+        "$TURBO_ROOT$/packages/assets/public/**",
+        "$TURBO_ROOT$/packages/tsconfig/*.json"
+      ],
       "outputs": []
     },
     "lint": {
       "dependsOn": ["^lint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/lint.ts",
+        "$TURBO_ROOT$/packages/contracts/src/**",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/assets/**",
+        "$TURBO_ROOT$/packages/tsconfig/*.json"
+      ],
       "outputs": []
     },
     "dev": {

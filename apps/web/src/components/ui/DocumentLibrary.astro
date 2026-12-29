@@ -11,11 +11,23 @@ interface Props {
 }
 
 const { title, library } = Astro.props;
+const isEnglish = Astro.url.pathname.startsWith("/en");
+const newTabLabel = isEnglish ? "(opens in a new tab)" : "(új lapon nyílik meg)";
+const searchPlaceholder = isEnglish ? "Search documents…" : "Keresés a dokumentumok között…";
+const searchLabel = isEnglish ? "Search documents" : "Keresés a dokumentumok között";
+const countWord = isEnglish ? "documents" : "dokumentum";
+const emptyLabel = isEnglish ? "No documents uploaded yet." : "Még nincs feltöltött dokumentum.";
+const categoriesLabel = isEnglish ? "Categories" : "Kategóriák";
+const downloadLabel = isEnglish ? "Download" : "Letöltés";
+const protectedLabel = isEnglish ? "Protected" : "Védett";
+const archivedLabel = isEnglish ? "Archived" : "Archív";
+const noResultsLabel = isEnglish ? "No results." : "Nincs találat.";
 
 const categories = library.categories;
 const total = categories.reduce((sum, category) => sum + category.docs.length, 0);
 
-const fileType = (file: string) => (/\.([a-z0-9]+)$/i.exec(file)?.[1] ?? "fájl").slice(0, 4).toUpperCase();
+const fileType = (file: string) =>
+  (/\.([a-z0-9]+)$/i.exec(file)?.[1] ?? (isEnglish ? "file" : "fájl")).slice(0, 4).toUpperCase();
 const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 ---
@@ -27,23 +39,23 @@ const fold = (text: string) =>
     <Input
       id="library-search"
       type="search"
-      placeholder="Keresés a dokumentumok között…"
-      aria-label="Keresés a dokumentumok között"
+      placeholder={searchPlaceholder}
+      aria-label={searchLabel}
       variant="web"
       className="max-w-xl"
     />
     <span class="font-body text-sm font-medium text-petriksoft">
-      <span id="library-total">{total}</span> dokumentum
+      <span id="library-total">{total}</span> {countWord}
     </span>
   </div>
 
   {
     categories.length === 0 ? (
-      <p class="mt-10 text-sm text-petriksoft">Még nincs feltöltött dokumentum.</p>
+      <p class="mt-10 text-sm text-petriksoft">{emptyLabel}</p>
     ) : (
       <div class="mt-10 grid gap-10 md:grid-cols-4 md:gap-12">
-        <nav aria-label="Kategóriák" class="md:sticky md:top-28 md:col-span-1 md:self-start">
-          <p class="mb-3 font-body text-sm font-medium text-petrikfaint">Kategóriák</p>
+        <nav aria-label={categoriesLabel} class="md:sticky md:top-28 md:col-span-1 md:self-start">
+          <p class="mb-3 font-body text-sm font-medium text-petrikfaint">{categoriesLabel}</p>
           <ul id="library-nav" class="flex flex-wrap gap-2 md:flex-col md:gap-1">
             {categories.map((category) => (
               <li data-nav-item={category.slug}>
@@ -81,11 +93,11 @@ const fold = (text: string) =>
                           {fileType(safeMediaReference(doc.file) ?? "")}
                         </span>
                         <span class="min-w-0 flex-1 font-display text-base font-semibold leading-snug text-petrikink">
-                          {doc.title}
+                          {doc.title}<span class="sr-only"> {newTabLabel}</span>
                         </span>
                         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-petrikcard px-3 py-1.5 font-body text-sm font-semibold text-petrikaccentdark transition-colors group-hover:bg-petrikink group-hover:text-petrikcard">
                           <Download className="size-3.5" aria-hidden="true" />
-                          Letöltés
+                          {downloadLabel}
                         </span>
                       </a>
                     ) : (
@@ -95,7 +107,7 @@ const fold = (text: string) =>
                         </span>
                         <span class="min-w-0 flex-1 font-medium leading-snug">{doc.title}</span>
                         <span class="shrink-0 font-body text-sm font-medium text-petrikfaint">
-                          {doc.protected ? "Védett" : "Archív"}
+                          {doc.protected ? protectedLabel : archivedLabel}
                         </span>
                       </div>
                     )}
@@ -104,7 +116,7 @@ const fold = (text: string) =>
               </ul>
             </section>
           ))}
-          <p id="library-empty" class="hidden text-sm text-petriksoft">Nincs találat.</p>
+          <p id="library-empty" class="hidden text-sm text-petriksoft">{noResultsLabel}</p>
         </div>
       </div>
     )
