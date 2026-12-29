@@ -7,7 +7,8 @@
     "packages/*"
   ],
   "overrides": {
-    "@astrojs/compiler-binding": "0.5.2"
+    "@astrojs/compiler-binding": "0.5.2",
+    "domutils": "4.1.2"
   },
   "devDependencies": {
     "turbo": "^2.11.13"
